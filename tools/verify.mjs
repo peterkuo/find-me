@@ -56,3 +56,20 @@ test('cache and home screen assets are local', () => {
   assert.equal(manifest.start_url,'./');
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
+
+test('public links, language alternates and sitemap use the confirmed Pages path', () => {
+  const base = 'https://peterkuo.github.io/webFindMe/';
+  const html = read('index.html');
+  const langs = Object.keys(messages);
+  const expected = [base,...langs.map(code=>base+'?lang='+code)];
+  assert.ok(html.includes('rel="canonical" href="'+base+'"'));
+  const links = [...html.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)];
+  assert.deepEqual(links.map(m=>m[1]),['x-default',...langs]);
+  assert.deepEqual(links.map(m=>m[2]),expected);
+  assert.deepEqual([...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]),expected);
+  const { pointText,readPoint } = createRequire(import.meta.url)('../finder.js');
+  const sample = {latitude:25.033,longitude:121.5654,accuracy:5,time:1797588727000};
+  const link = pointText(sample,base+'?lang=ja');
+  assert.equal(link,base+'#p=25.033000,121.565400,5,1797588727');
+  assert.deepEqual(readPoint(new URL(link).hash),sample);
+});
