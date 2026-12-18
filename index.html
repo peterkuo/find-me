@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webFindMe — a simple offline counter for phones, tablets and desktops.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Share a location by QR code or link. Use a pocket compass and distance to find the meeting point, even offline.">
   <title>webFindMe</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -14,31 +15,107 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./qr.js"></script>
+  <script defer src="./finder.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">webFindMe</strong>
-      <small id="version" dir="ltr"></small>
+  <svg id="terrain" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 800"></svg>
+  <header>
+    <div class="brand" dir="ltr">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#d9552e" d="M16 31C13 27 4 19 4 13a12 12 0 1 1 24 0c0 6-9 14-12 18Z"/><circle cx="16" cy="13" r="5" fill="#fffaf1"/></svg>
+      webFindMe <small id="version"></small>
+    </div>
+    <div class="language">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/></svg>
       <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
-    </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+    </div>
+    <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  </header>
+  <main>
+    <div id="instrument">
+      <div id="dial" aria-hidden="true" dir="ltr">
+        <div class="rim">
+          <svg class="face" viewBox="-180 -180 360 360">
+            <circle r="168" class="track"/>
+            <circle r="108" class="track"/>
+            <circle r="87" class="smallTrack"/>
+            <path d="M-102 0H102M0-102V102" class="track"/>
+            <g id="scale"></g>
+          </svg>
+          <svg class="hand" viewBox="-180 -180 360 360">
+            <g id="needle">
+              <path fill="#a23720" d="M0-123 20 0H-20Z"/>
+              <path fill="#f1663e" d="M0-123 0 0H-20Z"/>
+              <path fill="#d84a27" d="M0-123 20 0H0Z"/>
+              <path fill="#7e8784" d="M0 123 20 0H-20Z"/>
+              <path fill="#adb5b1" d="M0 123 0 0H-20Z"/>
+            </g>
+          </svg>
+          <span class="pivot"></span>
+        </div>
+      </div>
+      <canvas hidden id="qr" role="img"></canvas>
+      <svg id="scan" hidden viewBox="0 0 84 84" aria-hidden="true">
+        <path d="M7 25V12q0-5 5-5h13m34 0h13q5 0 5 5v13m0 34v13q0 5-5 5H59m-34 0H12q-5 0-5-5V59M21 21h15v15H21zM48 21h15v15H48zM21 48h15v15H21zM48 48h7v7h8v8M48 63h1m14-15h1"/>
+      </svg>
+    </div>
+    <div class="panel">
+      <div id="home">
+        <div class="ready"><i></i><span data-text="ready">Ready</span></div>
+        <div class="keys">
+          <button id="send" class="key primary">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 25S6.8 16.4 6.8 10.8a9.2 9.2 0 0 1 18.4 0C25.2 16.4 16 25 16 25Z"/><circle cx="16" cy="11" r="3.3"/><path d="M8 22c-7 2-6 7.5 8 7.5S31 24 24 22"/></svg>
+            <span data-text="send">Share location</span>
+          </button>
+          <button id="find" class="key">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27.5 4.5 18 28l-3.8-10.2L4 14Z"/></svg>
+            <span data-text="find">Find location</span>
+          </button>
+        </div>
+        <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span data-text="privacy">One fixed point. No live tracking.</span></p>
+      </div>
+      <section id="entry" hidden>
+        <h1 data-text="find">Find location</h1>
+        <button id="photo" class="key" data-text="photo">Read QR photo</button>
+        <input hidden id="file" type="file" accept="image/*">
+        <form id="paste">
+          <label for="input" data-text="paste">Or paste a link, code or coordinates</label>
+          <input id="input" maxlength="2048" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="25.0330, 121.5654">
+          <button class="key primary" data-text="start">Start finding</button>
+        </form>
+      </section>
+      <section id="point" hidden>
+        <h1 id="title"></h1>
+        <bdi dir="ltr" id="coords"></bdi>
+        <p id="stamp"></p>
+        <p id="details"></p>
+        <div id="actions" hidden>
+          <div class="keys">
+            <button class="key primary" id="share" data-text="share">Share</button>
+            <button class="key" id="copy" data-text="copy">Copy</button>
+          </div>
+          <input readonly id="manual" dir="ltr" hidden>
+          <button class="plain" id="refresh" data-text="refresh">Update location</button>
+        </div>
+        <button class="key primary" id="start" data-text="start" hidden>Start finding</button>
+      </section>
+      <p id="status" role="status"></p>
+      <button class="key primary" id="retry" hidden data-text="retry">Try again</button>
+      <button class="plain" id="back" hidden data-text="back">Back</button>
+    </div>
   </main>
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <h3 data-text="send"></h3><p data-text="howSend"></p>
+    <h3 data-text="find"></h3><p data-text="howFind"></p>
+    <p data-text="limits"></p>
     <!-- web:install -->
     <a id="offline" href="./offline.html" download="webFindMe.html">
       <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>

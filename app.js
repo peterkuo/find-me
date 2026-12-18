@@ -1,6 +1,7 @@
 'use strict';
 
 const el = id => document.getElementById(id);
+const show = (id, visible) => { el(id).toggleAttribute('hidden',!visible); };
 const storageKey = 'webFindMe.language';
 const language = el('language');
 const dialog = document.querySelector('dialog');
@@ -8,17 +9,23 @@ let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+let t, mode = 'home', note = '', target, fix, payload = '', watch, timer, heading = null;
+let session = 0, rotation = 0, pointer = 0;
 
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
+  t = messages[code];
   document.documentElement.lang = code;
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  el('qr').setAttribute('aria-label',t.send + ' QR');
+  el('manual').setAttribute('aria-label',t.copy);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  render();
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
@@ -26,20 +33,258 @@ language.onchange = () => {
     if (choice) localStorage.setItem(storageKey, choice);
     else localStorage.removeItem(storageKey);
   } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
-  }
+  const url = new URL(location.href);
+  url.searchParams.delete('lang');
+  try { history.replaceState(null,'',url); } catch {}
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+function engrave() {
+  const ns = 'http://www.w3.org/2000/svg';
+  function draw(parent, name, attrs, text = '') {
+    const node = document.createElementNS(ns, name);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+    node.textContent = text;
+    el(parent).append(node);
+  }
+  for (let i=0; i<360; i+=2) {
+    const major = i%30 === 0, mid = i%10 === 0;
+    draw('scale','path',{d:'M0 -164v'+(major ? 18 : mid ? 12 : 6),
+      transform:'rotate('+i+')', stroke:i===0 ? '#da5029' : mid ? '#434741' : '#999b92',
+      'stroke-width': major ? 2.6 : mid ? 1.8 : 1});
+    if (major) {
+      const a = i*Math.PI/180;
+      draw('scale','text',{x:128*Math.sin(a), y:-128*Math.cos(a)+(i%90 ? 4 : 9),
+        class:i%90 ? 'degree' : i ? '' : 'north'}, i%90 ? i : 'NESW'[i/90]);
+    }
+  }
+  // Faint contour lines only at the edges of the paper.
+  for (let i=0; i<30; i++) {
+    const r = 60 + i*14;
+    let d = '';
+    for (let j=0; j<=180; j++) {
+      const a = Math.PI*j/90;
+      const s = r*(1+.10*Math.sin(3*a+r/160)+.06*Math.cos(5*a-r/220)+.028*Math.sin(9*a));
+      d += (j?'L':'M') + (-155+s*Math.cos(a)).toFixed(1)+' '+(594+s*Math.sin(a)).toFixed(1);
+    }
+    draw('terrain','path',{d});
+    draw('terrain','path',{d,transform:'rotate(180 500 400)'});
+  }
+}
+
+function aim() {
+  const active = mode === 'active' && fix;
+  const route = active && course(fix,target);
+  const north = active ? -(heading ?? 0) : 0;
+  const direction = active ? north+route.bearing : 32;
+  rotation += wrap(north-rotation+180)-180;
+  pointer += wrap(direction-pointer+180)-180;
+  el('scale').style.transform = 'rotate('+rotation+'deg)';
+  el('needle').style.transform = 'rotate('+pointer+'deg)';
+  el('needle').style.visibility = mode === 'home' || (active && !route.uncertain) ? 'visible' : 'hidden';
+}
+
+function render() {
+  const sending = mode === 'sent';
+  const active = mode === 'active';
+  const p = sending ? fix : target;
+  document.body.dataset.screen = mode;
+  show('home',mode==='home');
+  show('entry',mode==='entry');
+  show('scan',mode==='entry');
+  show('dial',!sending && mode!=='entry');
+  show('qr',sending);
+  show('point',mode!=='home' && mode!=='entry');
+  show('actions',sending);
+  show('share',typeof navigator.share === 'function');
+  show('start',mode==='target');
+  show('retry',mode==='error');
+  show('back',mode!=='home');
+  el('back').textContent = active || mode==='waiting' ? t.stop : t.back;
+  el('status').textContent = t[note] || '';
+  el('title').textContent = mode==='waiting' ? t.wait : target ? t.find : t.send;
+  el('coords').textContent = p ? [p.latitude,p.longitude].map(n=>n.toFixed(6)).join(', ') : '';
+  el('stamp').textContent = p ? (p.time ? new Date(p.time).toLocaleString(document.documentElement.lang,{dateStyle:'short',timeStyle:'short'})+' · ±'+Math.ceil(p.accuracy)+' m' : t.unknown) : '';
+  el('details').textContent = sending ? (payload.startsWith('https:') ? t.private : t.portable) : target ? t.privacy : '';
+  if (active && fix) {
+    const route = course(fix,target);
+    const distance = route.distance < 1000 ? Math.round(route.distance)+' m' : (route.distance/1000).toFixed(2)+' km';
+    el('title').textContent = '≈ '+distance;
+    el('title').dir = 'ltr';
+    el('coords').textContent = (route.uncertain ? '' : Math.round(route.bearing)%360+'° · ')+'±'+route.uncertainty+' m';
+    el('details').textContent = route.uncertain ? t.near : heading===null ? t.north : t.flat;
+  } else el('title').removeAttribute('dir');
+  aim();
+}
+
+function stop() {
+  session++;
+  if (watch !== undefined) navigator.geolocation.clearWatch(watch);
+  watch = undefined;
+  clearTimeout(timer);
+  window.removeEventListener('deviceorientationabsolute', orient);
+  window.removeEventListener('deviceorientation', orient);
+  heading = fix = null;
+  payload = el('manual').value = '';
+  show('manual',false);
+  el('qr').width = 1;
+}
+function enter(next, message = '') {
+  mode = next;
+  note = message;
+  render();
+}
+function home() {
+  stop();
+  target = null;
+  el('input').value = '';
+  enter('home');
+}
+function loadPoint(text) {
+  stop();
+  target = readPoint(text);
+  el('input').value = '';
+  if (target) enter('target');
+  else enter('entry','invalid');
+}
+function handleLink() {
+  if (!location.hash) return home();
+  const hash = location.hash;
+  try { history.replaceState(null,'',location.pathname+location.search); } catch {}
+  loadPoint(hash);
+}
+window.addEventListener('hashchange',handleLink);
+window.addEventListener('pagehide',home);
+el('back').onclick = home;
+el('send').onclick = el('retry').onclick = el('refresh').onclick = el('start').onclick = locate;
+el('find').onclick = () => enter('entry');
+el('paste').onsubmit = event => {
+  event.preventDefault();
+  const value = el('input').value;
+  if (!readPoint(value)) return enter('entry','invalid');
+  el('input').blur();
+  loadPoint(value);
+  locate();
+};
+
+function orient(event) {
+  const next = compassHeading(event,window.screen.orientation?.angle ?? window.orientation ?? 0);
+  if (next === null) return;
+  const first = heading === null;
+  heading = next;
+  if (mode === 'active') first ? render() : aim();
+}
+async function listen(id) {
+  try {
+    if (typeof window.DeviceOrientationEvent?.requestPermission === 'function' &&
+      await window.DeviceOrientationEvent.requestPermission() !== 'granted') return;
+    if (id !== session) return;
+    window.addEventListener('deviceorientationabsolute',orient);
+    window.addEventListener('deviceorientation',orient);
+  } catch { /* North-up fallback. */ }
+}
+
+function locate() {
+  stop();
+  const id = session;
+  enter('waiting');
+  if (!navigator.geolocation || !window.isSecureContext) return enter('error','unsupported');
+  if (target) listen(id);
+  const fail = error => {
+    if (session !== id) return;
+    stop();
+    enter('error',error?.code === 1 ? 'denied' : 'lost');
+  };
+  const update = position => {
+    if (id !== session) return;
+    const {latitude,longitude,accuracy} = position.coords;
+    const next = {latitude,longitude,accuracy,time:position.timestamp};
+    if (!validPoint(next) || Date.now()-next.time > 30000) return fail();
+    fix = next;
+    if (target) {
+      clearTimeout(timer);
+      // Some devices only report movement. Refresh a stationary fix
+      // before timing out, and ignore a response overtaken by a new fix.
+      timer = setTimeout(() => {
+        if (session !== id || fix !== next) return;
+        enter('waiting');
+        navigator.geolocation.getCurrentPosition(
+          fresh => { if (fix === next) update(fresh); },
+          error => { if (fix === next) fail(error); }, opts);
+      }, 30000);
+      enter('active');
+    } else {
+      payload = pointText(fix,location.href);
+      drawQR(payload);
+      enter('sent');
+    }
+  };
+  const opts = {enableHighAccuracy:true,maximumAge:0,timeout:20000};
+  try {
+    if (target) watch = navigator.geolocation.watchPosition(update,fail,opts);
+    else navigator.geolocation.getCurrentPosition(update,fail,opts);
+  } catch { fail(); }
+}
+
+function drawQR(text) {
+  const rows = QR.encode(text,'raw',{border:4,scale:1});
+  const canvas = el('qr');
+  canvas.width = canvas.height = rows.length*10;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#17201d';
+  rows.forEach((row,y) => row.forEach((v,x) => { if (v) ctx.fillRect(x*10,y*10,10,10); }));
+}
+
+el('photo').onclick = () => el('file').click();
+el('file').onchange = async () => {
+  const file = el('file').files[0];
+  if (!file) return;
+  el('file').value = '';
+  const id = ++session;
+  const url = URL.createObjectURL(file);
+  try {
+    if (!/^image\/(png|webp|jpe?g|gif|bmp|heic|heif|avif)$/i.test(file.type)) throw Error();
+    const image = new Image();
+    image.setAttribute('src',url);
+    await image.decode();
+    if (id !== session) return;
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1,1800/Math.max(image.width,image.height));
+    canvas.width = Math.round(image.width*scale);
+    canvas.height = Math.round(image.height*scale);
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    loadPoint(QR.decode(ctx.getImageData(0,0,canvas.width,canvas.height)));
+  } catch {
+    if (session === id) enter('entry','invalid');
+  } finally { URL.revokeObjectURL(url); }
+};
+function manual() {
+  enter('sent','manual');
+  show('manual',true);
+  el('manual').value = payload;
+  el('manual').select();
+}
+el('copy').onclick = async () => {
+  const id = session;
+  try {
+    await navigator.clipboard.writeText(payload);
+    if (id===session) enter('sent','copied');
+  } catch { if (id===session) manual(); }
+};
+el('share').onclick = async () => {
+  const id = session;
+  enter('sent');
+  try {
+    await navigator.share(payload.startsWith('https:') ? {url:payload} : {text:payload});
+  } catch (error) {
+    if (id===session && error.name!=='AbortError') manual();
+  }
+};
+engrave();
+translate();
+handleLink();

@@ -2,7 +2,7 @@ importScripts('./version.js');
 const prefix = 'webapp:' + self.registration.scope + ':';
 const version = prefix + RELEASE;
 const files = [
-  './', './index.html', './style.css', './app.js', './manifest.webmanifest',
+  './', './index.html', './style.css', './app.js', './finder.js', './qr.js', './manifest.webmanifest',
   './version.js', './locales.js', './site.js', './download.js', './offline.html', './LICENSE',
   './icons/app-180.png', './icons/app-192.png', './icons/app-512.png'
 ];
