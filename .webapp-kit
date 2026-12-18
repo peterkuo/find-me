@@ -1,0 +1,29 @@
+{
+  "name": "webFindMe",
+  "year": 2026,
+  "baseline": {
+    ".gitattributes": "23302dd90b8bb74b44d365fafef8df20f809b61cb347023951ecf60a88a29651",
+    ".gitignore": "77b7151cf9d32ebd2722be2cf4ea982087619fe87dd849d557becb2e950ea4d4",
+    ".nojekyll": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "AGENTS.md": "9bd456dd21508a613abcc14ed6dc1b647051a0153fc75c9e4f794165f6e5bd13",
+    "app.js": "a0ab5c92f9c9226e35525d19cdc4f48d268bde85a594481dfa9a47e39e977400",
+    "docs/HANDOFF.md": "0be6a084bc254fe625bb8bd7d7d4de2ee129402651c3e2a530c5a464420c6403",
+    "docs/RIGHTS.md": "b9f48dd7bbeb3f694ce1e0c3aee839eb29425e0a1bb1cd2ed32291a453fafd2b",
+    "download.js": "c13b0d35e5dfc7acb28a9f085aaa7b2a75bcb085176be573e4298ca8aa29f32c",
+    "index.html": "a709d839481b88c66b7ce70c2f5e7946e783125d452ee466f3543cbb8512164b",
+    "LICENSE": "e73d073e797e72013a32ccd990bf617d0a238fd5f7c4b97777744f83b7acbc2d",
+    "locales.js": "84291fc63d2e99f6fdabc065b7f466a71e150a75d2ce9bf8cff10f106c3481ae",
+    "manifest.webmanifest": "990002bc571d84805a828b8c26b346342e0e7def07a7726f563c29263461adc3",
+    "README.md": "b5d067cb5e030ed299c0dbdd76f954660dd052675760e0af7c88a0190e08d96b",
+    "site.js": "e3ef1a5e18d9fe28a0788543fc1610ab6cb9ce24ca4d95032cfc9a8e12c22a0a",
+    "style.css": "30ceeca9655ca3383639b80cdd874112815f9b7603a4eecb588569857447d800",
+    "sw.js": "f7d7bb4408357cedfc85abb61492f9010370d83fdb82265306dca556fe1878d2",
+    "tools/icons.mjs": "960c020e76786eb55957233db22b528f3bc14ac87a7a4b2fded06df309feaaaa",
+    "tools/offline.mjs": "b98c8fe1bb8d22d70ca7c063f16a3ce70c41c3834043d4fb8c6013ed1997c91f",
+    "tools/preview.mjs": "78c96a098f9b45e9dfe4e95e9b2a7913680a396938252f85b9739d0354adc4e6",
+    "tools/publish.mjs": "19ed0e2d02d461a8b612ef3c80c0ffccfc354ec11f51c6986e9dc7e67585a7e6",
+    "tools/verify.mjs": "d045330cd4b0d7a266182fd08254c914625ddf152dd8d549ad6a100dbd6e0ae0",
+    "version.js": "446473e722f98b55c33294a870b76b4ed9219352a9824fb9dbbcbede90c6bbe7",
+    "docs/WEBAPP-RULES.md": "a38734fe84a18445820331dd18f01b5c03138c1477cb9c45ad0ce00e704d0fa5"
+  }
+}
