@@ -11,6 +11,8 @@ el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
 
+const video = el('preview');
+let stream, frameTimer, startupTimer;
 let t, mode = 'home', note = '', target, fix, payload = '', watch, timer, heading = null;
 let session = 0, rotation = 0, pointer = 0;
 
@@ -23,6 +25,8 @@ function translate() {
   language.value = choice || 'auto';
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
   el('qr').setAttribute('aria-label',t.send + ' QR');
+  el('submitPoint').setAttribute('aria-label',t.start);
+  el('submitPoint').title = t.start;
   el('manual').setAttribute('aria-label',t.copy);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   render();
@@ -39,7 +43,10 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
+el('help').onclick = () => {
+  if (mode === 'scanning') closeScanner();
+  dialog.showModal();
+};
 
 function engrave() {
   const ns = 'http://www.w3.org/2000/svg';
@@ -94,16 +101,21 @@ function render() {
   show('home',mode==='home');
   show('entry',mode==='entry');
   show('scan',mode==='entry');
-  show('dial',!sending && mode!=='entry');
+  show('viewfinder',mode==='scanning');
+  show('guidance',mode==='scanning');
+  show('dial',!sending && mode!=='entry' && mode!=='scanning');
   show('qr',sending);
-  show('point',mode!=='home' && mode!=='entry');
+  show('point',mode!=='home' && mode!=='entry' && mode!=='scanning');
   show('actions',sending);
   show('share',typeof navigator.share === 'function');
   show('start',mode==='target');
   show('retry',mode==='error');
   show('back',mode!=='home');
   el('back').textContent = active || mode==='waiting' ? t.stop : t.back;
-  el('status').textContent = t[note] || '';
+  const cameraError = note === 'cameraBlocked' || note === 'cameraError';
+  el('guidance').textContent = mode === 'scanning' ? t[note] : '';
+  el('cameraError').textContent = cameraError ? t[note] : '';
+  el('status').textContent = mode === 'scanning' || cameraError ? '' : t[note] || '';
   el('title').textContent = mode==='waiting' ? t.wait : target ? t.find : t.send;
   el('coords').textContent = p ? [p.latitude,p.longitude].map(n=>n.toFixed(6)).join(', ') : '';
   el('stamp').textContent = p ? (p.time ? new Date(p.time).toLocaleString(document.documentElement.lang,{dateStyle:'short',timeStyle:'short'})+' · ±'+Math.ceil(p.accuracy)+' m' : t.unknown) : '';
@@ -121,6 +133,13 @@ function render() {
 
 function stop() {
   session++;
+  clearTimeout(frameTimer);
+  clearTimeout(startupTimer);
+  if (stream) {
+    for (const track of stream.getTracks()) track.stop();
+    video.srcObject = null;
+    stream = null;
+  }
   if (watch !== undefined) navigator.geolocation.clearWatch(watch);
   watch = undefined;
   clearTimeout(timer);
@@ -157,7 +176,7 @@ function handleLink() {
 }
 window.addEventListener('hashchange',handleLink);
 window.addEventListener('pagehide',home);
-el('back').onclick = home;
+el('back').onclick = () => mode === 'scanning' ? closeScanner() : home();
 el('send').onclick = el('retry').onclick = el('refresh').onclick = el('start').onclick = locate;
 el('find').onclick = () => enter('entry');
 el('paste').onsubmit = event => {
@@ -238,6 +257,78 @@ function drawQR(text) {
   ctx.fillStyle = '#17201d';
   rows.forEach((row,y) => row.forEach((v,x) => { if (v) ctx.fillRect(x*10,y*10,10,10); }));
 }
+
+function closeScanner(message = '') {
+  stop();
+  enter('entry',message);
+  el('camera').focus();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && mode === 'scanning') closeScanner();
+});
+document.addEventListener('keydown', event => {
+  if (mode === 'scanning' && event.key === 'Escape') closeScanner();
+});
+
+el('camera').onclick = async () => {
+  stop();
+  const id = session;
+  const current = () => id === session && mode === 'scanning';
+  const fail = () => { if (current()) closeScanner('cameraError'); };
+  enter('scanning','opening');
+  el('back').focus();
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return fail();
+  try {
+    const acquired = await navigator.mediaDevices.getUserMedia({
+      audio:false, video:{ facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720} }
+    });
+    // Permission can resolve after Back, a tab switch, or a new scan.
+    if (!current()) {
+      for (const track of acquired.getTracks()) track.stop();
+      return;
+    }
+    stream = acquired;
+    const track = stream.getVideoTracks()[0];
+    if (!track || track.readyState === 'ended') return fail();
+    track.addEventListener('ended',fail,{once:true});
+    startupTimer = setTimeout(fail,12000);
+    video.srcObject = stream;
+    await video.play();
+    if (!current()) return;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d',{willReadFrequently:true});
+    if (!ctx) return fail();
+    function scanFrame() {
+      if (!current()) return;
+      const w = video.videoWidth, h = video.videoHeight;
+      if (video.readyState >= 2 && w && h) {
+        clearTimeout(startupTimer);
+        if (note === 'opening') enter('scanning','aim');
+        // Match the square, center-cropped preview even after rotation.
+        const side = Math.min(w,h);
+        const size = Math.min(side,600);
+        if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size;
+        let pixels;
+        try {
+          ctx.drawImage(video,(w-side)/2,(h-side)/2,side,side,0,0,size,size);
+          pixels = ctx.getImageData(0,0,size,size);
+        } catch { return fail(); }
+        let text;
+        try { text = QR.decode(pixels); } catch { /* No complete QR in this frame. */ }
+        if (text && readPoint(text)) {
+          loadPoint(text);
+          el('start').focus();
+          return;
+        }
+        if (text && note !== 'wrongQR') enter('scanning','wrongQR');
+      }
+      frameTimer = setTimeout(scanFrame,180);
+    }
+    scanFrame();
+  } catch (error) {
+    if (current()) closeScanner(error.name === 'NotAllowedError' ? 'cameraBlocked' : 'cameraError');
+  }
+};
 
 el('photo').onclick = () => el('file').click();
 el('file').onchange = async () => {

@@ -60,18 +60,18 @@ function launch(hash='') {
   const nodes = {}, listeners = {}, geo = {}, cleared = [];
   const make = () => ({
     dataset:{},style:{},options:[],value:'',add(x){this.options.push(x);},append(){},
-    setAttribute(){},removeAttribute(){},toggleAttribute(k,v){this[k]=v;},blur(){},select(){},
+    setAttribute(){},removeAttribute(){},toggleAttribute(k,v){this[k]=v;},blur(){},select(){},focus(){},showModal(){},
     getContext(){return {fillRect(){}};}
   });
   const ctx = {
-    URL,URLSearchParams,TextEncoder,TextDecoder,Option:class {},isSecureContext:true,
+    Uint8ClampedArray,URL,URLSearchParams,TextEncoder,TextDecoder,Option:class {},isSecureContext:true,
     location:{protocol:'file:',href:'file:///test.html',hash,search:'',pathname:'/test.html'},
     navigator:{languages:['pl','zh-TW'],geolocation:{
       getCurrentPosition(fn,error){geo.get=fn;geo.fail=error;},
       watchPosition(fn,error){geo.update=fn;geo.fail=error;return 0;},
       clearWatch(id){cleared.push(id);}
     }},
-    document:{body:make(),documentElement:make(),querySelector:()=>make(),querySelectorAll:()=>[],
+    document:{addEventListener(type,fn){listeners[type]=fn;},body:make(),documentElement:make(),querySelector:()=>make(),querySelectorAll:()=>[],
       createElementNS:()=>make(),getElementById:id=>nodes[id]??=make()},
     addEventListener:(type,fn)=>{listeners[type]=fn;},removeEventListener:type=>{delete listeners[type];},
     setTimeout:()=>1,clearTimeout(){},screen:{}
@@ -79,7 +79,7 @@ function launch(hash='') {
   ctx.window=ctx;
   const html = readFileSync('offline.html','utf8');
   for (const [,script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) runInNewContext(script,ctx);
-  return {nodes,listeners,geo,cleared,doc:ctx.document,mode:()=>ctx.document.body.dataset.screen};
+  return {ctx,nodes,listeners,geo,cleared,doc:ctx.document,mode:()=>ctx.document.body.dataset.screen};
 }
 const position = () => ({coords:point,timestamp:Date.now()});
 
@@ -137,4 +137,111 @@ test('blocked, stale and malformed input paths allow retry',()=>{
   nodes.retry.onclick();
   geo.update(position());
   assert.equal(mode(),'active');
+});
+
+function fakeCamera() {
+  const env=launch(), {ctx,nodes}=env;
+  const options=[], calls=[], timers=new Map();
+  let sequence=0, frame;
+  ctx.setTimeout=(fn,ms)=>{ timers.set(++sequence,{fn,ms});return sequence; };
+  ctx.clearTimeout=id=>timers.delete(id);
+  const track={
+    stops:0,stop(){this.stops++;},
+    addEventListener(event,fn){this[event]=fn;}
+  };
+  const stream={getTracks:()=>[track],getVideoTracks:()=>[track]};
+  ctx.navigator.mediaDevices={async getUserMedia(opts){options.push(opts);return stream;}};
+  Object.assign(nodes.preview,{videoWidth:1280,videoHeight:720,readyState:4,async play(){}});
+  ctx.document.createElement=()=>({getContext:()=>({
+    drawImage(video,...crop){calls.push(crop);},
+    getImageData(){return frame;}
+  })});
+  const qr=runInNewContext(readFileSync('qr.js','utf8')+'\nQR',{TextEncoder,TextDecoder,Uint8ClampedArray});
+  function next(text) {
+    const rows=qr.encode(text,'raw',{scale:6,border:4});
+    const data=new Uint8ClampedArray(rows.length**2*4).fill(255);
+    rows.forEach((row,y)=>row.forEach((black,x)=>{
+      const offset=(y*rows.length+x)*4;
+      if (black) data.fill(0,offset,offset+3);
+    }));
+    frame={data,width:rows.length,height:rows.length};
+    const [id,scheduled]=[...timers].find(([,t])=>t.ms<1000);
+    timers.delete(id);
+    scheduled.fn();
+  }
+  nodes.find.onclick();
+  return {...env,options,calls,track,timers,stream,next};
+}
+
+test('offline camera ignores other QR codes, reads HTTPS and portable codes, releases before GPS',async()=>{
+  for (const base of ['https://peterkuo.github.io/webFindMe/','file:///test.html']) {
+    const {nodes,geo,mode,options,calls,next,track,timers}=fakeCamera();
+    assert.equal(options.length,0);
+    await nodes.camera.onclick();
+    assert.equal(options[0].audio,false);
+    assert.equal(options[0].video.facingMode.ideal,'environment');
+    assert.equal(mode(),'scanning');
+    assert.deepEqual(calls[0],[280,0,720,720,0,0,600,600]);
+    next('https://example.com/');
+    assert.equal(mode(),'scanning');
+    assert.match(nodes.guidance.textContent,/webFindMe/);
+    nodes.preview.videoWidth=720;
+    nodes.preview.videoHeight=1280;
+    next(pointText(point,base));
+    assert.deepEqual(calls.at(-1),[0,280,720,720,0,0,600,600]);
+    assert.equal(mode(),'target');
+    assert.equal(nodes.coords.textContent,'25.033000, 121.565400');
+    assert.equal(nodes.preview.srcObject,null);
+    assert.equal(track.stops,1);
+    assert.equal(timers.size,0);
+    assert.equal(geo.update,undefined);
+    nodes.start.onclick();
+    assert.equal(typeof geo.update,'function');
+  }
+});
+
+test('camera stops on Back, Escape, help, interruption, hidden tab and page exit',async()=>{
+  for (const event of ['back','escape','help','ended','hidden','pagehide']) {
+    const {nodes,doc,listeners,track,timers,mode}=fakeCamera();
+    await nodes.camera.onclick();
+    if(event==='hidden') {doc.hidden=true;listeners.visibilitychange();}
+    else if(event==='escape') listeners.keydown({key:'Escape'});
+    else if(event==='ended') track.ended();
+    else if(event==='pagehide') listeners.pagehide();
+    else nodes[event].onclick();
+    assert.equal(mode(),event==='pagehide'?'home':'entry',event);
+    assert.equal(timers.size,0);
+    assert.equal(track.stops,1);
+    assert.equal(nodes.preview.srcObject,null);
+  }
+});
+
+test('cancelling a pending permission request immediately releases a late stream',async()=>{
+  const {ctx,nodes,mode,track,stream}=fakeCamera();
+  let grant;
+  ctx.navigator.mediaDevices.getUserMedia=()=>new Promise(resolve=>{grant=resolve;});
+  const pending=nodes.camera.onclick();
+  nodes.back.onclick();
+  grant(stream);
+  await pending;
+  assert.equal(mode(),'entry');
+  assert.equal(track.stops,1);
+  assert.ok(!nodes.preview.srcObject);
+});
+
+test('missing camera, denied permission or playback failure leaves photo and paste available',async()=>{
+  for(const failure of ['missing','denied','play']) {
+    const {ctx,nodes,track,mode}=fakeCamera();
+    if(failure==='missing') delete ctx.navigator.mediaDevices;
+    if(failure==='denied') ctx.navigator.mediaDevices.getUserMedia=async()=>{throw {name:'NotAllowedError'};};
+    if(failure==='play') nodes.preview.play=async()=>{throw Error('play');};
+    await nodes.camera.onclick();
+    assert.equal(mode(),'entry');
+    assert.equal(nodes.entry.hidden,false);
+    assert.match(nodes.cameraError.textContent,failure==='denied'?/Allow camera/:/unavailable/);
+    assert.equal(track.stops,failure==='play'?1:0);
+    nodes.input.value='25.033,121.5654';
+    nodes.paste.onsubmit({preventDefault(){}});
+    assert.equal(mode(),'waiting');
+  }
 });

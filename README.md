@@ -7,20 +7,22 @@ A pocket compass for meeting up on iPhone, iPad, Android phones and tablets. Sha
 ## Meeting up
 
 1. Choose **Share location** and allow location access. Check the time and accuracy. Send the QR screenshot, copy the code, or use the system share sheet where available. Send a new point if you move.
-2. Scan the QR with your phone camera or open the shared HTTPS link. No installation is needed. Alternatively, choose **Find location** and select a QR photo or paste the code. Decimal latitude and longitude separated by a comma also work. Start finding and allow location and compass access.
+2. Choose **Find location → Scan QR code**. Allow the camera and center the other screen's code in the frame. On recognition the camera closes. Check the point and time, then tap **Start finding** and allow location and compass access. You can also open a shared link, select a QR photo or paste a code or decimal coordinates.
 3. Hold the device flat. The red needle points toward the shared location. Without a compass the dial stays north-up, so align the top edge with north. The initial screen is illustrative. Stop to clear the session.
 
 Only the finder's own position updates. The displayed distance is a straight line. It ignores obstacles, rooms and floors. The time beside the shared point comes from the sender's device. Accuracy is approximate. When the two error circles overlap, the needle disappears. Check your surroundings and the signal. Keep the page visible. Indoors, metal, sensor calibration and magnetic declination can affect the readings.
 
 ## Privacy and offline use
 
-Location is requested on an action. The app processes photos and coordinates locally and stores only a manual language preference. There is no analytics script. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security. On hosted HTTPS pages the point, accuracy and time are in the URL fragment. Anyone with the link, code or image can read and forward the location. Copies in messages, clipboard and history may remain. The link has no expiry or revocation. Share privately.
+Location is requested on an action. The scanner prefers the rear camera, requests no microphone access and processes video frames locally. It stops on recognition, Back, Help or switching away. The app processes photos and coordinates locally and stores only a manual language preference. There is no analytics script. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security. On hosted HTTPS pages the point, accuracy and time are in the URL fragment. Anyone with the link, code or image can read and forward the location. Copies in messages, clipboard and history may remain. The link has no expiry or revocation. Share privately.
 
-On localhost and in a standalone file the QR contains a webFindMe code. The recipient needs their own copy. Use a screenshot or paste the text. Exchange requires a separate channel. The app cannot update someone else's location without a new point.
+On localhost and in a standalone file the QR contains a webFindMe code. The recipient needs their own copy. The in-app scanner can read this code or a shared HTTPS location QR without opening the URL. The app cannot update someone else's location without a new point.
+
+For offline scanning, load the updated app on both devices while online, in the browser or home screen app you intend to use. Verify that both reopen without a connection. Have one device display its location QR and scan it **inside webFindMe** on the other. No photo or network connection is needed for decoding. The devices still need location fixes. If camera access is blocked, choose a saved photo or type the coordinates.
 
 - **iPhone and iPad** — In Safari use Share → Add to Home Screen → Add.
 - **Android phones and tablets** — In Chrome use ⋮ → Install or Add to Home screen, then follow the prompts.
-- Launch once online and allow caching to finish. For a self-contained copy press **Ctrl+S** or **⌘S**, or choose **? → Download offline HTML**. Open the file with JavaScript enabled. Download again for updates. Location needs device support and permission. Some local file viewers block scripts or location. Use HTTPS if needed.
+- Launch once online and allow caching to finish. For a self-contained copy press **Ctrl+S** or **⌘S**, or choose **? → Download offline HTML**. Open the file with JavaScript enabled. Download again for updates. Location needs device support and permission. Some local file viewers block scripts, camera access or location. Use HTTPS if needed.
 
 Choose from 18 languages with the globe menu. An explicit URL language overrides the saved selection for the visit. Automatic uses the first browser language and falls back to English.
 
@@ -31,10 +33,10 @@ Use Node.js 22.15+ or 24+ and Git. No package installation is required. Run from
 ```sh
 node tools/offline.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs 4288
+node tools/preview.mjs 4293
 ```
 
-Open the [local preview](http://127.0.0.1:4288/). Use a fresh port for uncached development. In another terminal run `node tools/demo.mjs` and open its printed URL to simulate walking toward Taipei 101 without using location services. This loopback-only server uses the portable build with a visible simulation label. To regenerate the home screen icons run `node tools/icons.mjs`.
+Open the [local preview](http://127.0.0.1:4293/). Use a fresh port for uncached development. In another terminal run `node tools/demo.mjs` and open its printed URL to simulate walking toward Taipei 101 without using location services. To test the scanner without a real camera, run `node tools/demo.mjs 4292 --camera` and choose **Find location → Scan QR code** in the [local simulator](http://127.0.0.1:4292/?lang=en). A synthetic frame presents a test QR after three seconds. Both simulations run on loopback with the portable build and a visible label. To regenerate the home screen icons run `node tools/icons.mjs`.
 
 Rebuild and commit `offline.html` with source changes. After release authorization and confirmation of the remote, run `node tools/publish.mjs` on a clean main branch. Verify the deployed Pages site separately. GitHub Pages serves the root of `main` at [webFindMe](https://peterkuo.github.io/webFindMe/).
 

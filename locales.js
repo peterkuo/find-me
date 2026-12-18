@@ -39,7 +39,14 @@ const messages = {
     "copied": "Copied",
     "howSend": "Allow location, then share the link or QR screenshot privately. Anyone with it can see this point. Send a new one if you move.",
     "howFind": "Open the link or choose a QR photo. Start and allow location and compass access. Only your own position updates. Stop to clear.",
-    "limits": "Keep this open. Straight-line estimates can drift indoors or near metal. Local files may block GPS. Offline, exchange codes manually."
+    "limits": "Keep this open. Straight-line estimates can drift indoors or near metal. Local files may block GPS. Offline, exchange codes manually.",
+    "camera": "Scan QR code",
+    "opening": "Opening camera…",
+    "aim": "Center the location QR code in the frame.",
+    "wrongQR": "This isn’t a location. Scan a webFindMe code.",
+    "cameraBlocked": "Allow camera access in your browser or choose a photo.",
+    "cameraError": "Camera unavailable. Try a QR photo or paste a code.",
+    "howScan": "To scan offline, open webFindMe on both devices before going offline. Tap Scan QR code and allow the camera. Frames stay on your device."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -79,7 +86,14 @@ const messages = {
     "copied": "已複製",
     "howSend": "允許定位後，私下傳送連結或 QR Code 截圖。拿到的人都能看到這個地點，移動後請重新報位置。",
     "howFind": "開啟連結或選取 QR Code 照片。按「開始尋找」，允許定位及羅盤。只有你的位置會更新，按「停止尋找」即可清除。",
-    "limits": "請保持畫面開啟。顯示的是直線距離，室內或金屬附近可能不準。單檔版可能無法取得定位，離線時可手動交換位置碼。"
+    "limits": "請保持畫面開啟。顯示的是直線距離，室內或金屬附近可能不準。單檔版可能無法取得定位，離線時可手動交換位置碼。",
+    "camera": "掃描 QR Code",
+    "opening": "正在開啟相機…",
+    "aim": "將對方的位置 QR Code 對準框內",
+    "wrongQR": "這不是位置碼，請掃描 webFindMe 的位置 QR Code",
+    "cameraBlocked": "請在瀏覽器允許使用相機，或改選照片。",
+    "cameraError": "相機無法使用，請改選照片或貼上位置碼。",
+    "howScan": "離線前，兩支手機都先開啟 webFindMe。按「掃描 QR Code」並允許使用相機，對準對方的螢幕即可。影像只在本機辨識。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -119,7 +133,14 @@ const messages = {
     "copied": "已复制",
     "howSend": "允许定位后，私下发送链接或二维码截图。收到的人都能看到这个地点，移动后请重新报位置。",
     "howFind": "打开链接或选择二维码图片。开始寻找并允许定位和指南针权限。只有你的位置会更新，停止寻找即可清除。",
-    "limits": "请保持页面打开。直线距离和方向在室内或金属附近可能不准。本地文件可能无法定位，离线时可手动交换位置码。"
+    "limits": "请保持页面打开。直线距离和方向在室内或金属附近可能不准。本地文件可能无法定位，离线时可手动交换位置码。",
+    "camera": "扫描二维码",
+    "opening": "正在打开相机…",
+    "aim": "将对方的位置二维码对准框内",
+    "wrongQR": "请扫描 webFindMe 的位置二维码",
+    "cameraBlocked": "请在浏览器中允许使用相机，或选择照片。",
+    "cameraError": "相机不可用，请选择照片或粘贴位置码。",
+    "howScan": "离线前，两部手机都先打开 webFindMe。点“扫描二维码”并允许使用相机，对准对方的屏幕。图像仅在本机识别。"
   },
   "ja": {
     "name": "日本語",
@@ -159,7 +180,14 @@ const messages = {
     "copied": "コピーしました",
     "howSend": "位置情報を許可し、リンクかQR画像を個別に共有します。受け取った人は場所を確認できます。移動したら再送してください。",
     "howFind": "リンクを開くかQR画像を選び、開始して位置情報とコンパスを許可します。自分の位置だけが更新され、停止すると消去されます。",
-    "limits": "画面を開いたままにしてください。直線距離と方向は屋内や金属の近くでずれる場合があります。ローカルファイルでは測位できないことがあります。オフラインでは手動でコードを交換します。"
+    "limits": "画面を開いたままにしてください。直線距離と方向は屋内や金属の近くでずれる場合があります。ローカルファイルでは測位できないことがあります。オフラインでは手動でコードを交換します。",
+    "camera": "QRコードをスキャン",
+    "opening": "カメラを起動中…",
+    "aim": "位置情報のQRコードを枠内に入れてください",
+    "wrongQR": "webFindMe の位置情報のQRコードを読み取ってください",
+    "cameraBlocked": "カメラを許可するか、写真を選んでください。",
+    "cameraError": "カメラを使えません。写真を選ぶかコードを貼り付けてください。",
+    "howScan": "オフラインになる前に両方の端末で webFindMe を開きます。QRコードのスキャンを押してカメラを許可します。映像は端末内で処理されます。"
   },
   "ko": {
     "name": "한국어",
@@ -199,7 +227,14 @@ const messages = {
     "copied": "복사됨",
     "howSend": "위치를 허용하고 링크나 QR 화면을 개인적으로 공유하세요. 받은 사람은 누구나 위치를 볼 수 있습니다. 이동하면 다시 보내세요.",
     "howFind": "링크나 QR 이미지를 열고 찾기를 시작하세요. 위치 및 나침반을 허용하세요. 내 위치만 갱신되며 중지하면 지워집니다.",
-    "limits": "화면을 켜 두세요. 실내나 금속 근처에서 직선거리와 방향에 오차가 생깁니다. 로컬 파일에서는 GPS가 제한될 수 있습니다. 오프라인에서는 코드를 직접 교환하세요."
+    "limits": "화면을 켜 두세요. 실내나 금속 근처에서 직선거리와 방향에 오차가 생깁니다. 로컬 파일에서는 GPS가 제한될 수 있습니다. 오프라인에서는 코드를 직접 교환하세요.",
+    "camera": "QR 코드 스캔",
+    "opening": "카메라 여는 중…",
+    "aim": "위치 QR 코드를 테두리 안에 맞추세요",
+    "wrongQR": "webFindMe 위치 QR 코드를 스캔하세요",
+    "cameraBlocked": "브라우저에서 카메라를 허용하거나 사진을 선택하세요.",
+    "cameraError": "카메라를 사용할 수 없습니다. 사진을 선택하거나 코드를 붙여넣으세요.",
+    "howScan": "오프라인이 되기 전에 두 기기에서 webFindMe를 여세요. QR 코드 스캔을 누르고 카메라를 허용하세요. 영상은 기기에서만 처리됩니다."
   },
   "es": {
     "name": "Español",
@@ -239,7 +274,14 @@ const messages = {
     "copied": "Copiado",
     "howSend": "Permite la ubicación y envía en privado el enlace o captura QR. Quien lo reciba verá el punto. Si te mueves, envía otro.",
     "howFind": "Abre el enlace o la foto QR. Inicia y permite ubicación y brújula. Solo se actualiza tu posición. Detén para borrar.",
-    "limits": "Mantén la pantalla abierta. La distancia en línea recta y el rumbo pueden fallar bajo techo o cerca de metales. Los archivos locales pueden bloquear el GPS. Sin conexión, intercambia códigos manualmente."
+    "limits": "Mantén la pantalla abierta. La distancia en línea recta y el rumbo pueden fallar bajo techo o cerca de metales. Los archivos locales pueden bloquear el GPS. Sin conexión, intercambia códigos manualmente.",
+    "camera": "Escanear QR",
+    "opening": "Abriendo cámara…",
+    "aim": "Centra el QR de ubicación en el marco.",
+    "wrongQR": "Escanea un QR de ubicación de webFindMe.",
+    "cameraBlocked": "Permite la cámara en el navegador o elige una foto.",
+    "cameraError": "Cámara no disponible. Elige una foto o pega el código.",
+    "howScan": "Abre webFindMe en ambos equipos antes de perder la conexión. Pulsa Escanear QR y permite la cámara. Las imágenes se procesan en tu dispositivo."
   },
   "pt": {
     "name": "Português",
@@ -279,7 +321,14 @@ const messages = {
     "copied": "Copiado",
     "howSend": "Permita a localização e envie o link ou captura QR em privado. Quem receber verá o ponto. Se mudar de lugar, envie outro.",
     "howFind": "Abra o link ou a foto QR. Inicie e permita a localização e bússola. Só a sua posição é atualizada. Pare para apagar.",
-    "limits": "Mantenha aberto. A distância em linha reta e a direção podem falhar em interiores ou perto de metal. Ficheiros locais podem bloquear o GPS. Sem rede, troque códigos manualmente."
+    "limits": "Mantenha aberto. A distância em linha reta e a direção podem falhar em interiores ou perto de metal. Ficheiros locais podem bloquear o GPS. Sem rede, troque códigos manualmente.",
+    "camera": "Ler código QR",
+    "opening": "A abrir a câmara…",
+    "aim": "Centre o QR do local no quadro.",
+    "wrongQR": "Leia um QR de localização do webFindMe.",
+    "cameraBlocked": "Permita a câmara no navegador ou escolha uma foto.",
+    "cameraError": "Câmara indisponível. Escolha uma foto ou cole o código.",
+    "howScan": "Abra o webFindMe nos dois dispositivos antes de ficar sem rede. Toque em Ler código QR e permita a câmara. As imagens são processadas no dispositivo."
   },
   "fr": {
     "name": "Français",
@@ -319,7 +368,14 @@ const messages = {
     "copied": "Copié",
     "howSend": "Autorisez la localisation et envoyez en privé le lien ou la capture du QR. Tout destinataire verra le point. Renvoyez si vous bougez.",
     "howFind": "Ouvrez le lien ou une photo QR. Démarrez et autorisez la position et la boussole. Seule votre position change. Arrêtez pour effacer.",
-    "limits": "Gardez la page ouverte. La distance à vol d’oiseau et la direction peuvent être faussées en intérieur ou près de métal. Le GPS peut être bloqué dans un fichier local. Hors ligne, échangez les codes manuellement."
+    "limits": "Gardez la page ouverte. La distance à vol d’oiseau et la direction peuvent être faussées en intérieur ou près de métal. Le GPS peut être bloqué dans un fichier local. Hors ligne, échangez les codes manuellement.",
+    "camera": "Scanner un QR",
+    "opening": "Ouverture de la caméra…",
+    "aim": "Centrez le QR du lieu dans le cadre.",
+    "wrongQR": "Scannez un QR de position webFindMe.",
+    "cameraBlocked": "Autorisez la caméra dans le navigateur ou choisissez une photo.",
+    "cameraError": "Caméra indisponible. Choisissez une photo ou collez un code.",
+    "howScan": "Ouvrez webFindMe sur les deux appareils avant de passer hors ligne. Appuyez sur Scanner un QR et autorisez la caméra. Les images restent sur votre appareil."
   },
   "de": {
     "name": "Deutsch",
@@ -359,7 +415,14 @@ const messages = {
     "copied": "Kopiert",
     "howSend": "Standort erlauben und Link oder QR-Bild privat senden. Jeder Empfänger sieht den Ort. Bei Ortswechsel erneut senden.",
     "howFind": "Link öffnen oder QR-Bild wählen. Suche starten und Standort sowie Kompass erlauben. Nur der eigene Standort wird aktualisiert. Stopp löscht die Daten.",
-    "limits": "Seite offen lassen. Luftlinie und Richtung können drinnen oder nahe Metall ungenau sein. Lokale Dateien können GPS blockieren. Offline Codes manuell austauschen."
+    "limits": "Seite offen lassen. Luftlinie und Richtung können drinnen oder nahe Metall ungenau sein. Lokale Dateien können GPS blockieren. Offline Codes manuell austauschen.",
+    "camera": "QR-Code scannen",
+    "opening": "Kamera startet…",
+    "aim": "Orts-QR-Code im Rahmen zentrieren.",
+    "wrongQR": "Bitte einen Orts-QR-Code von webFindMe scannen.",
+    "cameraBlocked": "Kamera im Browser erlauben oder Foto wählen.",
+    "cameraError": "Kamera nicht verfügbar. Foto wählen oder Code einfügen.",
+    "howScan": "Vor dem Offlinebetrieb webFindMe auf beiden Geräten öffnen. QR-Code scannen antippen und Kamera erlauben. Bilder bleiben auf dem Gerät."
   },
   "it": {
     "name": "Italiano",
@@ -399,7 +462,14 @@ const messages = {
     "copied": "Copiato",
     "howSend": "Consenti la posizione e invia in privato il link o lo screenshot QR. Chi lo riceve vede il punto. Se ti sposti, invialo di nuovo.",
     "howFind": "Apri il link o scegli la foto QR. Avvia e consenti posizione e bussola. Si aggiorna solo la tua posizione. Ferma per cancellare.",
-    "limits": "Tieni aperta la pagina. Distanza in linea retta e direzione possono essere imprecise al chiuso o vicino al metallo. I file locali possono bloccare il GPS. Offline scambia i codici a mano."
+    "limits": "Tieni aperta la pagina. Distanza in linea retta e direzione possono essere imprecise al chiuso o vicino al metallo. I file locali possono bloccare il GPS. Offline scambia i codici a mano.",
+    "camera": "Scansiona QR",
+    "opening": "Apertura fotocamera…",
+    "aim": "Centra il QR della posizione nel riquadro.",
+    "wrongQR": "Scansiona un QR di posizione di webFindMe.",
+    "cameraBlocked": "Consenti la fotocamera nel browser o scegli una foto.",
+    "cameraError": "Fotocamera non disponibile. Scegli una foto o incolla il codice.",
+    "howScan": "Apri webFindMe su entrambi i dispositivi prima di andare offline. Tocca Scansiona QR e consenti la fotocamera. Le immagini restano sul dispositivo."
   },
   "ru": {
     "name": "Русский",
@@ -439,7 +509,14 @@ const messages = {
     "copied": "Скопировано",
     "howSend": "Разрешите геолокацию и отправьте ссылку или снимок QR лично. Получатель увидит точку. При смене места отправьте заново.",
     "howFind": "Откройте ссылку или фото QR. Начните поиск, разрешите геолокацию и компас. Обновляется только ваша позиция. Стоп очищает данные.",
-    "limits": "Держите страницу открытой. Расстояние по прямой и направление могут быть неточными в помещении или у металла. В локальных файлах GPS может не работать. Без сети обменяйтесь кодами вручную."
+    "limits": "Держите страницу открытой. Расстояние по прямой и направление могут быть неточными в помещении или у металла. В локальных файлах GPS может не работать. Без сети обменяйтесь кодами вручную.",
+    "camera": "Сканировать QR",
+    "opening": "Запуск камеры…",
+    "aim": "Поместите QR-код места в рамку.",
+    "wrongQR": "Нужен QR-код места из webFindMe.",
+    "cameraBlocked": "Разрешите камеру в браузере или выберите фото.",
+    "cameraError": "Камера недоступна. Выберите фото или вставьте код.",
+    "howScan": "Заранее откройте webFindMe на обоих устройствах. Нажмите «Сканировать QR» и разрешите доступ к камере. Кадры обрабатываются на устройстве."
   },
   "tr": {
     "name": "Türkçe",
@@ -479,7 +556,14 @@ const messages = {
     "copied": "Kopyalandı",
     "howSend": "Konuma izin verip bağlantıyı veya QR görüntüsünü özel olarak paylaşın. Alan herkes noktayı görür. Hareket ederseniz tekrar gönderin.",
     "howFind": "Bağlantıyı veya QR fotoğrafını açın. Başlatıp konum ve pusulaya izin verin. Yalnızca sizin konumunuz güncellenir. Durdurunca silinir.",
-    "limits": "Sayfayı açık tutun. Kapalı alanda veya metal yakınında kuş uçuşu mesafe ve yön hatalı olabilir. Yerel dosyalar GPS’i engelleyebilir. Çevrimdışıyken kodları elle paylaşın."
+    "limits": "Sayfayı açık tutun. Kapalı alanda veya metal yakınında kuş uçuşu mesafe ve yön hatalı olabilir. Yerel dosyalar GPS’i engelleyebilir. Çevrimdışıyken kodları elle paylaşın.",
+    "camera": "QR kodunu tara",
+    "opening": "Kamera açılıyor…",
+    "aim": "Konum QR kodunu çerçeveye ortalayın.",
+    "wrongQR": "webFindMe konum QR kodunu tarayın.",
+    "cameraBlocked": "Tarayıcıda kameraya izin verin veya fotoğraf seçin.",
+    "cameraError": "Kamera kullanılamıyor. Fotoğraf seçin veya kod yapıştırın.",
+    "howScan": "Çevrimdışı olmadan önce iki cihazda da webFindMe’yi açın. QR kodunu tara düğmesine dokunup kameraya izin verin. Görüntüler cihazda işlenir."
   },
   "ar": {
     "name": "العربية",
@@ -519,7 +603,14 @@ const messages = {
     "copied": "تم النسخ",
     "howSend": "اسمح بالموقع ثم أرسل الرابط أو لقطة QR بشكل خاص. يستطيع كل مستلم رؤية النقطة. أعد الإرسال إذا تحركت.",
     "howFind": "افتح الرابط أو صورة QR. ابدأ واسمح بالموقع والبوصلة. يتحدث موقعك فقط. أوقف البحث للمسح.",
-    "limits": "أبقِ الصفحة مفتوحة. قد تخطئ المسافة المباشرة والاتجاه في الداخل أو قرب المعادن. قد تمنع الملفات المحلية تحديد الموقع. تبادل الرموز يدويًا دون اتصال."
+    "limits": "أبقِ الصفحة مفتوحة. قد تخطئ المسافة المباشرة والاتجاه في الداخل أو قرب المعادن. قد تمنع الملفات المحلية تحديد الموقع. تبادل الرموز يدويًا دون اتصال.",
+    "camera": "مسح رمز QR",
+    "opening": "جارٍ فتح الكاميرا…",
+    "aim": "ضع رمز الموقع في وسط الإطار.",
+    "wrongQR": "امسح رمز موقع من webFindMe.",
+    "cameraBlocked": "اسمح بالكاميرا في المتصفح أو اختر صورة.",
+    "cameraError": "الكاميرا غير متاحة. اختر صورة أو الصق الرمز.",
+    "howScan": "افتح webFindMe على الجهازين قبل انقطاع الإنترنت. اضغط على مسح رمز QR واسمح بالكاميرا. تبقى الصور على جهازك."
   },
   "hi": {
     "name": "हिन्दी",
@@ -559,7 +650,14 @@ const messages = {
     "copied": "कॉपी हो गया",
     "howSend": "स्थान की अनुमति देकर लिंक या QR स्क्रीनशॉट निजी तौर पर भेजें। पाने वाला स्थान देख सकता है। जगह बदलें तो फिर भेजें।",
     "howFind": "लिंक या QR फ़ोटो खोलें। खोज शुरू करके स्थान और कम्पास की अनुमति दें। केवल आपका स्थान अपडेट होता है। रोकने पर डेटा मिट जाता है।",
-    "limits": "पेज खुला रखें। अंदर या धातु के पास सीधी दूरी और दिशा गलत हो सकती है। स्थानीय फ़ाइल में GPS बंद हो सकता है। ऑफ़लाइन कोड हाथ से साझा करें।"
+    "limits": "पेज खुला रखें। अंदर या धातु के पास सीधी दूरी और दिशा गलत हो सकती है। स्थानीय फ़ाइल में GPS बंद हो सकता है। ऑफ़लाइन कोड हाथ से साझा करें।",
+    "camera": "QR कोड स्कैन करें",
+    "opening": "कैमरा खोल रहे हैं…",
+    "aim": "स्थान का QR कोड फ़्रेम के बीच में रखें।",
+    "wrongQR": "webFindMe का स्थान QR कोड स्कैन करें।",
+    "cameraBlocked": "ब्राउज़र में कैमरे की अनुमति दें या फ़ोटो चुनें।",
+    "cameraError": "कैमरा उपलब्ध नहीं है। फ़ोटो चुनें या कोड पेस्ट करें।",
+    "howScan": "ऑफ़लाइन होने से पहले दोनों उपकरणों पर webFindMe खोलें। QR कोड स्कैन करें दबाएँ और कैमरे की अनुमति दें। चित्र उपकरण पर ही रहते हैं।"
   },
   "bn": {
     "name": "বাংলা",
@@ -599,7 +697,14 @@ const messages = {
     "copied": "কপি হয়েছে",
     "howSend": "অনুমতি দিয়ে ব্যক্তিগতভাবে লিংক বা QR স্ক্রিনশট পাঠান। প্রাপক স্থানটি দেখতে পাবেন। সরলে আবার পাঠান।",
     "howFind": "লিংক বা QR ছবি খুলুন। শুরু করে অবস্থান ও কম্পাসের অনুমতি দিন। শুধু আপনার অবস্থান বদলায়। থামলে মুছে যায়।",
-    "limits": "পাতা খোলা রাখুন। ঘরে বা ধাতুর কাছে সরল দূরত্ব ও দিক ভুল হতে পারে। স্থানীয় ফাইলে GPS নাও চলতে পারে। অফলাইনে নিজে কোড বিনিময় করুন।"
+    "limits": "পাতা খোলা রাখুন। ঘরে বা ধাতুর কাছে সরল দূরত্ব ও দিক ভুল হতে পারে। স্থানীয় ফাইলে GPS নাও চলতে পারে। অফলাইনে নিজে কোড বিনিময় করুন।",
+    "camera": "QR কোড স্ক্যান করুন",
+    "opening": "ক্যামেরা চালু হচ্ছে…",
+    "aim": "অবস্থানের QR কোডটি ফ্রেমের মাঝে রাখুন।",
+    "wrongQR": "webFindMe-এর অবস্থানের QR কোড স্ক্যান করুন।",
+    "cameraBlocked": "ব্রাউজারে ক্যামেরার অনুমতি দিন বা ছবি বেছে নিন।",
+    "cameraError": "ক্যামেরা নেই। ছবি বেছে নিন বা কোড পেস্ট করুন।",
+    "howScan": "অফলাইনে যাওয়ার আগে দুই ডিভাইসে webFindMe খুলুন। QR কোড স্ক্যান করুন চেপে ক্যামেরার অনুমতি দিন। ছবি ডিভাইসেই থাকে।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -639,7 +744,14 @@ const messages = {
     "copied": "Disalin",
     "howSend": "Izinkan lokasi dan kirim tautan atau tangkapan QR secara pribadi. Penerima dapat melihat titik itu. Kirim lagi jika berpindah.",
     "howFind": "Buka tautan atau foto QR. Mulai dan izinkan lokasi serta kompas. Hanya posisi Anda yang diperbarui. Berhenti untuk menghapus.",
-    "limits": "Biarkan halaman terbuka. Jarak lurus dan arah bisa meleset di dalam ruangan atau dekat logam. Berkas lokal bisa memblokir GPS. Saat luring tukar kode secara manual."
+    "limits": "Biarkan halaman terbuka. Jarak lurus dan arah bisa meleset di dalam ruangan atau dekat logam. Berkas lokal bisa memblokir GPS. Saat luring tukar kode secara manual.",
+    "camera": "Pindai QR",
+    "opening": "Membuka kamera…",
+    "aim": "Posisikan QR lokasi di tengah bingkai.",
+    "wrongQR": "Pindai QR lokasi webFindMe.",
+    "cameraBlocked": "Izinkan kamera di browser atau pilih foto.",
+    "cameraError": "Kamera tidak tersedia. Pilih foto atau tempel kode.",
+    "howScan": "Buka webFindMe di kedua perangkat sebelum luring. Ketuk Pindai QR dan izinkan kamera. Gambar diproses di perangkat saja."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -679,7 +791,14 @@ const messages = {
     "copied": "Đã sao chép",
     "howSend": "Cho phép định vị rồi gửi riêng liên kết hoặc ảnh chụp QR. Ai nhận cũng xem được vị trí. Gửi lại nếu di chuyển.",
     "howFind": "Mở liên kết hoặc ảnh QR. Bắt đầu và cho phép vị trí cùng la bàn. Chỉ vị trí của bạn được cập nhật. Dừng để xóa.",
-    "limits": "Giữ trang mở. Khoảng cách đường thẳng và hướng có thể sai trong nhà hoặc gần kim loại. Tệp cục bộ có thể chặn GPS. Khi ngoại tuyến hãy trao đổi mã thủ công."
+    "limits": "Giữ trang mở. Khoảng cách đường thẳng và hướng có thể sai trong nhà hoặc gần kim loại. Tệp cục bộ có thể chặn GPS. Khi ngoại tuyến hãy trao đổi mã thủ công.",
+    "camera": "Quét mã QR",
+    "opening": "Đang mở máy ảnh…",
+    "aim": "Đặt mã QR vị trí vào giữa khung.",
+    "wrongQR": "Hãy quét mã QR vị trí của webFindMe.",
+    "cameraBlocked": "Cho phép máy ảnh trong trình duyệt hoặc chọn ảnh.",
+    "cameraError": "Không dùng được máy ảnh. Chọn ảnh hoặc dán mã.",
+    "howScan": "Mở webFindMe trên cả hai thiết bị trước khi mất mạng. Nhấn Quét mã QR và cho phép máy ảnh. Hình ảnh chỉ được xử lý trên thiết bị."
   },
   "th": {
     "name": "ไทย",
@@ -719,7 +838,14 @@ const messages = {
     "copied": "คัดลอกแล้ว",
     "howSend": "อนุญาตตำแหน่งแล้วส่งลิงก์หรือภาพหน้าจอ QR เป็นการส่วนตัว ผู้รับทุกคนจะเห็นจุดนี้ หากย้ายที่ให้ส่งใหม่",
     "howFind": "เปิดลิงก์หรือรูป QR เริ่มค้นหาและอนุญาตตำแหน่งและเข็มทิศ เฉพาะตำแหน่งคุณจะอัปเดต หยุดเพื่อล้างข้อมูล",
-    "limits": "เปิดหน้าจอไว้ ระยะทางตรงและทิศทางอาจคลาดเคลื่อนในอาคารหรือใกล้โลหะ ไฟล์ในเครื่องอาจใช้ GPS ไม่ได้ ขณะออฟไลน์ให้แลกรหัสด้วยตนเอง"
+    "limits": "เปิดหน้าจอไว้ ระยะทางตรงและทิศทางอาจคลาดเคลื่อนในอาคารหรือใกล้โลหะ ไฟล์ในเครื่องอาจใช้ GPS ไม่ได้ ขณะออฟไลน์ให้แลกรหัสด้วยตนเอง",
+    "camera": "สแกน QR",
+    "opening": "กำลังเปิดกล้อง…",
+    "aim": "วาง QR ตำแหน่งไว้กลางกรอบ",
+    "wrongQR": "โปรดสแกน QR ตำแหน่งจาก webFindMe",
+    "cameraBlocked": "อนุญาตกล้องในเบราว์เซอร์หรือเลือกรูปภาพ",
+    "cameraError": "ใช้กล้องไม่ได้ โปรดเลือกรูปภาพหรือวางรหัส",
+    "howScan": "เปิด webFindMe บนอุปกรณ์ทั้งสองก่อนออฟไลน์ แตะสแกน QR แล้วอนุญาตกล้อง ภาพจะประมวลผลในเครื่องเท่านั้น"
   }
 };
 
