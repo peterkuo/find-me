@@ -1,3 +1,4 @@
+import { buildHomeFiles } from './home.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -28,4 +29,7 @@ export function buildOffline() {
   writeFileSync('offline.html', offlineHTML());
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) buildOffline();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  buildHomeFiles();
+  buildOffline();
+}

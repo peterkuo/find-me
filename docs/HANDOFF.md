@@ -1,5 +1,13 @@
 # webFindMe 接手紀錄
 
+- 本次發布目標 v004，分支 main。已驗證 18 份安裝檔及 Edge 本機繁中預填「集合指南針」。Node 測試 30 項通過。 上線後核對公開目錄、正式快取與本機清單。
+
+## 主畫面預設名稱
+
+- 安裝名稱跟隨當前介面，包含網址指定、手動選擇與切回自動。 名稱沿用公開目錄，啟動位置不隨語言改變。
+- 修改 tools/directory-names.json 或圖示後執行 node tools/offline.mjs，同步更新 home-names.js、18 份安裝檔與單檔離線版。 sw.js 快取各語系安裝檔。
+- 本機共用清單已刷新。Edge 手機尺寸模擬驗證 Apple 名稱、瀏覽器解析的安裝檔、語言切換和斷網重開。另測 file:// 離線開啟。 iPhone、iPad 及 Android 的實機新增、圖示文字與啟動仍待驗證。既有圖示不保證自動改名。本次主畫面名稱更新列入 v004，沿用 https://peterkuo.github.io/webFindMe/ 的 main 根目錄部署。
+
 ## 手動更新與頂端檢查
 
 本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。新版下次啟動生效。

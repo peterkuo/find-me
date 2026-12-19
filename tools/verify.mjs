@@ -1,3 +1,4 @@
+import { homeFiles } from './home.mjs';
 import './finder.test.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -115,4 +116,12 @@ test('Help offers manual installation only on the hosted page', () => {
   assert.equal(messages['zh-TW'].checkUpdate, '檢查更新並安裝');
   assert.match(offline, /data-text="fixedVersion"/);
   assert.doesNotMatch(offline, /id="update"|serviceWorker/);
+});
+
+test('all localized install files match the directory and are cached', () => {
+  const worker = read('sw.js');
+  for (const [file, contents] of Object.entries(homeFiles())) {
+    assert.equal(read(file), contents, file);
+    assert.ok(worker.includes("'./" + file + "'"), file);
+  }
 });

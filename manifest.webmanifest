@@ -1,6 +1,6 @@
 {
-  "name": "webFindMe",
-  "short_name": "webFindMe",
+  "name": "Meetup compass",
+  "short_name": "Meetup compass",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
@@ -18,5 +18,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "dir": "ltr"
 }

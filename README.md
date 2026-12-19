@@ -30,6 +30,8 @@ Choose from 18 languages with the globe menu. An explicit URL language overrides
 
 ## Development
 
+The suggested Home Screen name follows the current interface language. Run `node tools/offline.mjs` after editing `tools/directory-names.json` or the base manifest. Keep `home-names.js`, all 18 manifests and the offline HTML together.
+
 Use Node.js 22.15+ or 24+ and Git. No package installation is required. Run from the repository root.
 
 ```sh
