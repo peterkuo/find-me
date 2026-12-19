@@ -1,9 +1,16 @@
+/* Keep controls clear of the status bar and the translucent upper edge. */
+:root {
+  --clear-top: calc(env(safe-area-inset-top, 0px) + 28px);
+}
+@supports (height: 1svh) {
+  :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(20px, 5.5svh, 52px)) }
+}
 * { box-sizing:border-box }
 [hidden], #status:empty { display:none !important }
 :root { color:#303633; background:#f5f3ec; font:16px/1.45 system-ui,sans-serif; --warm:#cb4923; --soft:#606561 }
 body {
   margin:0; min-height:100vh; min-height:100svh; display:flex; flex-direction:column;
-  padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  padding:max(12px,var(--clear-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
   background:radial-gradient(ellipse at 48% 35%,#fcfbf6,#f4f2eb 72%,#eeece4);
 }
 #terrain { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; fill:none; stroke:#968965; opacity:.14 }
@@ -105,7 +112,7 @@ pre { white-space:pre-wrap; text-align:left }
   #home .key { font-size:clamp(16px,2.3vw,20px) }
 }
 @media(max-height:480px) {
-  body { padding-block:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom)) }
+  body { padding-block:max(4px,var(--clear-top)) max(6px,env(safe-area-inset-bottom)) }
   main { padding:6px 0 }
   .key { min-height:44px; font-size:16px; padding:6px }
   #entry,#paste,#point,#actions { gap:6px }
@@ -156,3 +163,11 @@ body[data-screen="scanning"] #back { min-width:120px }
   #paste { gap:5px }
   body[data-screen="entry"] #back { margin-top:2px }
 }
+
+#update:not([hidden]) {
+  display: block; width: 100%; height: auto; min-height: 44px; padding: 10px 14px;
+  font: inherit; font-weight: 600; white-space: normal; overflow-wrap: anywhere;
+  background: #206150; color: white; border: none; border-radius: 12px; cursor: pointer;
+}
+#update:disabled { opacity: .7 }
+#updateStatus:not(:empty) { display: block; margin: 8px 0; font-size: .95em }

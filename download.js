@@ -1,5 +1,20 @@
 'use strict';
 
+// Keep the blank file for this page even if a newer worker takes over mid-session.
+// The browser releases the object URL when this document is unloaded.
+const offlineLink = document.getElementById('offline');
+if (offlineLink?.href && 'caches' in window && navigator.serviceWorker && URL.createObjectURL) {
+  navigator.serviceWorker.ready.then(async ({scope}) => {
+    // Reuse the installed file without another request, including on first launch.
+    const response = await caches.match(offlineLink.href, {cacheName:'webapp:' + scope + ':manual'});
+    if (!response?.ok) return;
+    const file = await response.blob();
+    if ((await file.text()).includes("const RELEASE = '" + RELEASE + "';")) {
+      offlineLink.href = URL.createObjectURL(file);
+    }
+  }).catch(() => { /* The direct download link still works on a later retry. */ });
+}
+
 // Both the shortcut and the touch target save the same clean, static document.
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.altKey || event.shiftKey ||

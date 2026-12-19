@@ -1,5 +1,11 @@
 # webFindMe 接手紀錄
 
+## 手動更新與頂端檢查
+
+本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。新版下次啟動生效。
+
+Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版、更新失敗保留原版，以及安裝後斷網重開。仍需在 iPhone、iPad 的 Safari 和主畫面實測頂端清晰度及工具列伸縮，Android 手機和平板 Chrome 亦待實機確認。
+
 2026-12-18。本機獨立 Git main，webapp-kit 初始化 82137b7，首版功能 1c0c821。首次發布版本 v001。使用者已確認公開 [peterkuo/webFindMe](https://github.com/peterkuo/webFindMe)，origin 的 main 根目錄發布至 [GitHub Pages](https://peterkuo.github.io/webFindMe/)。webTimer、共用庫與其他產品均未改。沒有新增跨專案偏好。
 
 ## v002 離線相機掃描
