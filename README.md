@@ -6,6 +6,10 @@ Browser tabs check for a newer release each time you open or reload the page. In
 
 A pocket compass for meeting up on iPhone, iPad, Android phones and tablets. Share a fixed point and let the other person see how far away it is. A desktop browser can read codes and calculate distance if it has access to location. No account or map service is needed.
 
+## Page views
+
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webFindMe/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+
 ## Meeting up
 
 1. Choose **Share location** and allow location access. Check the time and accuracy. Send the QR screenshot, copy the code, or use the system share sheet where available. Send a new point if you move.
@@ -16,7 +20,7 @@ Only the finder's own position updates. The displayed distance is a straight lin
 
 ## Privacy and offline use
 
-Location is requested on an action. The scanner prefers the rear camera, requests no microphone access and processes video frames locally. It stops on recognition, Back, Help or switching away. The app processes photos and coordinates locally and stores only a manual language preference. There is no analytics script. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security. On hosted HTTPS pages the point, accuracy and time are in the URL fragment. Anyone with the link, code or image can read and forward the location. Copies in messages, clipboard and history may remain. The link has no expiry or revocation. Share privately.
+Location is requested on an action. The scanner prefers the rear camera, requests no microphone access and processes video frames locally. It stops on recognition, Back, Help or switching away. The app processes photos and coordinates locally and stores only a manual language preference.  [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security. On hosted HTTPS pages the point, accuracy and time are in the URL fragment. Anyone with the link, code or image can read and forward the location. Copies in messages, clipboard and history may remain. The link has no expiry or revocation. Share privately.
 
 On localhost and in a standalone file the QR contains a webFindMe code. The recipient needs their own copy. The in-app scanner can read this code or a shared HTTPS location QR without opening the URL. The app cannot update someone else's location without a new point.
 
