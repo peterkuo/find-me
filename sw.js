@@ -25,48 +25,102 @@ function installFiles(cache) {
   return cache.addAll(files.map(url => new Request(url, {cache:'reload'})));
 }
 
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(installed).then(async cache => {
-    if (!await cache.match('./version.js')) await installFiles(cache);
-    await self.skipWaiting();
-  }));
-});
+// Retain the previous manual cache on migration. An update of this worker alone
+// never updates an installed app, even in a browser that shares site storage.
+const browser = prefix + 'browser';
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 
-self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(key => key.startsWith(prefix) && key !== installed).map(key => caches.delete(key))
-  )).then(() => self.clients.claim()));
-});
-
-async function checkAndUpdate() {
-  const cache = await caches.open(installed);
-  const current = await versionOf(await cache.match('./version.js'));
-  const latest = await versionOf(await fetch('./version.js', {cache:'no-store'}));
-  if (latest <= current) return current;
-  await installFiles(cache);
-  return versionOf(await cache.match('./version.js'));
+const pending = new Map();
+function refresh(name, check) {
+  if (pending.has(name)) return pending.get(name);
+  const task = (async () => {
+    const cache = await caches.open(name);
+    const saved = await cache.match('./version.js');
+    if (saved) {
+      const current = await versionOf(saved);
+      if (!check) return current;
+      const latest = await versionOf(await fetch('./version.js', {cache:'no-store'}));
+      if (latest <= current) return current;
+    }
+    // Cache.addAll commits a complete batch or leaves the old cache untouched.
+    await installFiles(cache);
+    return versionOf(await cache.match('./version.js'));
+  })();
+  pending.set(name,task);
+  return task.finally(() => pending.delete(name));
 }
 
-// Multiple tabs can share a manual check. Opening or resuming never starts one.
-let pending;
 self.addEventListener('message', event => {
   const port = event.ports[0];
-  if (event.data !== 'check-and-update' || !port) return;
-  pending ??= checkAndUpdate().finally(() => { pending = null; });
-  event.waitUntil(pending.then(n => port.postMessage(n), () => port.postMessage(null)));
+  if (event.data === 'check-and-update' && port) {
+    event.waitUntil(refresh(installed,true).then(n=>port.postMessage(n),()=>port.postMessage(null)));
+  } else if (event.data === 'prime-browser' || event.data === 'prime-installed') {
+    const name = event.data === 'prime-browser' ? browser : installed;
+    event.waitUntil(refresh(name,false).catch(()=>{}));
+  }
 });
 
+const htmlHeaders = {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'};
+// Navigation requests don't report display-mode. Ask the window before choosing
+// a cache, including on first use of this worker over a legacy cached app.
+function launch() {
+  return new Response('<!doctype html><meta charset="utf-8"><script>' +
+    'const url=new URL(location.href);' +
+    'const app=navigator.standalone||matchMedia("(display-mode: standalone), (display-mode: minimal-ui)").matches;' +
+    'url.searchParams.set("__launch",app?"installed":"browser");location.replace(url.href);' +
+    '</script>',{headers:htmlHeaders});
+}
+
+async function openPage(name) {
+  let timer;
+  try {
+    await Promise.race([refresh(name,name===browser), new Promise(resolve => {
+      timer = setTimeout(resolve,3500);
+    })]);
+  } catch { /* Offline or incomplete download. Keep the last complete copy. */ }
+  finally { clearTimeout(timer); }
+  let key = name;
+  let page = await caches.match('./index.html',{cacheName:key});
+  if (!page) {
+    // A device can be offline during its first launch in the other mode.
+    key = name===browser ? installed : browser;
+    page = await caches.match('./index.html',{cacheName:key});
+  }
+  if (!page) return fetch('./index.html',{cache:'no-store'});
+
+  // Mark subresources explicitly. A worker can be restarted mid-load and two
+  // different releases may be open in neighboring windows.
+  const tag = key===browser ? 'browser' : 'installed';
+  const clean = '<script>{const launchURL=new URL(location.href);launchURL.searchParams.delete("__launch");' +
+    'history.replaceState(history.state,"",launchURL.href);}</script>';
+  const html = (await page.text()).replace('<head>','<head>'+clean)
+    .replace(/(src|href)="(\.\/[^"?]+)"/g,'$1="$2?__assets='+tag+'"');
+  return new Response(html,{headers:htmlHeaders});
+}
+
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || !event.request.url.startsWith(self.registration.scope)) return;
-  event.respondWith(caches.open(installed).then(async cache => {
-    const hit = await cache.match(event.request, {ignoreSearch:true});
-    if (!hit) return fetch(event.request);
-    // A soft reload can reuse scripts from the renderer even after Cache Storage changed.
-    if (!['script','style'].includes(event.request.destination)) return hit;
+  const {request} = event;
+  if (request.method!=='GET' || !request.url.startsWith(self.registration.scope)) return;
+  const url = new URL(request.url);
+  const file = './'+url.pathname.slice(new URL(self.registration.scope).pathname.length);
+  if (request.mode==='navigate' && (file==='./' || file==='./index.html')) {
+    const mode = url.searchParams.get('__launch');
+    event.respondWith(mode==='installed' ? openPage(installed) :
+      mode==='browser' ? openPage(browser) : launch());
+    return;
+  }
+  if (!files.includes(file)) return;
+  event.respondWith((async () => {
+    const name = url.searchParams.get('__assets')==='installed' ? installed : browser;
+    const hit = await caches.match(file,{cacheName:name}) ||
+      await caches.match(file,{cacheName:name===browser ? installed : browser});
+    if (!hit) return fetch(request);
+    if (!['script','style'].includes(request.destination)) return hit;
     const headers = new Headers(hit.headers);
-    headers.set('Cache-Control', 'no-store');
+    headers.set('Cache-Control','no-store');
     headers.delete('Content-Encoding');
     headers.delete('Content-Length');
-    return new Response(hit.body, {headers});
-  }));
+    return new Response(hit.body,{headers});
+  })());
 });

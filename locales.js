@@ -2,7 +2,8 @@
 
 const messages = {
   "en": {
-    "updates": "The website and Home Screen app update only when you choose. Download the offline HTML first to keep this version.",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "Use the button above to update this installed app.",
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
@@ -56,7 +57,8 @@ const messages = {
     "howScan": "To scan offline, open webFindMe on both devices before going offline. Tap Scan QR code and allow the camera. Frames stay on your device."
   },
   "zh-TW": {
-    "updates": "網站和主畫面版都由你手動更新。想保留這一版，請在更新前下載離線 HTML。",
+    "browserUpdates": "瀏覽器每次開啟都會自動查版，有新版就更新。",
+    "updates": "安裝版保留目前版本。按上方按鈕才會檢查並安裝新版。",
     "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
     "checkUpdate": "檢查更新並安裝",
     "checking": "檢查中…",
@@ -110,7 +112,8 @@ const messages = {
     "howScan": "離線前，兩支手機都先開啟 webFindMe。按「掃描 QR Code」並允許使用相機，對準對方的螢幕即可。影像只在本機辨識。"
   },
   "zh-CN": {
-    "updates": "网站和主屏幕版都由你手动更新。想保留此版本，请在更新前下载离线 HTML。",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "安装版仅在你按上方按钮时更新。",
     "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
     "checkUpdate": "检查更新并安装",
     "checking": "检查中…",
@@ -164,7 +167,8 @@ const messages = {
     "howScan": "离线前，两部手机都先打开 webFindMe。点“扫描二维码”并允许使用相机，对准对方的屏幕。图像仅在本机识别。"
   },
   "ja": {
-    "updates": "ウェブ版とホーム画面のアプリは手動で更新します。今のバージョンを残すには、更新前にオフライン用の HTML をダウンロードしてください。",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は上のボタンで更新します。",
     "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
     "checkUpdate": "更新を確認してインストール",
     "checking": "確認中…",
@@ -218,7 +222,8 @@ const messages = {
     "howScan": "オフラインになる前に両方の端末で webFindMe を開きます。QRコードのスキャンを押してカメラを許可します。映像は端末内で処理されます。"
   },
   "ko": {
-    "updates": "웹사이트와 홈 화면 앱은 직접 업데이트합니다. 현재 버전을 보관하려면 업데이트 전에 오프라인 HTML을 다운로드하세요.",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치한 앱은 위 버튼을 눌러 업데이트하세요.",
     "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
     "checkUpdate": "업데이트 확인 및 설치",
     "checking": "확인 중…",
@@ -272,7 +277,8 @@ const messages = {
     "howScan": "오프라인이 되기 전에 두 기기에서 webFindMe를 여세요. QR 코드 스캔을 누르고 카메라를 허용하세요. 영상은 기기에서만 처리됩니다."
   },
   "es": {
-    "updates": "La web y la aplicación de la pantalla de inicio se actualizan manualmente. Para conservar esta versión, descarga el HTML sin conexión antes de actualizar.",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Usa el botón de arriba para actualizar la aplicación instalada.",
     "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
     "checkUpdate": "Buscar e instalar actualizaciones",
     "checking": "Buscando…",
@@ -326,7 +332,8 @@ const messages = {
     "howScan": "Abre webFindMe en ambos equipos antes de perder la conexión. Pulsa Escanear QR y permite la cámara. Las imágenes se procesan en tu dispositivo."
   },
   "pt": {
-    "updates": "O site e o app na tela inicial são atualizados manualmente. Para guardar esta versão, baixe o HTML offline antes de atualizar.",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Use o botão acima para atualizar o app instalado.",
     "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
     "checkUpdate": "Verificar e instalar atualizações",
     "checking": "Verificando…",
@@ -380,7 +387,8 @@ const messages = {
     "howScan": "Abra o webFindMe nos dois dispositivos antes de ficar sem rede. Toque em Ler código QR e permita a câmara. As imagens são processadas no dispositivo."
   },
   "fr": {
-    "updates": "Le site et l’application sur l’écran d’accueil se mettent à jour manuellement. Pour conserver cette version, téléchargez le fichier HTML hors ligne avant la mise à jour.",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Utilisez le bouton ci-dessus pour mettre à jour l’application installée.",
     "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
     "checkUpdate": "Rechercher et installer les mises à jour",
     "checking": "Vérification…",
@@ -434,7 +442,8 @@ const messages = {
     "howScan": "Ouvrez webFindMe sur les deux appareils avant de passer hors ligne. Appuyez sur Scanner un QR et autorisez la caméra. Les images restent sur votre appareil."
   },
   "de": {
-    "updates": "Website und Startbildschirm-App werden manuell aktualisiert. Lade vor dem Update die Offline-HTML-Datei herunter, um diese Version zu behalten.",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Die installierte App wird nur über die Schaltfläche oben aktualisiert.",
     "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
     "checkUpdate": "Updates suchen und installieren",
     "checking": "Suche läuft…",
@@ -488,7 +497,8 @@ const messages = {
     "howScan": "Vor dem Offlinebetrieb webFindMe auf beiden Geräten öffnen. QR-Code scannen antippen und Kamera erlauben. Bilder bleiben auf dem Gerät."
   },
   "it": {
-    "updates": "Il sito e l’app sulla schermata Home si aggiornano manualmente. Per conservare questa versione, scarica il file HTML offline prima di aggiornare.",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Usa il pulsante sopra per aggiornare l’app installata.",
     "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
     "checkUpdate": "Cerca e installa aggiornamenti",
     "checking": "Verifica in corso…",
@@ -542,7 +552,8 @@ const messages = {
     "howScan": "Apri webFindMe su entrambi i dispositivi prima di andare offline. Tocca Scansiona QR e consenti la fotocamera. Le immagini restano sul dispositivo."
   },
   "ru": {
-    "updates": "Сайт и приложение на главном экране обновляются вручную. Чтобы сохранить эту версию, скачайте автономный HTML-файл до обновления.",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Обновите установленное приложение кнопкой выше.",
     "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
     "checkUpdate": "Проверить и установить обновления",
     "checking": "Проверка…",
@@ -596,7 +607,8 @@ const messages = {
     "howScan": "Заранее откройте webFindMe на обоих устройствах. Нажмите «Сканировать QR» и разрешите доступ к камере. Кадры обрабатываются на устройстве."
   },
   "tr": {
-    "updates": "Web sitesi ve ana ekrandaki uygulama elle güncellenir. Bu sürümü saklamak için güncellemeden önce çevrimdışı HTML dosyasını indirin.",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı yukarıdaki düğmeyle güncelleyin.",
     "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
     "checkUpdate": "Güncellemeleri denetle ve yükle",
     "checking": "Kontrol ediliyor…",
@@ -650,7 +662,8 @@ const messages = {
     "howScan": "Çevrimdışı olmadan önce iki cihazda da webFindMe’yi açın. QR kodunu tara düğmesine dokunup kameraya izin verin. Görüntüler cihazda işlenir."
   },
   "ar": {
-    "updates": "يُحدَّث الموقع وتطبيق الشاشة الرئيسية يدويًا. للاحتفاظ بهذا الإصدار، نزّل ملف HTML للاستخدام دون اتصال قبل التحديث.",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اضغط على الزر أعلاه.",
     "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
     "checkUpdate": "التحقق من التحديثات وتثبيتها",
     "checking": "جارٍ التحقّق…",
@@ -704,7 +717,8 @@ const messages = {
     "howScan": "افتح webFindMe على الجهازين قبل انقطاع الإنترنت. اضغط على مسح رمز QR واسمح بالكاميرا. تبقى الصور على جهازك."
   },
   "hi": {
-    "updates": "वेबसाइट और होम स्क्रीन ऐप को आप खुद अपडेट करते हैं। यह संस्करण रखने के लिए अपडेट से पहले ऑफ़लाइन HTML डाउनलोड करें।",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को ऊपर के बटन से अपडेट करें।",
     "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
     "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
     "checking": "जाँच जारी है…",
@@ -758,7 +772,8 @@ const messages = {
     "howScan": "ऑफ़लाइन होने से पहले दोनों उपकरणों पर webFindMe खोलें। QR कोड स्कैन करें दबाएँ और कैमरे की अनुमति दें। चित्र उपकरण पर ही रहते हैं।"
   },
   "bn": {
-    "updates": "ওয়েবসাইট ও হোম স্ক্রিনের অ্যাপ নিজে আপডেট করুন। এই সংস্করণটি রাখতে আপডেটের আগে অফলাইন HTML ডাউনলোড করুন।",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে উপরের বোতাম চাপুন।",
     "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
     "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
     "checking": "যাচাই চলছে…",
@@ -812,7 +827,8 @@ const messages = {
     "howScan": "অফলাইনে যাওয়ার আগে দুই ডিভাইসে webFindMe খুলুন। QR কোড স্ক্যান করুন চেপে ক্যামেরার অনুমতি দিন। ছবি ডিভাইসেই থাকে।"
   },
   "id": {
-    "updates": "Situs dan aplikasi di layar utama diperbarui secara manual. Untuk menyimpan versi ini, unduh HTML offline sebelum memperbarui.",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Perbarui aplikasi terinstal dengan tombol di atas.",
     "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
     "checkUpdate": "Periksa dan instal pembaruan",
     "checking": "Memeriksa…",
@@ -866,7 +882,8 @@ const messages = {
     "howScan": "Buka webFindMe di kedua perangkat sebelum luring. Ketuk Pindai QR dan izinkan kamera. Gambar diproses di perangkat saja."
   },
   "vi": {
-    "updates": "Bạn tự cập nhật trang web và ứng dụng trên màn hình chính. Để giữ phiên bản này, hãy tải tệp HTML ngoại tuyến trước khi cập nhật.",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Dùng nút phía trên để cập nhật ứng dụng đã cài.",
     "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
     "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
     "checking": "Đang kiểm tra…",
@@ -920,7 +937,8 @@ const messages = {
     "howScan": "Mở webFindMe trên cả hai thiết bị trước khi mất mạng. Nhấn Quét mã QR và cho phép máy ảnh. Hình ảnh chỉ được xử lý trên thiết bị."
   },
   "th": {
-    "updates": "เว็บไซต์และแอปบนหน้าจอโฮมต้องอัปเดตด้วยตนเอง หากต้องการเก็บเวอร์ชันนี้ไว้ ให้ดาวน์โหลดไฟล์ HTML แบบออฟไลน์ก่อนอัปเดต",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "กดปุ่มด้านบนเพื่ออัปเดตแอปที่ติดตั้ง",
     "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
     "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
     "checking": "กำลังตรวจสอบ…",
