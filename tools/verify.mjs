@@ -11,6 +11,29 @@ import { offlineHTML } from './offline.mjs';
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
+test('a focused field stays visible when both viewports shrink together', () => {
+  const view = Object.assign(new EventTarget(), {height:200,scale:1,offsetTop:0});
+  let scrolled=0;
+  const window = Object.assign(new EventTarget(), {visualViewport:view,scrollBy:(_,dy)=>{scrolled+=dy}});
+  const field = Object.assign(new EventTarget(), {closest:()=>field,
+    getBoundingClientRect:()=>({top:273-scrolled,bottom:317-scrolled,height:44})});
+  const style = {};
+  const document = {activeElement:field,documentElement:{style}};
+  const source = read('app.js').match(/if \(window\.visualViewport\) \{[\s\S]*?\n\}/g).find(s=>s.includes('fitInput'));
+  runInNewContext(source,{window,document,innerHeight:200,message:field,el:()=>field,
+    requestAnimationFrame:fn=>fn(),cancelAnimationFrame(){}});
+  window.dispatchEvent(new Event('resize'));
+  assert.equal(field.getBoundingClientRect().bottom,192);
+  assert.equal(style.paddingBottom,'');
+  view.height=150;
+  view.dispatchEvent(new Event('resize'));
+  assert.equal(field.getBoundingClientRect().bottom,142);
+  assert.equal(style.paddingBottom,'50px');
+  document.activeElement=null;
+  field.dispatchEvent(new Event('blur'));
+  assert.equal(style.paddingBottom,'');
+});
+
 test('18 languages, complete labels and primary language fallback', () => {
   assert.equal(Object.keys(messages).length,18);
   for (const [lang, t] of Object.entries(messages)) {

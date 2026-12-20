@@ -16,7 +16,9 @@ if (window.visualViewport) {
       const editing = document.activeElement === field && view.scale === 1;
       const covered = editing ? innerHeight - view.height : 0;
       document.documentElement.style.paddingBottom = covered > 1 ? covered + 'px' : '';
-      if (covered <= 1) return;
+      // A keyboard can also resize both viewports. No spacer is needed
+      // then, but the focused field can still be outside the visible area.
+      if (!editing) return;
       const row = el('paste').getBoundingClientRect();
       const area = row.height + 16 <= view.height ? row : field.getBoundingClientRect();
       const top = view.offsetTop + 8, bottom = view.offsetTop + view.height - 8;
@@ -26,6 +28,7 @@ if (window.visualViewport) {
   }
   field.addEventListener('focus', fitInput);
   field.addEventListener('blur', fitInput);
+  window.addEventListener('resize', fitInput);
   view.addEventListener('resize', fitInput);
 }
 
