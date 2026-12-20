@@ -364,7 +364,7 @@ THE SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v008';
+const RELEASE = 'v009';
 </script>
 <script>
 'use strict';
@@ -3714,6 +3714,31 @@ const el = id => document.getElementById(id);
 const show = (id, visible) => { el(id).toggleAttribute('hidden',!visible); };
 const storageKey = 'webFindMe.language';
 const language = el('language');
+
+// Reserve scroll space only while the keyboard covers the bottom of the page.
+if (window.visualViewport) {
+  const view = window.visualViewport;
+  const field = el('input');
+  let frame;
+  function fitInput() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const editing = document.activeElement === field && view.scale === 1;
+      const covered = editing ? innerHeight - view.height : 0;
+      document.documentElement.style.paddingBottom = covered > 1 ? covered + 'px' : '';
+      if (covered <= 1) return;
+      const row = el('paste').getBoundingClientRect();
+      const area = row.height + 16 <= view.height ? row : field.getBoundingClientRect();
+      const top = view.offsetTop + 8, bottom = view.offsetTop + view.height - 8;
+      if (area.bottom > bottom) window.scrollBy(0, area.bottom - bottom);
+      else if (area.top < top) window.scrollBy(0, area.top - top);
+    });
+  }
+  field.addEventListener('focus', fitInput);
+  field.addEventListener('blur', fitInput);
+  view.addEventListener('resize', fitInput);
+}
+
 const dialog = document.querySelector('dialog');
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
