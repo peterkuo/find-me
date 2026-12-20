@@ -24,10 +24,10 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     workers.ready.then(reg => reg.active.postMessage(installedMode ? 'prime-installed' : 'prime-browser'))
       .catch(()=>{});
   }
-  const hint = document.querySelector('[data-text="updates"]');
-  if (!installedMode && hint) {
-    hint.dataset.text = 'browserUpdates';
-    hint.textContent = messages[document.documentElement.lang].browserUpdates;
+  const hint = document.querySelector('[data-text="browserUpdates"]');
+  if (installedMode && hint) {
+    hint.dataset.text = 'updates';
+    hint.textContent = messages[document.documentElement.lang].updates;
   }
   button.hidden = !installedMode;
   button.onclick = async () => {

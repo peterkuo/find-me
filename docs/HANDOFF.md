@@ -1,5 +1,9 @@
 # webFindMe 接手紀錄
 
+## v010 更新說明（R030）
+
+- 「？」把更新與下載說明各自放在對應操作旁。另存目前版本不會更新主畫面版。區網 HTTP 無 Service Worker 時不顯示手動更新指示。保留既有更新機制，依本輪授權提交及發布，手機實測待確認。
+
 ## v009 螢幕鍵盤修正
 
 - 模擬 390 × 844、可視高度 476px，原本座標欄下緣超出 198px，頁面無剩餘捲動距離。編輯時依可見高度補足捲動空間，優先露出整個貼上表單，收起後清除留白。
@@ -28,9 +32,9 @@
 - 修改 tools/directory-names.json 或圖示後執行 node tools/offline.mjs，同步更新 home-names.js、18 份安裝檔與單檔離線版。 sw.js 快取各語系安裝檔。
 - 本機共用清單已刷新。Edge 手機尺寸模擬驗證 Apple 名稱、瀏覽器解析的安裝檔、語言切換和斷網重開。另測 file:// 離線開啟。 iPhone、iPad 及 Android 的實機新增、圖示文字與啟動仍待驗證。既有圖示不保證自動改名。本次主畫面名稱更新列入 v004，沿用 https://peterkuo.github.io/webFindMe/ 的 main 根目錄部署。
 
-## 手動更新與頂端檢查
+## 舊版手動更新與頂端檢查（歷史紀錄）
 
-本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。新版下次啟動生效。
+本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。當時首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。新版下次啟動生效。
 
 Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版、更新失敗保留原版，以及安裝後斷網重開。仍需在 iPhone、iPad 的 Safari 和主畫面實測頂端清晰度及工具列伸縮，Android 手機和平板 Chrome 亦待實機確認。
 
