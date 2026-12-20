@@ -171,3 +171,22 @@ body[data-screen="scanning"] #back { min-width:120px }
 }
 #update:disabled { opacity: .7 }
 #updateStatus:not(:empty) { display: block; margin: 8px 0; font-size: .95em }
+
+/* Keep the release chooser inside Help. Allow long labels and large text. */
+#versions, #versions * { box-sizing:border-box }
+#versions { margin-block:1rem; border-block:1px solid color-mix(in srgb, currentColor 22%, transparent); overflow-wrap:anywhere }
+#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#versions[open] { padding-bottom:10px }
+#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
+.current-version { font-weight:600 }
+#pastVersions { list-style:none; padding:0; margin:0 }
+#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid color-mix(in srgb, currentColor 22%, transparent); flex-wrap:wrap }
+#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
+#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:inherit }
+#pastVersions a,#allVersions { position:static; height:auto; border:0; margin:0; display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:color-mix(in srgb, currentColor 13%, transparent); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
+#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
+#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
+#allVersions { width:100%; margin-top:4px; cursor:pointer }
+#versions [hidden] { display:none }
+#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+#pastVersions a:active { opacity:.72 }

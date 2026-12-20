@@ -9,7 +9,7 @@ export function offlineHTML() {
   const source = read('index.html');
   const scripts = [...source.matchAll(/<script defer src="\.\/([^"]+)"><\/script>/g)]
     .map(match => match[1])
-    .filter(file => !['site.js', 'download.js'].includes(file))
+    .filter(file => !['site.js', 'download.js', 'versions.js'].includes(file))
     .map(file => {
       const code = read(file);
       if (/<\/script/i.test(code)) throw Error('Unsafe inline script in ' + file);

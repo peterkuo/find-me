@@ -1,0 +1,3433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Share a location by QR code or link. Use a pocket compass and distance to find the meeting point, even offline.">
+  <title>webFindMe</title>
+  <meta name="robots" content="noindex">
+  <style>
+* { box-sizing:border-box }
+[hidden], #status:empty { display:none !important }
+:root { color:#303633; background:#f5f3ec; font:16px/1.45 system-ui,sans-serif; --warm:#cb4923; --soft:#606561 }
+body {
+  margin:0; min-height:100vh; min-height:100svh; display:flex; flex-direction:column;
+  padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  background:radial-gradient(ellipse at 48% 35%,#fcfbf6,#f4f2eb 72%,#eeece4);
+}
+#terrain { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; fill:none; stroke:#968965; opacity:.14 }
+#terrain path { vector-effect:non-scaling-stroke }
+header { display:flex; align-items:center; width:min(100%,1080px); margin:0 auto; position:relative }
+.brand { display:flex; align-items:center; gap:7px; font-size:clamp(18px,2.4vw,22px); font-weight:680; letter-spacing:-.65px; margin-inline-end:auto }
+.brand svg { width:1.28em }
+#version { font:500 12px ui-monospace,monospace; letter-spacing:.02em; color:#777970; padding-top:4px }
+button, input, select { font:inherit; color:inherit; touch-action:manipulation }
+button, select, summary { cursor:pointer }
+button { border:none; background:transparent; min-height:46px; min-width:46px; font-weight:630; padding:0; -webkit-tap-highlight-color:transparent }
+button:focus-visible, input:focus-visible, .language:focus-within, a:focus-visible { outline:3px solid #287477; outline-offset:4px }
+button svg,.language svg,.privacy svg,#scan { fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8 }
+.language,#help { position:relative; width:46px; height:46px; display:grid; place-items:center }
+.language svg { width:25px; stroke-width:1.65 }
+select { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
+#help { font:600 17px system-ui }
+#help::after { content:""; position:absolute; border:1.8px solid; border-radius:50%; width:19px; height:19px }
+main { flex:1; position:relative; margin:auto; width:min(100%,490px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(22px,4.4svh,44px); text-align:center; padding:24px 0 max(12px,3svh); overflow-wrap:anywhere }
+#instrument { width:min(85vw,45svh,422px); flex:none; display:grid; place-items:center }
+#dial {
+  width:100%; aspect-ratio:1; border-radius:50%; position:relative; padding:3.6%;
+  background:linear-gradient(158deg,#fffefa 15%,#eceae2 54%,#c8c6bd 97%);
+  box-shadow:inset 0 2px 2px #fff, inset 0 -3px 4px #a6a59a88, 0 0 0 1px #716a552b,
+    0 4px 1px #b8b6ac,0 7px 7px #6559362b,0 18px 28px -10px #564b2e3b;
+}
+.rim {
+  height:100%; position:relative; border-radius:50%; border:1px solid #b9b6a8;
+  background:radial-gradient(circle,#fffcf5,#f9f8f1 68%,#eeece4 71%);
+  box-shadow:inset 0 3px 6px #48463850, inset 0 0 12px #695e4122,0 1px 1px white,0 -1px 2px #58513d40;
+}
+.face,.hand { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+.track,.smallTrack { stroke:#cecabd; fill:none; stroke-width:.8 }
+.smallTrack { stroke-dasharray:1 4 }
+.face text { fill:#414644; font:650 25px system-ui; text-anchor:middle }
+.face .degree { font:500 12px system-ui; fill:#777970 }
+.face .north { fill:var(--warm) }
+.hand { filter:drop-shadow(1px 4px 3px #35260942) }
+#needle,#scale { transform-origin:0 0 }
+.pivot,.pivot:before,.pivot:after { position:absolute; inset:44%; border-radius:50%; box-shadow:0 2px 4px #29281555; background:linear-gradient(140deg,#fff 5%,#b3b4ae 58%,#878a84) }
+.pivot:before { content:""; inset:9%; background:linear-gradient(125deg,#666966,#242724 72%) }
+.pivot:after { content:""; inset:33%; background:linear-gradient(150deg,#fff,#b5b6aa) }
+.panel { width:100% }
+.ready,.privacy { display:flex; align-items:center; justify-content:center; gap:9px }
+.ready { font-size:16px; font-weight:530; letter-spacing:.035em; color:#485950; margin-bottom:clamp(22px,4.6svh,46px) }
+.ready i { width:10px; height:10px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#9cce9f,#4b9166 55%,#407e5a); box-shadow:0 0 0 3px #69937520,inset 0 1px 2px #306b3a5c }
+.keys { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(12px,3vw,20px) }
+.key {
+  width:100%; min-height:56px; border-radius:17px; font-size:18px; padding:10px;
+  border:1px solid #c8c5b9; background:linear-gradient(#fffefb,#f4f2e9);
+  box-shadow:inset 0 2px 2px #fff,0 4px #c7c4b8,0 5px 1px #aaa79b,0 9px 12px -3px #473c262e;
+  transition:transform .1s,box-shadow .1s;
+}
+.primary { color:white; background:linear-gradient(#df5c32,#cd461b); border-color:#c74b23; box-shadow:inset 0 2px 1px #ff976f,0 4px #bb421d,0 5px 1px #ae3919,0 9px 14px -4px #99391a55; text-shadow:0 1px 1px #91351f55 }
+#home .key { min-height:clamp(110px,13.5svh,126px); border-radius:23px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; font-size:clamp(17px,4.9vw,22px); line-height:1.24 }
+.key svg { width:clamp(30px,4.5svh,39px); stroke-width:2.1 }
+.key:active { transform:translateY(4px); box-shadow:inset 0 2px 5px #4e310e40,0 1px 2px #65432c45 }
+@media(hover:hover){ button:hover,.language:hover { filter:brightness(.96) } }
+.privacy { min-height:2.9em; font-size:14px; color:var(--soft); margin:clamp(25px,4svh,44px) 0 0 }
+.privacy svg { width:17px; flex:none }
+h1,h2,h3,p { margin:0 }
+h1 { font-size:clamp(24px,4svh,38px); letter-spacing:-.025em }
+#scan { width:min(28vw,17svh); color:var(--warm); stroke-width:4 }
+#qr { width:min(100%,35svh); height:auto; border-radius:6%; box-shadow:0 6px 22px #48351f1a; image-rendering:pixelated }
+#entry,#point { display:grid; gap:12px }
+#entry { gap:22px }
+#paste { display:grid; gap:12px }
+input { border:1px solid #aaa99f; border-radius:13px; padding:13px; width:100%; min-width:0; background:#fffefa }
+#coords { font:16px monospace }
+#stamp,#details,label { color:var(--soft) }
+#actions { display:grid; gap:12px; margin-top:8px }
+.plain { padding:0 18px; margin-top:6px; text-decoration:underline; text-underline-offset:4px }
+#status { color:#9e3c19; margin:12px auto; max-width:36ch }
+body[data-screen="active"] #instrument { width:min(78vw,39svh,370px) }
+body[data-screen="active"] #title { font-size:clamp(32px,6svh,58px); font-variant-numeric:tabular-nums }
+dialog { width:min(440px,92vw); max-height:85svh; color:inherit; background:#faf9f4; border:1px solid #d9d6ca; border-radius:24px; padding:22px; box-shadow:0 15px 65px #25211438; overflow-wrap:anywhere }
+dialog::backdrop { background:#25241e60 }
+dialog form { display:flex; align-items:center; justify-content:space-between }
+#close { font-size:28px }
+h3 { margin:16px 0 4px; font-size:17px }
+dialog p { margin-bottom:12px }
+#offline { display:block; padding:15px 0; font-weight:600; border-block:1px solid #d4d1c5 }
+a { color:#346253 }
+footer { font-size:14px; color:var(--soft); padding-top:12px }
+pre { white-space:pre-wrap; text-align:left }
+@media(max-height:690px) {
+  main { gap:16px; padding:10px 0 }
+  .ready { margin-bottom:16px }
+  .privacy { margin-top:14px }
+  #home .key { min-height:96px; padding:6px }
+  #point { gap:6px }
+}
+@media(orientation:landscape) and (max-height:600px), (min-aspect-ratio: 6/5) and (min-width:900px) and (max-height:1100px) {
+  main { flex-direction:row; width:min(100%,1000px); gap:6vw }
+  #instrument,body[data-screen="active"] #instrument { width:min(39vw,65svh,416px) }
+  .panel { width:min(46vw,440px) }
+  #qr { width:96% }
+  #scan { width:44% }
+  #home .key { font-size:clamp(16px,2.3vw,20px) }
+}
+@media(max-height:480px) {
+  body { padding-block:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-bottom)) }
+  main { padding:6px 0 }
+  .key { min-height:44px; font-size:16px; padding:6px }
+  #entry,#paste,#point,#actions { gap:6px }
+  #entry h1 { display:none }
+  #entry { gap:13px }
+  #point,.panel { font-size:14px }
+  #status { margin:6px auto }
+  input { padding:9px }
+  #home .key { min-height:96px }
+}
+#share[hidden] + #copy { grid-column:1 / -1 }
+#status { line-height:1.4 }
+@media(max-width:360px) {
+  #home .key { font-size:16px; padding-inline:4px }
+  .privacy { font-size:13px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  body[data-screen="active"] #scale,body[data-screen="active"] #needle { transition:transform .16s linear }
+}
+</style>
+</head>
+<body>
+  <svg id="terrain" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 800"></svg>
+  <header>
+    <div class="brand" dir="ltr">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#d9552e" d="M16 31C13 27 4 19 4 13a12 12 0 1 1 24 0c0 6-9 14-12 18Z"/><circle cx="16" cy="13" r="5" fill="#fffaf1"/></svg>
+      webFindMe <small id="version"></small>
+    </div>
+    <div class="language">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/></svg>
+      <select id="language" aria-label="Language"></select>
+    </div>
+    <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  </header>
+  <main>
+    <div id="instrument">
+      <div id="dial" aria-hidden="true" dir="ltr">
+        <div class="rim">
+          <svg class="face" viewBox="-180 -180 360 360">
+            <circle r="168" class="track"/>
+            <circle r="108" class="track"/>
+            <circle r="87" class="smallTrack"/>
+            <path d="M-102 0H102M0-102V102" class="track"/>
+            <g id="scale"></g>
+          </svg>
+          <svg class="hand" viewBox="-180 -180 360 360">
+            <g id="needle">
+              <path fill="#a23720" d="M0-123 20 0H-20Z"/>
+              <path fill="#f1663e" d="M0-123 0 0H-20Z"/>
+              <path fill="#d84a27" d="M0-123 20 0H0Z"/>
+              <path fill="#7e8784" d="M0 123 20 0H-20Z"/>
+              <path fill="#adb5b1" d="M0 123 0 0H-20Z"/>
+            </g>
+          </svg>
+          <span class="pivot"></span>
+        </div>
+      </div>
+      <canvas hidden id="qr" role="img"></canvas>
+      <svg id="scan" hidden viewBox="0 0 84 84" aria-hidden="true">
+        <path d="M7 25V12q0-5 5-5h13m34 0h13q5 0 5 5v13m0 34v13q0 5-5 5H59m-34 0H12q-5 0-5-5V59M21 21h15v15H21zM48 21h15v15H48zM21 48h15v15H21zM48 48h7v7h8v8M48 63h1m14-15h1"/>
+      </svg>
+    </div>
+    <div class="panel">
+      <div id="home">
+        <div class="ready"><i></i><span data-text="ready">Ready</span></div>
+        <div class="keys">
+          <button id="send" class="key primary">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 25S6.8 16.4 6.8 10.8a9.2 9.2 0 0 1 18.4 0C25.2 16.4 16 25 16 25Z"/><circle cx="16" cy="11" r="3.3"/><path d="M8 22c-7 2-6 7.5 8 7.5S31 24 24 22"/></svg>
+            <span data-text="send">Share location</span>
+          </button>
+          <button id="find" class="key">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27.5 4.5 18 28l-3.8-10.2L4 14Z"/></svg>
+            <span data-text="find">Find location</span>
+          </button>
+        </div>
+        <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span data-text="privacy">One fixed point. No live tracking.</span></p>
+      </div>
+      <section id="entry" hidden>
+        <h1 data-text="find">Find location</h1>
+        <button id="photo" class="key" data-text="photo">Read QR photo</button>
+        <input hidden id="file" type="file" accept="image/*">
+        <form id="paste">
+          <label for="input" data-text="paste">Or paste a link, code or coordinates</label>
+          <input id="input" maxlength="2048" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="25.0330, 121.5654">
+          <button class="key primary" data-text="start">Start finding</button>
+        </form>
+      </section>
+      <section id="point" hidden>
+        <h1 id="title"></h1>
+        <bdi dir="ltr" id="coords"></bdi>
+        <p id="stamp"></p>
+        <p id="details"></p>
+        <div id="actions" hidden>
+          <div class="keys">
+            <button class="key primary" id="share" data-text="share">Share</button>
+            <button class="key" id="copy" data-text="copy">Copy</button>
+          </div>
+          <input readonly id="manual" dir="ltr" hidden>
+          <button class="plain" id="refresh" data-text="refresh">Update location</button>
+        </div>
+        <button class="key primary" id="start" data-text="start" hidden>Start finding</button>
+      </section>
+      <p id="status" role="status"></p>
+      <button class="key primary" id="retry" hidden data-text="retry">Try again</button>
+      <button class="plain" id="back" hidden data-text="back">Back</button>
+    </div>
+  </main>
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <h3 data-text="send"></h3><p data-text="howSend"></p>
+    <h3 data-text="find"></h3><p data-text="howFind"></p>
+    <p data-text="limits"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+@paulmillr/qr 0.3.0
+
+The MIT License (MIT)
+
+Copyright (c) 2023 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "ready": "Ready",
+    "send": "Share location",
+    "find": "Find location",
+    "privacy": "One fixed point. No live tracking.",
+    "photo": "Read QR photo",
+    "paste": "Or paste a link, code or coordinates",
+    "start": "Start finding",
+    "share": "Share",
+    "copy": "Copy",
+    "refresh": "Update location",
+    "retry": "Try again",
+    "back": "Back",
+    "stop": "Stop",
+    "unknown": "Time and accuracy unknown",
+    "private": "Only share with people you trust.",
+    "portable": "Share this code with someone who has webFindMe.",
+    "near": "Within GPS uncertainty. Look around or check the signal.",
+    "north": "North is up. Align the screen with north.",
+    "flat": "Hold flat. Red points toward the saved point.",
+    "wait": "Locating…",
+    "invalid": "Check the QR image, link or coordinates.",
+    "unsupported": "Location unavailable. Try an HTTPS browser tab.",
+    "denied": "Allow location in browser and system settings.",
+    "lost": "No fresh location. Try again outdoors.",
+    "manual": "Select and copy the code below.",
+    "copied": "Copied",
+    "howSend": "Allow location, then share the link or QR screenshot privately. Anyone with it can see this point. Send a new one if you move.",
+    "howFind": "Open the link or choose a QR photo. Start and allow location and compass access. Only your own position updates. Stop to clear.",
+    "limits": "Keep this open. Straight-line estimates can drift indoors or near metal. Local files may block GPS. Offline, exchange codes manually."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "ready": "準備就緒",
+    "send": "報位置",
+    "find": "找位置",
+    "privacy": "只分享當下位置，不持續追蹤",
+    "photo": "讀取 QR Code 照片",
+    "paste": "或貼上連結、位置碼或經緯度",
+    "start": "開始尋找",
+    "share": "分享",
+    "copy": "複製",
+    "refresh": "重新定位",
+    "retry": "再試一次",
+    "back": "返回",
+    "stop": "停止尋找",
+    "unknown": "時間與誤差未知",
+    "private": "只傳給你信任的人",
+    "portable": "請把位置碼傳給有 webFindMe 的人",
+    "near": "已在定位誤差範圍內，請環顧四周或確認訊號",
+    "north": "北方朝上，請將螢幕上緣對準北方",
+    "flat": "請平拿裝置，紅針指向對方報的位置",
+    "wait": "正在定位…",
+    "invalid": "無法辨識，請確認 QR 圖片、連結或經緯度",
+    "unsupported": "無法使用定位，請改用瀏覽器開啟 HTTPS 網頁",
+    "denied": "請在瀏覽器和系統設定允許使用位置",
+    "lost": "無法取得最新位置，請到空曠處再試",
+    "manual": "請選取並複製下方的位置碼",
+    "copied": "已複製",
+    "howSend": "允許定位後，私下傳送連結或 QR Code 截圖。拿到的人都能看到這個地點，移動後請重新報位置。",
+    "howFind": "開啟連結或選取 QR Code 照片。按「開始尋找」，允許定位及羅盤。只有你的位置會更新，按「停止尋找」即可清除。",
+    "limits": "請保持畫面開啟。顯示的是直線距離，室內或金屬附近可能不準。單檔版可能無法取得定位，離線時可手動交換位置碼。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "ready": "准备就绪",
+    "send": "报位置",
+    "find": "找位置",
+    "privacy": "只分享当前位置，不持续跟踪",
+    "photo": "读取二维码图片",
+    "paste": "或粘贴链接、位置码或经纬度",
+    "start": "开始寻找",
+    "share": "分享",
+    "copy": "复制",
+    "refresh": "重新定位",
+    "retry": "重试",
+    "back": "返回",
+    "stop": "停止寻找",
+    "unknown": "时间与误差未知",
+    "private": "只发给你信任的人",
+    "portable": "请把位置码发给有 webFindMe 的人",
+    "near": "已在定位误差范围内，请环顾四周或确认信号",
+    "north": "北方朝上，请将屏幕上缘对准北方",
+    "flat": "请平放设备，红针指向对方发的位置",
+    "wait": "正在定位…",
+    "invalid": "请检查二维码图片、链接或经纬度",
+    "unsupported": "定位不可用，请在浏览器中打开 HTTPS 网页",
+    "denied": "请在浏览器和系统设置中允许定位",
+    "lost": "无法获取最新位置，请到开阔处重试",
+    "manual": "请选择并复制下方的位置码",
+    "copied": "已复制",
+    "howSend": "允许定位后，私下发送链接或二维码截图。收到的人都能看到这个地点，移动后请重新报位置。",
+    "howFind": "打开链接或选择二维码图片。开始寻找并允许定位和指南针权限。只有你的位置会更新，停止寻找即可清除。",
+    "limits": "请保持页面打开。直线距离和方向在室内或金属附近可能不准。本地文件可能无法定位，离线时可手动交换位置码。"
+  },
+  "ja": {
+    "name": "日本語",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "ready": "準備完了",
+    "send": "位置を送る",
+    "find": "場所を探す",
+    "privacy": "一度だけ共有。追跡しません",
+    "photo": "QR画像を読み取る",
+    "paste": "またはリンク、コード、座標を貼り付ける",
+    "start": "探し始める",
+    "share": "共有",
+    "copy": "コピー",
+    "refresh": "再測位",
+    "retry": "再試行",
+    "back": "戻る",
+    "stop": "停止",
+    "unknown": "時刻と精度は不明",
+    "private": "信頼できる人だけに送ってください",
+    "portable": "webFindMe を持つ人にコードを送ってください",
+    "near": "測位誤差の範囲内です。周囲や電波を確認してください",
+    "north": "上が北です。画面上部を北に向けてください",
+    "flat": "水平に持つと赤い針が目的地を示します",
+    "wait": "測位中…",
+    "invalid": "QR画像、リンク、座標を確認してください",
+    "unsupported": "HTTPS のブラウザで開いてください",
+    "denied": "ブラウザと端末で位置情報を許可してください",
+    "lost": "現在地を取得できません。屋外で再試行してください",
+    "manual": "下のコードを選択してコピーしてください",
+    "copied": "コピーしました",
+    "howSend": "位置情報を許可し、リンクかQR画像を個別に共有します。受け取った人は場所を確認できます。移動したら再送してください。",
+    "howFind": "リンクを開くかQR画像を選び、開始して位置情報とコンパスを許可します。自分の位置だけが更新され、停止すると消去されます。",
+    "limits": "画面を開いたままにしてください。直線距離と方向は屋内や金属の近くでずれる場合があります。ローカルファイルでは測位できないことがあります。オフラインでは手動でコードを交換します。"
+  },
+  "ko": {
+    "name": "한국어",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "ready": "준비 완료",
+    "send": "위치 보내기",
+    "find": "위치 찾기",
+    "privacy": "현재 위치만 공유하며 추적하지 않습니다",
+    "photo": "QR 이미지 읽기",
+    "paste": "또는 링크, 코드, 좌표 붙여넣기",
+    "start": "찾기 시작",
+    "share": "공유",
+    "copy": "복사",
+    "refresh": "위치 갱신",
+    "retry": "다시 시도",
+    "back": "뒤로",
+    "stop": "중지",
+    "unknown": "시간과 정확도 미상",
+    "private": "신뢰하는 사람에게만 공유하세요",
+    "portable": "webFindMe 사용자에게 코드를 보내세요",
+    "near": "위치 오차 범위입니다. 주위와 신호를 확인하세요",
+    "north": "위가 북쪽입니다. 화면 위쪽을 북쪽으로 맞추세요",
+    "flat": "기기를 수평으로 잡으세요. 빨간 바늘이 목적지를 가리킵니다",
+    "wait": "위치 확인 중…",
+    "invalid": "QR 이미지, 링크 또는 좌표를 확인하세요",
+    "unsupported": "HTTPS 브라우저 탭에서 여세요",
+    "denied": "브라우저 및 시스템에서 위치를 허용하세요",
+    "lost": "위치 확인 실패. 야외에서 다시 시도하세요",
+    "manual": "아래 코드를 선택하고 복사하세요",
+    "copied": "복사됨",
+    "howSend": "위치를 허용하고 링크나 QR 화면을 개인적으로 공유하세요. 받은 사람은 누구나 위치를 볼 수 있습니다. 이동하면 다시 보내세요.",
+    "howFind": "링크나 QR 이미지를 열고 찾기를 시작하세요. 위치 및 나침반을 허용하세요. 내 위치만 갱신되며 중지하면 지워집니다.",
+    "limits": "화면을 켜 두세요. 실내나 금속 근처에서 직선거리와 방향에 오차가 생깁니다. 로컬 파일에서는 GPS가 제한될 수 있습니다. 오프라인에서는 코드를 직접 교환하세요."
+  },
+  "es": {
+    "name": "Español",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "ready": "Todo listo",
+    "send": "Dar ubicación",
+    "find": "Buscar punto",
+    "privacy": "Un punto fijo, sin seguimiento",
+    "photo": "Leer imagen QR",
+    "paste": "O pega un enlace, código o coordenadas",
+    "start": "Iniciar búsqueda",
+    "share": "Compartir",
+    "copy": "Copiar",
+    "refresh": "Actualizar ubicación",
+    "retry": "Reintentar",
+    "back": "Volver",
+    "stop": "Detener",
+    "unknown": "Hora y precisión desconocidas",
+    "private": "Comparte solo con personas de confianza.",
+    "portable": "Envía el código a quien tenga webFindMe.",
+    "near": "Dentro del margen de error. Mira alrededor o revisa la señal.",
+    "north": "Norte arriba. Orienta la pantalla al norte.",
+    "flat": "Mantén el dispositivo horizontal. La aguja roja indica el destino.",
+    "wait": "Localizando…",
+    "invalid": "Revisa el QR, el enlace o las coordenadas.",
+    "unsupported": "Abre la página en un navegador con HTTPS.",
+    "denied": "Permite la ubicación en el sistema y el navegador.",
+    "lost": "Sin ubicación reciente. Reintenta al aire libre.",
+    "manual": "Selecciona y copia el código de abajo.",
+    "copied": "Copiado",
+    "howSend": "Permite la ubicación y envía en privado el enlace o captura QR. Quien lo reciba verá el punto. Si te mueves, envía otro.",
+    "howFind": "Abre el enlace o la foto QR. Inicia y permite ubicación y brújula. Solo se actualiza tu posición. Detén para borrar.",
+    "limits": "Mantén la pantalla abierta. La distancia en línea recta y el rumbo pueden fallar bajo techo o cerca de metales. Los archivos locales pueden bloquear el GPS. Sin conexión, intercambia códigos manualmente."
+  },
+  "pt": {
+    "name": "Português",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "ready": "Tudo pronto",
+    "send": "Enviar local",
+    "find": "Buscar local",
+    "privacy": "Um ponto fixo, sem rastreamento",
+    "photo": "Ler imagem QR",
+    "paste": "Ou cole o link, código ou coordenadas",
+    "start": "Iniciar busca",
+    "share": "Partilhar",
+    "copy": "Copiar",
+    "refresh": "Atualizar posição",
+    "retry": "Tentar de novo",
+    "back": "Voltar",
+    "stop": "Parar",
+    "unknown": "Hora e precisão desconhecidas",
+    "private": "Partilhe apenas com quem confia.",
+    "portable": "Envie o código a quem tem webFindMe.",
+    "near": "Dentro da margem de erro. Olhe em volta ou verifique o sinal.",
+    "north": "Norte no topo. Alinhe a tela ao norte.",
+    "flat": "Mantenha na horizontal. A agulha vermelha aponta para o destino.",
+    "wait": "A localizar…",
+    "invalid": "Verifique o QR, link ou coordenadas.",
+    "unsupported": "Abra num navegador com HTTPS.",
+    "denied": "Permita a localização no navegador e no sistema.",
+    "lost": "Sem posição recente. Tente ao ar livre.",
+    "manual": "Selecione e copie o código abaixo.",
+    "copied": "Copiado",
+    "howSend": "Permita a localização e envie o link ou captura QR em privado. Quem receber verá o ponto. Se mudar de lugar, envie outro.",
+    "howFind": "Abra o link ou a foto QR. Inicie e permita a localização e bússola. Só a sua posição é atualizada. Pare para apagar.",
+    "limits": "Mantenha aberto. A distância em linha reta e a direção podem falhar em interiores ou perto de metal. Ficheiros locais podem bloquear o GPS. Sem rede, troque códigos manualmente."
+  },
+  "fr": {
+    "name": "Français",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "ready": "Prêt",
+    "send": "Ma position",
+    "find": "Trouver le lieu",
+    "privacy": "Un point fixe, sans suivi en direct",
+    "photo": "Lire une image QR",
+    "paste": "Ou collez un lien, un code ou des coordonnées",
+    "start": "Démarrer",
+    "share": "Partager",
+    "copy": "Copier",
+    "refresh": "Actualiser la position",
+    "retry": "Réessayer",
+    "back": "Retour",
+    "stop": "Arrêter",
+    "unknown": "Heure et précision inconnues",
+    "private": "Partagez seulement avec des proches de confiance.",
+    "portable": "Envoyez le code à une personne ayant webFindMe.",
+    "near": "Dans la marge d’erreur. Regardez autour de vous ou vérifiez le signal.",
+    "north": "Nord en haut. Orientez l’écran vers le nord.",
+    "flat": "Tenez à plat. L’aiguille rouge pointe vers la cible.",
+    "wait": "Localisation…",
+    "invalid": "Vérifiez l’image QR, le lien ou les coordonnées.",
+    "unsupported": "Ouvrez la page en HTTPS dans un navigateur.",
+    "denied": "Autorisez la localisation dans le système et le navigateur.",
+    "lost": "Position indisponible. Réessayez à l’extérieur.",
+    "manual": "Sélectionnez et copiez le code ci-dessous.",
+    "copied": "Copié",
+    "howSend": "Autorisez la localisation et envoyez en privé le lien ou la capture du QR. Tout destinataire verra le point. Renvoyez si vous bougez.",
+    "howFind": "Ouvrez le lien ou une photo QR. Démarrez et autorisez la position et la boussole. Seule votre position change. Arrêtez pour effacer.",
+    "limits": "Gardez la page ouverte. La distance à vol d’oiseau et la direction peuvent être faussées en intérieur ou près de métal. Le GPS peut être bloqué dans un fichier local. Hors ligne, échangez les codes manuellement."
+  },
+  "de": {
+    "name": "Deutsch",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "ready": "Bereit",
+    "send": "Ort teilen",
+    "find": "Ort finden",
+    "privacy": "Fester Ort ohne Live-Tracking",
+    "photo": "QR-Bild lesen",
+    "paste": "Oder Link, Code oder Koordinaten einfügen",
+    "start": "Suche starten",
+    "share": "Teilen",
+    "copy": "Kopieren",
+    "refresh": "Ort aktualisieren",
+    "retry": "Erneut versuchen",
+    "back": "Zurück",
+    "stop": "Stopp",
+    "unknown": "Zeit und Genauigkeit unbekannt",
+    "private": "Nur mit vertrauten Personen teilen.",
+    "portable": "Code an jemanden mit webFindMe senden.",
+    "near": "Im Fehlerbereich. Umgebung und Signal prüfen.",
+    "north": "Norden ist oben. Bildschirm nach Norden ausrichten.",
+    "flat": "Gerät flach halten. Die rote Nadel zeigt zum Ziel.",
+    "wait": "Ortung läuft…",
+    "invalid": "QR-Bild, Link oder Koordinaten prüfen.",
+    "unsupported": "Seite im Browser über HTTPS öffnen.",
+    "denied": "Standort im Browser und System erlauben.",
+    "lost": "Kein aktueller Standort. Im Freien erneut versuchen.",
+    "manual": "Code unten markieren und kopieren.",
+    "copied": "Kopiert",
+    "howSend": "Standort erlauben und Link oder QR-Bild privat senden. Jeder Empfänger sieht den Ort. Bei Ortswechsel erneut senden.",
+    "howFind": "Link öffnen oder QR-Bild wählen. Suche starten und Standort sowie Kompass erlauben. Nur der eigene Standort wird aktualisiert. Stopp löscht die Daten.",
+    "limits": "Seite offen lassen. Luftlinie und Richtung können drinnen oder nahe Metall ungenau sein. Lokale Dateien können GPS blockieren. Offline Codes manuell austauschen."
+  },
+  "it": {
+    "name": "Italiano",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "ready": "Pronto",
+    "send": "Invia posizione",
+    "find": "Trova punto",
+    "privacy": "Un punto fisso, senza tracciamento",
+    "photo": "Leggi foto QR",
+    "paste": "O incolla link, codice o coordinate",
+    "start": "Avvia ricerca",
+    "share": "Condividi",
+    "copy": "Copia",
+    "refresh": "Aggiorna posizione",
+    "retry": "Riprova",
+    "back": "Indietro",
+    "stop": "Ferma",
+    "unknown": "Ora e precisione sconosciute",
+    "private": "Condividi solo con persone fidate.",
+    "portable": "Invia il codice a chi ha webFindMe.",
+    "near": "Entro il margine di errore. Guardati intorno o controlla il segnale.",
+    "north": "Nord in alto. Orienta lo schermo a nord.",
+    "flat": "Tieni in piano. L’ago rosso indica la meta.",
+    "wait": "Localizzazione…",
+    "invalid": "Controlla il QR, il link o le coordinate.",
+    "unsupported": "Apri in un browser con HTTPS.",
+    "denied": "Consenti la posizione nel browser e nel sistema.",
+    "lost": "Posizione non disponibile. Riprova all’aperto.",
+    "manual": "Seleziona e copia il codice qui sotto.",
+    "copied": "Copiato",
+    "howSend": "Consenti la posizione e invia in privato il link o lo screenshot QR. Chi lo riceve vede il punto. Se ti sposti, invialo di nuovo.",
+    "howFind": "Apri il link o scegli la foto QR. Avvia e consenti posizione e bussola. Si aggiorna solo la tua posizione. Ferma per cancellare.",
+    "limits": "Tieni aperta la pagina. Distanza in linea retta e direzione possono essere imprecise al chiuso o vicino al metallo. I file locali possono bloccare il GPS. Offline scambia i codici a mano."
+  },
+  "ru": {
+    "name": "Русский",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "ready": "Всё готово",
+    "send": "Моё место",
+    "find": "Найти место",
+    "privacy": "Одна точка без отслеживания",
+    "photo": "Прочитать QR с фото",
+    "paste": "Или вставьте ссылку, код или координаты",
+    "start": "Начать поиск",
+    "share": "Поделиться",
+    "copy": "Копировать",
+    "refresh": "Обновить место",
+    "retry": "Повторить",
+    "back": "Назад",
+    "stop": "Стоп",
+    "unknown": "Время и точность неизвестны",
+    "private": "Делитесь только с теми, кому доверяете.",
+    "portable": "Отправьте код тому, у кого есть webFindMe.",
+    "near": "В пределах погрешности. Осмотритесь или проверьте сигнал.",
+    "north": "Север сверху. Направьте верх экрана на север.",
+    "flat": "Держите горизонтально. Красная стрелка указывает на цель.",
+    "wait": "Поиск позиции…",
+    "invalid": "Проверьте QR, ссылку или координаты.",
+    "unsupported": "Откройте страницу в браузере через HTTPS.",
+    "denied": "Разрешите геолокацию в браузере и системе.",
+    "lost": "Нет свежих данных. Повторите на улице.",
+    "manual": "Выделите и скопируйте код ниже.",
+    "copied": "Скопировано",
+    "howSend": "Разрешите геолокацию и отправьте ссылку или снимок QR лично. Получатель увидит точку. При смене места отправьте заново.",
+    "howFind": "Откройте ссылку или фото QR. Начните поиск, разрешите геолокацию и компас. Обновляется только ваша позиция. Стоп очищает данные.",
+    "limits": "Держите страницу открытой. Расстояние по прямой и направление могут быть неточными в помещении или у металла. В локальных файлах GPS может не работать. Без сети обменяйтесь кодами вручную."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "ready": "Hazır",
+    "send": "Konum paylaş",
+    "find": "Konum bul",
+    "privacy": "Tek bir nokta, canlı takip yok",
+    "photo": "QR fotoğrafı oku",
+    "paste": "Veya bağlantı, kod ya da koordinat yapıştırın",
+    "start": "Aramayı başlat",
+    "share": "Paylaş",
+    "copy": "Kopyala",
+    "refresh": "Konumu yenile",
+    "retry": "Tekrar dene",
+    "back": "Geri",
+    "stop": "Durdur",
+    "unknown": "Zaman ve doğruluk bilinmiyor",
+    "private": "Yalnızca güvendiğiniz kişilerle paylaşın.",
+    "portable": "Kodu webFindMe kullanan birine gönderin.",
+    "near": "Hata payı içindesiniz. Çevreye veya sinyale bakın.",
+    "north": "Kuzey yukarıda. Ekranı kuzeye çevirin.",
+    "flat": "Yatay tutun. Kırmızı ibre hedefi gösterir.",
+    "wait": "Konum aranıyor…",
+    "invalid": "QR resmini, bağlantıyı veya koordinatları kontrol edin.",
+    "unsupported": "Tarayıcıda HTTPS ile açın.",
+    "denied": "Tarayıcı ve sistemde konuma izin verin.",
+    "lost": "Güncel konum yok. Açık havada tekrar deneyin.",
+    "manual": "Aşağıdaki kodu seçip kopyalayın.",
+    "copied": "Kopyalandı",
+    "howSend": "Konuma izin verip bağlantıyı veya QR görüntüsünü özel olarak paylaşın. Alan herkes noktayı görür. Hareket ederseniz tekrar gönderin.",
+    "howFind": "Bağlantıyı veya QR fotoğrafını açın. Başlatıp konum ve pusulaya izin verin. Yalnızca sizin konumunuz güncellenir. Durdurunca silinir.",
+    "limits": "Sayfayı açık tutun. Kapalı alanda veya metal yakınında kuş uçuşu mesafe ve yön hatalı olabilir. Yerel dosyalar GPS’i engelleyebilir. Çevrimdışıyken kodları elle paylaşın."
+  },
+  "ar": {
+    "name": "العربية",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "ready": "جاهز",
+    "send": "أرسل موقعي",
+    "find": "ابحث عن موقع",
+    "privacy": "نقطة ثابتة بلا تتبع مباشر",
+    "photo": "قراءة صورة QR",
+    "paste": "أو ألصق رابطًا أو رمزًا أو إحداثيات",
+    "start": "ابدأ البحث",
+    "share": "مشاركة",
+    "copy": "نسخ",
+    "refresh": "تحديث الموقع",
+    "retry": "إعادة المحاولة",
+    "back": "رجوع",
+    "stop": "إيقاف",
+    "unknown": "الوقت والدقة غير معروفين",
+    "private": "شارك فقط مع من تثق بهم.",
+    "portable": "أرسل الرمز لمن لديه webFindMe.",
+    "near": "ضمن هامش الخطأ. انظر حولك أو تحقق من الإشارة.",
+    "north": "الشمال في الأعلى. وجّه أعلى الشاشة شمالًا.",
+    "flat": "أمسك الجهاز أفقيًا. تشير الإبرة الحمراء إلى الهدف.",
+    "wait": "جارٍ تحديد الموقع…",
+    "invalid": "تحقق من صورة QR أو الرابط أو الإحداثيات.",
+    "unsupported": "افتح الصفحة باستخدام HTTPS في المتصفح.",
+    "denied": "اسمح بالموقع في المتصفح والنظام.",
+    "lost": "الموقع غير متاح. أعد المحاولة في الخارج.",
+    "manual": "حدد الرمز أدناه وانسخه.",
+    "copied": "تم النسخ",
+    "howSend": "اسمح بالموقع ثم أرسل الرابط أو لقطة QR بشكل خاص. يستطيع كل مستلم رؤية النقطة. أعد الإرسال إذا تحركت.",
+    "howFind": "افتح الرابط أو صورة QR. ابدأ واسمح بالموقع والبوصلة. يتحدث موقعك فقط. أوقف البحث للمسح.",
+    "limits": "أبقِ الصفحة مفتوحة. قد تخطئ المسافة المباشرة والاتجاه في الداخل أو قرب المعادن. قد تمنع الملفات المحلية تحديد الموقع. تبادل الرموز يدويًا دون اتصال."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "ready": "तैयार",
+    "send": "स्थान भेजें",
+    "find": "स्थान खोजें",
+    "privacy": "एक निश्चित स्थान, लाइव ट्रैकिंग नहीं",
+    "photo": "QR फ़ोटो पढ़ें",
+    "paste": "या लिंक, कोड या निर्देशांक पेस्ट करें",
+    "start": "खोज शुरू करें",
+    "share": "साझा करें",
+    "copy": "कॉपी करें",
+    "refresh": "स्थान अपडेट करें",
+    "retry": "फिर कोशिश करें",
+    "back": "वापस",
+    "stop": "रोकें",
+    "unknown": "समय और सटीकता अज्ञात",
+    "private": "केवल विश्वसनीय लोगों से साझा करें।",
+    "portable": "कोड किसी webFindMe उपयोगकर्ता को भेजें।",
+    "near": "स्थान की त्रुटि सीमा में हैं। आसपास देखें या सिग्नल जाँचें।",
+    "north": "ऊपर उत्तर है। स्क्रीन को उत्तर की ओर रखें।",
+    "flat": "उपकरण समतल रखें। लाल सुई लक्ष्य दिखाती है।",
+    "wait": "स्थान खोज रहे हैं…",
+    "invalid": "QR फ़ोटो, लिंक या निर्देशांक जाँचें।",
+    "unsupported": "ब्राउज़र में HTTPS से खोलें।",
+    "denied": "ब्राउज़र और सिस्टम में स्थान की अनुमति दें।",
+    "lost": "स्थान नहीं मिला। बाहर फिर प्रयास करें।",
+    "manual": "नीचे का कोड चुनकर कॉपी करें।",
+    "copied": "कॉपी हो गया",
+    "howSend": "स्थान की अनुमति देकर लिंक या QR स्क्रीनशॉट निजी तौर पर भेजें। पाने वाला स्थान देख सकता है। जगह बदलें तो फिर भेजें।",
+    "howFind": "लिंक या QR फ़ोटो खोलें। खोज शुरू करके स्थान और कम्पास की अनुमति दें। केवल आपका स्थान अपडेट होता है। रोकने पर डेटा मिट जाता है।",
+    "limits": "पेज खुला रखें। अंदर या धातु के पास सीधी दूरी और दिशा गलत हो सकती है। स्थानीय फ़ाइल में GPS बंद हो सकता है। ऑफ़लाइन कोड हाथ से साझा करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "ready": "প্রস্তুত",
+    "send": "অবস্থান পাঠান",
+    "find": "স্থান খুঁজুন",
+    "privacy": "একটি নির্দিষ্ট স্থান, লাইভ ট্র্যাকিং নেই",
+    "photo": "QR ছবি পড়ুন",
+    "paste": "বা লিংক, কোড বা স্থানাঙ্ক পেস্ট করুন",
+    "start": "খোঁজা শুরু করুন",
+    "share": "শেয়ার করুন",
+    "copy": "কপি করুন",
+    "refresh": "অবস্থান হালনাগাদ করুন",
+    "retry": "আবার চেষ্টা করুন",
+    "back": "ফিরুন",
+    "stop": "থামুন",
+    "unknown": "সময় ও নির্ভুলতা অজানা",
+    "private": "শুধু বিশ্বস্ত ব্যক্তিকে পাঠান।",
+    "portable": "webFindMe আছে এমন কাউকে কোড পাঠান।",
+    "near": "ত্রুটির সীমার মধ্যে। চারপাশ দেখুন বা সিগন্যাল পরীক্ষা করুন।",
+    "north": "উপরে উত্তর। পর্দার উপর দিক উত্তরমুখী করুন।",
+    "flat": "সমতল রাখুন। লাল কাঁটা লক্ষ্য দেখায়।",
+    "wait": "অবস্থান খোঁজা হচ্ছে…",
+    "invalid": "QR ছবি, লিংক বা স্থানাঙ্ক দেখুন।",
+    "unsupported": "ব্রাউজারে HTTPS দিয়ে খুলুন।",
+    "denied": "ব্রাউজার ও সিস্টেমে অবস্থানের অনুমতি দিন।",
+    "lost": "অবস্থান পাওয়া যায়নি। বাইরে আবার চেষ্টা করুন।",
+    "manual": "নিচের কোড বেছে কপি করুন।",
+    "copied": "কপি হয়েছে",
+    "howSend": "অনুমতি দিয়ে ব্যক্তিগতভাবে লিংক বা QR স্ক্রিনশট পাঠান। প্রাপক স্থানটি দেখতে পাবেন। সরলে আবার পাঠান।",
+    "howFind": "লিংক বা QR ছবি খুলুন। শুরু করে অবস্থান ও কম্পাসের অনুমতি দিন। শুধু আপনার অবস্থান বদলায়। থামলে মুছে যায়।",
+    "limits": "পাতা খোলা রাখুন। ঘরে বা ধাতুর কাছে সরল দূরত্ব ও দিক ভুল হতে পারে। স্থানীয় ফাইলে GPS নাও চলতে পারে। অফলাইনে নিজে কোড বিনিময় করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "ready": "Siap",
+    "send": "Kirim lokasi",
+    "find": "Cari lokasi",
+    "privacy": "Satu titik tetap tanpa pelacakan",
+    "photo": "Baca foto QR",
+    "paste": "Atau tempel tautan, kode, atau koordinat",
+    "start": "Mulai mencari",
+    "share": "Bagikan",
+    "copy": "Salin",
+    "refresh": "Perbarui lokasi",
+    "retry": "Coba lagi",
+    "back": "Kembali",
+    "stop": "Berhenti",
+    "unknown": "Waktu dan akurasi tidak diketahui",
+    "private": "Bagikan hanya kepada orang tepercaya.",
+    "portable": "Kirim kode ke pengguna webFindMe.",
+    "near": "Dalam batas galat. Lihat sekitar atau periksa sinyal.",
+    "north": "Utara di atas. Arahkan bagian atas layar ke utara.",
+    "flat": "Pegang mendatar. Jarum merah menunjuk tujuan.",
+    "wait": "Mencari lokasi…",
+    "invalid": "Periksa foto QR, tautan, atau koordinat.",
+    "unsupported": "Buka lewat HTTPS di browser.",
+    "denied": "Izinkan lokasi di browser dan sistem.",
+    "lost": "Lokasi tidak tersedia. Coba lagi di luar.",
+    "manual": "Pilih dan salin kode di bawah.",
+    "copied": "Disalin",
+    "howSend": "Izinkan lokasi dan kirim tautan atau tangkapan QR secara pribadi. Penerima dapat melihat titik itu. Kirim lagi jika berpindah.",
+    "howFind": "Buka tautan atau foto QR. Mulai dan izinkan lokasi serta kompas. Hanya posisi Anda yang diperbarui. Berhenti untuk menghapus.",
+    "limits": "Biarkan halaman terbuka. Jarak lurus dan arah bisa meleset di dalam ruangan atau dekat logam. Berkas lokal bisa memblokir GPS. Saat luring tukar kode secara manual."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "ready": "Sẵn sàng",
+    "send": "Gửi vị trí",
+    "find": "Tìm vị trí",
+    "privacy": "Một điểm cố định, không theo dõi trực tiếp",
+    "photo": "Đọc ảnh QR",
+    "paste": "Hoặc dán liên kết, mã hay tọa độ",
+    "start": "Bắt đầu tìm",
+    "share": "Chia sẻ",
+    "copy": "Sao chép",
+    "refresh": "Cập nhật vị trí",
+    "retry": "Thử lại",
+    "back": "Quay lại",
+    "stop": "Dừng",
+    "unknown": "Không rõ thời gian và độ chính xác",
+    "private": "Chỉ chia sẻ với người đáng tin.",
+    "portable": "Gửi mã cho người có webFindMe.",
+    "near": "Trong phạm vi sai số. Nhìn quanh hoặc kiểm tra tín hiệu.",
+    "north": "Bắc ở trên. Hướng đầu màn hình về phía bắc.",
+    "flat": "Giữ nằm ngang. Kim đỏ chỉ đến đích.",
+    "wait": "Đang định vị…",
+    "invalid": "Kiểm tra ảnh QR, liên kết hoặc tọa độ.",
+    "unsupported": "Mở trong trình duyệt qua HTTPS.",
+    "denied": "Cho phép vị trí trong trình duyệt và hệ thống.",
+    "lost": "Chưa có vị trí mới. Thử lại ngoài trời.",
+    "manual": "Chọn và sao chép mã bên dưới.",
+    "copied": "Đã sao chép",
+    "howSend": "Cho phép định vị rồi gửi riêng liên kết hoặc ảnh chụp QR. Ai nhận cũng xem được vị trí. Gửi lại nếu di chuyển.",
+    "howFind": "Mở liên kết hoặc ảnh QR. Bắt đầu và cho phép vị trí cùng la bàn. Chỉ vị trí của bạn được cập nhật. Dừng để xóa.",
+    "limits": "Giữ trang mở. Khoảng cách đường thẳng và hướng có thể sai trong nhà hoặc gần kim loại. Tệp cục bộ có thể chặn GPS. Khi ngoại tuyến hãy trao đổi mã thủ công."
+  },
+  "th": {
+    "name": "ไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "ready": "พร้อมใช้งาน",
+    "send": "ส่งตำแหน่ง",
+    "find": "ค้นหาตำแหน่ง",
+    "privacy": "จุดคงที่ ไม่มีการติดตามสด",
+    "photo": "อ่านรูป QR",
+    "paste": "หรือวางลิงก์ รหัส หรือพิกัด",
+    "start": "เริ่มค้นหา",
+    "share": "แชร์",
+    "copy": "คัดลอก",
+    "refresh": "อัปเดตตำแหน่ง",
+    "retry": "ลองอีกครั้ง",
+    "back": "กลับ",
+    "stop": "หยุด",
+    "unknown": "ไม่ทราบเวลาและความแม่นยำ",
+    "private": "แชร์กับคนที่ไว้ใจเท่านั้น",
+    "portable": "ส่งรหัสให้คนที่มี webFindMe",
+    "near": "อยู่ในระยะคลาดเคลื่อน มองรอบตัวหรือตรวจสัญญาณ",
+    "north": "ทิศเหนืออยู่ด้านบน หันด้านบนของหน้าจอไปทางเหนือ",
+    "flat": "ถือเครื่องในแนวราบ เข็มแดงชี้ไปยังเป้าหมาย",
+    "wait": "กำลังหาตำแหน่ง…",
+    "invalid": "ตรวจรูป QR ลิงก์ หรือพิกัด",
+    "unsupported": "เปิดผ่าน HTTPS ในเบราว์เซอร์",
+    "denied": "อนุญาตตำแหน่งในเบราว์เซอร์และระบบ",
+    "lost": "ไม่พบตำแหน่งล่าสุด ลองอีกครั้งกลางแจ้ง",
+    "manual": "เลือกและคัดลอกรหัสด้านล่าง",
+    "copied": "คัดลอกแล้ว",
+    "howSend": "อนุญาตตำแหน่งแล้วส่งลิงก์หรือภาพหน้าจอ QR เป็นการส่วนตัว ผู้รับทุกคนจะเห็นจุดนี้ หากย้ายที่ให้ส่งใหม่",
+    "howFind": "เปิดลิงก์หรือรูป QR เริ่มค้นหาและอนุญาตตำแหน่งและเข็มทิศ เฉพาะตำแหน่งคุณจะอัปเดต หยุดเพื่อล้างข้อมูล",
+    "limits": "เปิดหน้าจอไว้ ระยะทางตรงและทิศทางอาจคลาดเคลื่อนในอาคารหรือใกล้โลหะ ไฟล์ในเครื่องอาจใช้ GPS ไม่ได้ ขณะออฟไลน์ให้แลกรหัสด้วยตนเอง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+/* @paulmillr/qr 0.3.0 — browser wrapper, MIT option
+The MIT License (MIT)
+
+Copyright (c) 2023 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+const QR = (() => {
+  const encoder = {}, decoder = {};
+  (function(exports){
+"use strict";
+/*!
+Copyright (c) 2023 Paul Miller (paulmillr.com)
+The library @paulmillr/qr is dual-licensed under the Apache 2.0 OR MIT license.
+You can select a license of your choice.
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+Object.defineProperty(exports, "__esModule", { value: true });
+exports._tests = exports.utils = exports.Encoding = exports.ECMode = exports.Bitmap = void 0;
+exports.utf8ToBytes = utf8ToBytes;
+exports.encodeQR = encodeQR;
+// Methods for creating QR code patterns
+// We do not use newline escape code directly in strings because it's not parser-friendly
+const chCodes = { newline: 10, reset: 27 };
+function assertNumber(n) {
+    if (!Number.isSafeInteger(n))
+        throw new Error(`integer expected: ${n}`);
+}
+function validateVersion(ver) {
+    if (!Number.isSafeInteger(ver) || ver < 1 || ver > 40)
+        throw new Error(`Invalid version=${ver}. Expected number [1..40]`);
+}
+function bin(dec, pad) {
+    return dec.toString(2).padStart(pad, '0');
+}
+function mod(a, b) {
+    const result = a % b;
+    return result >= 0 ? result : b + result;
+}
+function fillArr(length, val) {
+    return new Array(length).fill(val);
+}
+/**
+ * Interleaves byte blocks.
+ * @param blocks [[1, 2, 3], [4, 5, 6]]
+ * @returns [1, 4, 2, 5, 3, 6]
+ */
+function interleaveBytes(...blocks) {
+    let len = 0;
+    for (const b of blocks)
+        len = Math.max(len, b.length);
+    const res = [];
+    for (let i = 0; i < len; i++) {
+        for (const b of blocks) {
+            if (i >= b.length)
+                continue; // outside of block, skip
+            res.push(b[i]);
+        }
+    }
+    return new Uint8Array(res);
+}
+function includesAt(lst, pattern, index) {
+    if (index < 0 || index + pattern.length > lst.length)
+        return false;
+    for (let i = 0; i < pattern.length; i++)
+        if (pattern[i] !== lst[index + i])
+            return false;
+    return true;
+}
+// Optimize for minimal score/penalty
+function best() {
+    let best;
+    let bestScore = Infinity;
+    return {
+        add(score, value) {
+            if (score >= bestScore)
+                return;
+            best = value;
+            bestScore = score;
+        },
+        get: () => best,
+        score: () => bestScore,
+    };
+}
+// Based on https://github.com/paulmillr/scure-base/blob/main/index.ts
+function alphabet(alphabet) {
+    return {
+        has: (char) => alphabet.includes(char),
+        decode: (input) => {
+            if (!Array.isArray(input) || (input.length && typeof input[0] !== 'string'))
+                throw new Error('alphabet.decode input should be array of strings');
+            return input.map((letter) => {
+                if (typeof letter !== 'string')
+                    throw new Error(`alphabet.decode: not string element=${letter}`);
+                const index = alphabet.indexOf(letter);
+                if (index === -1)
+                    throw new Error(`Unknown letter: "${letter}". Allowed: ${alphabet}`);
+                return index;
+            });
+        },
+        encode: (digits) => {
+            if (!Array.isArray(digits) || (digits.length && typeof digits[0] !== 'number'))
+                throw new Error('alphabet.encode input should be an array of numbers');
+            return digits.map((i) => {
+                assertNumber(i);
+                if (i < 0 || i >= alphabet.length)
+                    throw new Error(`Digit index outside alphabet: ${i} (alphabet: ${alphabet.length})`);
+                return alphabet[i];
+            });
+        },
+    };
+}
+class Bitmap {
+    static size(size, limit) {
+        if (typeof size === 'number')
+            size = { height: size, width: size };
+        if (!Number.isSafeInteger(size.height) && size.height !== Infinity)
+            throw new Error(`Bitmap: invalid height=${size.height} (${typeof size.height})`);
+        if (!Number.isSafeInteger(size.width) && size.width !== Infinity)
+            throw new Error(`Bitmap: invalid width=${size.width} (${typeof size.width})`);
+        if (limit !== undefined) {
+            // Clamp length, so it won't overflow, also allows to use Infinity, so we draw until end
+            size = {
+                width: Math.min(size.width, limit.width),
+                height: Math.min(size.height, limit.height),
+            };
+        }
+        return size;
+    }
+    static fromString(s) {
+        // Remove linebreaks on start and end, so we draw in `` section
+        s = s.replace(/^\n+/g, '').replace(/\n+$/g, '');
+        const lines = s.split(String.fromCharCode(chCodes.newline));
+        const height = lines.length;
+        const data = new Array(height);
+        let width;
+        for (const line of lines) {
+            const row = line.split('').map((i) => {
+                if (i === 'X')
+                    return true;
+                if (i === ' ')
+                    return false;
+                if (i === '?')
+                    return undefined;
+                throw new Error(`Bitmap.fromString: unknown symbol=${i}`);
+            });
+            if (width && row.length !== width)
+                throw new Error(`Bitmap.fromString different row sizes: width=${width} cur=${row.length}`);
+            width = row.length;
+            data.push(row);
+        }
+        if (!width)
+            width = 0;
+        return new Bitmap({ height, width }, data);
+    }
+    constructor(size, data) {
+        const { height, width } = Bitmap.size(size);
+        this.data = data || Array.from({ length: height }, () => fillArr(width, undefined));
+        this.height = height;
+        this.width = width;
+    }
+    point(p) {
+        return this.data[p.y][p.x];
+    }
+    isInside(p) {
+        return 0 <= p.x && p.x < this.width && 0 <= p.y && p.y < this.height;
+    }
+    size(offset) {
+        if (!offset)
+            return { height: this.height, width: this.width };
+        const { x, y } = this.xy(offset);
+        return { height: this.height - y, width: this.width - x };
+    }
+    xy(c) {
+        if (typeof c === 'number')
+            c = { x: c, y: c };
+        if (!Number.isSafeInteger(c.x))
+            throw new Error(`Bitmap: invalid x=${c.x}`);
+        if (!Number.isSafeInteger(c.y))
+            throw new Error(`Bitmap: invalid y=${c.y}`);
+        // Do modulo, so we can use negative positions
+        c.x = mod(c.x, this.width);
+        c.y = mod(c.y, this.height);
+        return c;
+    }
+    // Basically every operation can be represented as rect
+    rect(c, size, value) {
+        const { x, y } = this.xy(c);
+        const { height, width } = Bitmap.size(size, this.size({ x, y }));
+        for (let yPos = 0; yPos < height; yPos++) {
+            for (let xPos = 0; xPos < width; xPos++) {
+                // NOTE: we use give function relative coordinates inside box
+                this.data[y + yPos][x + xPos] =
+                    typeof value === 'function'
+                        ? value({ x: xPos, y: yPos }, this.data[y + yPos][x + xPos])
+                        : value;
+            }
+        }
+        return this;
+    }
+    // returns rectangular part of bitmap
+    rectRead(c, size, fn) {
+        return this.rect(c, size, (c, cur) => {
+            fn(c, cur);
+            return cur;
+        });
+    }
+    // Horizontal & vertical lines
+    hLine(c, len, value) {
+        return this.rect(c, { width: len, height: 1 }, value);
+    }
+    vLine(c, len, value) {
+        return this.rect(c, { width: 1, height: len }, value);
+    }
+    // add border
+    border(border = 2, value) {
+        const height = this.height + 2 * border;
+        const width = this.width + 2 * border;
+        const v = fillArr(border, value);
+        const h = Array.from({ length: border }, () => fillArr(width, value));
+        return new Bitmap({ height, width }, [...h, ...this.data.map((i) => [...v, ...i, ...v]), ...h]);
+    }
+    // Embed another bitmap on coordinates
+    embed(c, bm) {
+        return this.rect(c, bm.size(), ({ x, y }) => bm.data[y][x]);
+    }
+    // returns rectangular part of bitmap
+    rectSlice(c, size = this.size()) {
+        const rect = new Bitmap(Bitmap.size(size, this.size(this.xy(c))));
+        this.rect(c, size, ({ x, y }, cur) => (rect.data[y][x] = cur));
+        return rect;
+    }
+    // Change shape, replace rows with columns (data[y][x] -> data[x][y])
+    inverse() {
+        const { height, width } = this;
+        const res = new Bitmap({ height: width, width: height });
+        return res.rect({ x: 0, y: 0 }, Infinity, ({ x, y }) => this.data[x][y]);
+    }
+    // Each pixel size is multiplied by factor
+    scale(factor) {
+        if (!Number.isSafeInteger(factor) || factor > 1024)
+            throw new Error(`invalid scale factor: ${factor}`);
+        const { height, width } = this;
+        const res = new Bitmap({ height: factor * height, width: factor * width });
+        return res.rect({ x: 0, y: 0 }, Infinity, ({ x, y }) => this.data[Math.floor(y / factor)][Math.floor(x / factor)]);
+    }
+    clone() {
+        const res = new Bitmap(this.size());
+        return res.rect({ x: 0, y: 0 }, this.size(), ({ x, y }) => this.data[y][x]);
+    }
+    // Ensure that there is no undefined values left
+    assertDrawn() {
+        this.rectRead(0, Infinity, (_, cur) => {
+            if (typeof cur !== 'boolean')
+                throw new Error(`Invalid color type=${typeof cur}`);
+        });
+    }
+    // Simple string representation for debugging
+    toString() {
+        return this.data
+            .map((i) => i.map((j) => (j === undefined ? '?' : j ? 'X' : ' ')).join(''))
+            .join(String.fromCharCode(chCodes.newline));
+    }
+    toASCII() {
+        const { height, width, data } = this;
+        let out = '';
+        // Terminal character height is x2 of character width, so we process two rows of bitmap
+        // to produce one row of ASCII
+        for (let y = 0; y < height; y += 2) {
+            for (let x = 0; x < width; x++) {
+                const first = data[y][x];
+                const second = y + 1 >= height ? true : data[y + 1][x]; // if last row outside bitmap, make it black
+                if (!first && !second)
+                    out += '█'; // both rows white (empty)
+                else if (!first && second)
+                    out += '▀'; // top row white
+                else if (first && !second)
+                    out += '▄'; // down row white
+                else if (first && second)
+                    out += ' '; // both rows black
+            }
+            out += String.fromCharCode(chCodes.newline);
+        }
+        return out;
+    }
+    toTerm() {
+        const cc = String.fromCharCode(chCodes.reset);
+        const reset = cc + '[0m';
+        const whiteBG = cc + '[1;47m  ' + reset;
+        const darkBG = cc + `[40m  ` + reset;
+        return this.data
+            .map((i) => i.map((j) => (j ? darkBG : whiteBG)).join(''))
+            .join(String.fromCharCode(chCodes.newline));
+    }
+    toSVG() {
+        let out = `<svg xmlns:svg="http://www.w3.org/2000/svg" viewBox="0 0 ${this.width} ${this.height}" version="1.1" xmlns="http://www.w3.org/2000/svg">`;
+        this.rectRead(0, Infinity, ({ x, y }, val) => {
+            if (val)
+                out += `<rect x="${x}" y="${y}" width="1" height="1" />`;
+        });
+        out += '</svg>';
+        return out;
+    }
+    toGIF() {
+        // NOTE: Small, but inefficient implementation.
+        // Uses 1 byte per pixel, but still less bloated than SVG.
+        const u16le = (i) => [i & 0xff, (i >>> 8) & 0xff];
+        const dims = [...u16le(this.width), ...u16le(this.height)];
+        const data = [];
+        this.rectRead(0, Infinity, (_, cur) => data.push(+(cur === true)));
+        const N = 126; // Block size
+        // prettier-ignore
+        const bytes = [
+            0x47, 0x49, 0x46, 0x38, 0x37, 0x61, ...dims, 0xf6, 0x00, 0x00, 0xff, 0xff, 0xff,
+            ...fillArr(3 * 127, 0x00), 0x2c, 0x00, 0x00, 0x00, 0x00, ...dims, 0x00, 0x07
+        ];
+        const fullChunks = Math.floor(data.length / N);
+        // Full blocks
+        for (let i = 0; i < fullChunks; i++)
+            bytes.push(N + 1, 0x80, ...data.slice(N * i, N * (i + 1)).map((i) => +i));
+        // Remaining bytes
+        bytes.push((data.length % N) + 1, 0x80, ...data.slice(fullChunks * N).map((i) => +i));
+        bytes.push(0x01, 0x81, 0x00, 0x3b);
+        return new Uint8Array(bytes);
+    }
+    toImage(isRGB = false) {
+        const { height, width } = this.size();
+        const data = new Uint8Array(height * width * (isRGB ? 3 : 4));
+        let i = 0;
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                const value = !!this.data[y][x] ? 0 : 255;
+                data[i++] = value;
+                data[i++] = value;
+                data[i++] = value;
+                if (!isRGB)
+                    data[i++] = 255; // alpha channel
+            }
+        }
+        return { height, width, data };
+    }
+}
+exports.Bitmap = Bitmap;
+// End of utils
+// Runtime type-checking
+// Low: 7%, medium: 15%, quartile: 25%, high: 30%
+exports.ECMode = ['low', 'medium', 'quartile', 'high'];
+exports.Encoding = ['numeric', 'alphanumeric', 'byte', 'kanji', 'eci'];
+// Various constants & tables
+// prettier-ignore
+const BYTES = [
+    // 1,  2,  3,   4,   5,   6,   7,   8,   9,  10,  11,  12,  13,  14,  15,  16,  17,  18,  19,   20,
+    26, 44, 70, 100, 134, 172, 196, 242, 292, 346, 404, 466, 532, 581, 655, 733, 815, 901, 991, 1085,
+    //  21,   22,   23,   24,   25,   26,   27,   28,   29,   30,   31,   32,   33,   34,   35,   36,   37,   38,   39,   40
+    1156, 1258, 1364, 1474, 1588, 1706, 1828, 1921, 2051, 2185, 2323, 2465, 2611, 2761, 2876, 3034, 3196, 3362, 3532, 3706,
+];
+// prettier-ignore
+const WORDS_PER_BLOCK = {
+    // Version 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40
+    low: [7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    medium: [10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+    quartile: [13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    high: [17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+};
+// prettier-ignore
+const ECC_BLOCKS = {
+    // Version   1, 2, 3, 4, 5, 6, 7, 8, 9,10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40
+    low: [1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+    medium: [1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+    quartile: [1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+    high: [1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81],
+};
+const info = {
+    size: {
+        encode: (ver) => 21 + 4 * (ver - 1), // ver1 = 21, ver40=177 blocks
+        decode: (size) => (size - 17) / 4,
+    },
+    sizeType: (ver) => Math.floor((ver + 7) / 17),
+    // Based on https://codereview.stackexchange.com/questions/74925/algorithm-to-generate-this-alignment-pattern-locations-table-for-qr-codes
+    alignmentPatterns(ver) {
+        if (ver === 1)
+            return [];
+        const first = 6;
+        const last = info.size.encode(ver) - first - 1;
+        const distance = last - first;
+        const count = Math.ceil(distance / 28);
+        let interval = Math.floor(distance / count);
+        if (interval % 2)
+            interval += 1;
+        else if ((distance % count) * 2 >= count)
+            interval += 2;
+        const res = [first];
+        for (let m = 1; m < count; m++)
+            res.push(last - (count - m) * interval);
+        res.push(last);
+        return res;
+    },
+    ECCode: {
+        low: 0b01,
+        medium: 0b00,
+        quartile: 0b11,
+        high: 0b10,
+    },
+    formatMask: 0b101010000010010,
+    formatBits(ecc, maskIdx) {
+        const data = (info.ECCode[ecc] << 3) | maskIdx;
+        let d = data;
+        for (let i = 0; i < 10; i++)
+            d = (d << 1) ^ ((d >> 9) * 0b10100110111);
+        return ((data << 10) | d) ^ info.formatMask;
+    },
+    versionBits(ver) {
+        let d = ver;
+        for (let i = 0; i < 12; i++)
+            d = (d << 1) ^ ((d >> 11) * 0b1111100100101);
+        return (ver << 12) | d;
+    },
+    alphabet: {
+        numeric: alphabet('0123456789'),
+        alphanumerc: alphabet('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:'),
+    }, // as Record<EncodingType, ReturnType<typeof alphabet>>,
+    lengthBits(ver, type) {
+        const table = {
+            numeric: [10, 12, 14],
+            alphanumeric: [9, 11, 13],
+            byte: [8, 16, 16],
+            kanji: [8, 10, 12],
+            eci: [0, 0, 0],
+        };
+        return table[type][info.sizeType(ver)];
+    },
+    modeBits: {
+        numeric: '0001',
+        alphanumeric: '0010',
+        byte: '0100',
+        kanji: '1000',
+        eci: '0111',
+    },
+    capacity(ver, ecc) {
+        const bytes = BYTES[ver - 1];
+        const words = WORDS_PER_BLOCK[ecc][ver - 1];
+        const numBlocks = ECC_BLOCKS[ecc][ver - 1];
+        const blockLen = Math.floor(bytes / numBlocks) - words;
+        const shortBlocks = numBlocks - (bytes % numBlocks);
+        return {
+            words,
+            numBlocks,
+            shortBlocks,
+            blockLen,
+            capacity: (bytes - words * numBlocks) * 8,
+            total: (words + blockLen) * numBlocks + numBlocks - shortBlocks,
+        };
+    },
+};
+const PATTERNS = [
+    (x, y) => (x + y) % 2 == 0,
+    (_x, y) => y % 2 == 0,
+    (x, _y) => x % 3 == 0,
+    (x, y) => (x + y) % 3 == 0,
+    (x, y) => (Math.floor(y / 2) + Math.floor(x / 3)) % 2 == 0,
+    (x, y) => ((x * y) % 2) + ((x * y) % 3) == 0,
+    (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 == 0,
+    (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 == 0,
+];
+// Galois field && reed-solomon encoding
+const GF = {
+    tables: ((p_poly) => {
+        const exp = fillArr(256, 0);
+        const log = fillArr(256, 0);
+        for (let i = 0, x = 1; i < 256; i++) {
+            exp[i] = x;
+            log[x] = i;
+            x <<= 1;
+            if (x & 0x100)
+                x ^= p_poly;
+        }
+        return { exp, log };
+    })(0x11d),
+    exp: (x) => GF.tables.exp[x],
+    log(x) {
+        if (x === 0)
+            throw new Error(`GF.log: invalid arg=${x}`);
+        return GF.tables.log[x] % 255;
+    },
+    mul(x, y) {
+        if (x === 0 || y === 0)
+            return 0;
+        return GF.tables.exp[(GF.tables.log[x] + GF.tables.log[y]) % 255];
+    },
+    add: (x, y) => x ^ y,
+    pow: (x, e) => GF.tables.exp[(GF.tables.log[x] * e) % 255],
+    inv(x) {
+        if (x === 0)
+            throw new Error(`GF.inverse: invalid arg=${x}`);
+        return GF.tables.exp[255 - GF.tables.log[x]];
+    },
+    polynomial(poly) {
+        if (poly.length == 0)
+            throw new Error('GF.polymomial: invalid length');
+        if (poly[0] !== 0)
+            return poly;
+        // Strip leading zeros
+        let i = 0;
+        for (; i < poly.length - 1 && poly[i] == 0; i++)
+            ;
+        return poly.slice(i);
+    },
+    monomial(degree, coefficient) {
+        if (degree < 0)
+            throw new Error(`GF.monomial: invalid degree=${degree}`);
+        if (coefficient == 0)
+            return [0];
+        let coefficients = fillArr(degree + 1, 0);
+        coefficients[0] = coefficient;
+        return GF.polynomial(coefficients);
+    },
+    degree: (a) => a.length - 1,
+    coefficient: (a, degree) => a[GF.degree(a) - degree],
+    mulPoly(a, b) {
+        if (a[0] === 0 || b[0] === 0)
+            return [0];
+        const res = fillArr(a.length + b.length - 1, 0);
+        for (let i = 0; i < a.length; i++) {
+            for (let j = 0; j < b.length; j++) {
+                res[i + j] = GF.add(res[i + j], GF.mul(a[i], b[j]));
+            }
+        }
+        return GF.polynomial(res);
+    },
+    mulPolyScalar(a, scalar) {
+        if (scalar == 0)
+            return [0];
+        if (scalar == 1)
+            return a;
+        const res = fillArr(a.length, 0);
+        for (let i = 0; i < a.length; i++)
+            res[i] = GF.mul(a[i], scalar);
+        return GF.polynomial(res);
+    },
+    mulPolyMonomial(a, degree, coefficient) {
+        if (degree < 0)
+            throw new Error('GF.mulPolyMonomial: invalid degree');
+        if (coefficient == 0)
+            return [0];
+        const res = fillArr(a.length + degree, 0);
+        for (let i = 0; i < a.length; i++)
+            res[i] = GF.mul(a[i], coefficient);
+        return GF.polynomial(res);
+    },
+    addPoly(a, b) {
+        if (a[0] === 0)
+            return b;
+        if (b[0] === 0)
+            return a;
+        let smaller = a;
+        let larger = b;
+        if (smaller.length > larger.length)
+            [smaller, larger] = [larger, smaller];
+        let sumDiff = fillArr(larger.length, 0);
+        let lengthDiff = larger.length - smaller.length;
+        let s = larger.slice(0, lengthDiff);
+        for (let i = 0; i < s.length; i++)
+            sumDiff[i] = s[i];
+        for (let i = lengthDiff; i < larger.length; i++)
+            sumDiff[i] = GF.add(smaller[i - lengthDiff], larger[i]);
+        return GF.polynomial(sumDiff);
+    },
+    remainderPoly(data, divisor) {
+        const out = Array.from(data);
+        for (let i = 0; i < data.length - divisor.length + 1; i++) {
+            const elm = out[i];
+            if (elm === 0)
+                continue;
+            for (let j = 1; j < divisor.length; j++) {
+                if (divisor[j] !== 0)
+                    out[i + j] = GF.add(out[i + j], GF.mul(divisor[j], elm));
+            }
+        }
+        return out.slice(data.length - divisor.length + 1, out.length);
+    },
+    divisorPoly(degree) {
+        let g = [1];
+        for (let i = 0; i < degree; i++)
+            g = GF.mulPoly(g, [1, GF.pow(2, i)]);
+        return g;
+    },
+    evalPoly(poly, a) {
+        if (a == 0)
+            return GF.coefficient(poly, 0); // Just return the x^0 coefficient
+        let res = poly[0];
+        for (let i = 1; i < poly.length; i++)
+            res = GF.add(GF.mul(a, res), poly[i]);
+        return res;
+    },
+    // TODO: cleanup
+    euclidian(a, b, R) {
+        // Force degree(a) >= degree(b)
+        if (GF.degree(a) < GF.degree(b))
+            [a, b] = [b, a];
+        let rLast = a;
+        let r = b;
+        let tLast = [0];
+        let t = [1];
+        // while degree of Ri ≥ t/2
+        while (2 * GF.degree(r) >= R) {
+            let rLastLast = rLast;
+            let tLastLast = tLast;
+            rLast = r;
+            tLast = t;
+            if (rLast[0] === 0)
+                throw new Error('rLast[0] === 0');
+            r = rLastLast;
+            let q = [0];
+            const dltInverse = GF.inv(rLast[0]);
+            while (GF.degree(r) >= GF.degree(rLast) && r[0] !== 0) {
+                const degreeDiff = GF.degree(r) - GF.degree(rLast);
+                const scale = GF.mul(r[0], dltInverse);
+                q = GF.addPoly(q, GF.monomial(degreeDiff, scale));
+                r = GF.addPoly(r, GF.mulPolyMonomial(rLast, degreeDiff, scale));
+            }
+            q = GF.mulPoly(q, tLast);
+            t = GF.addPoly(q, tLastLast);
+            if (GF.degree(r) >= GF.degree(rLast))
+                throw new Error(`Division failed r: ${r}, rLast: ${rLast}`);
+        }
+        const sigmaTildeAtZero = GF.coefficient(t, 0);
+        if (sigmaTildeAtZero == 0)
+            throw new Error('sigmaTilde(0) was zero');
+        const inverse = GF.inv(sigmaTildeAtZero);
+        return [GF.mulPolyScalar(t, inverse), GF.mulPolyScalar(r, inverse)];
+    },
+};
+function RS(eccWords) {
+    return {
+        encode(from) {
+            const d = GF.divisorPoly(eccWords);
+            const pol = Array.from(from);
+            pol.push(...d.slice(0, -1).fill(0));
+            return Uint8Array.from(GF.remainderPoly(pol, d));
+        },
+        decode(to) {
+            const res = to.slice();
+            const poly = GF.polynomial(Array.from(to));
+            // Find errors
+            let syndrome = fillArr(eccWords, 0);
+            let hasError = false;
+            for (let i = 0; i < eccWords; i++) {
+                const evl = GF.evalPoly(poly, GF.exp(i));
+                syndrome[syndrome.length - 1 - i] = evl;
+                if (evl !== 0)
+                    hasError = true;
+            }
+            if (!hasError)
+                return res;
+            syndrome = GF.polynomial(syndrome);
+            const monomial = GF.monomial(eccWords, 1);
+            const [errorLocator, errorEvaluator] = GF.euclidian(monomial, syndrome, eccWords);
+            // Error locations
+            const locations = fillArr(GF.degree(errorLocator), 0);
+            let e = 0;
+            for (let i = 1; i < 256 && e < locations.length; i++) {
+                if (GF.evalPoly(errorLocator, i) === 0)
+                    locations[e++] = GF.inv(i);
+            }
+            if (e !== locations.length)
+                throw new Error('RS.decode: invalid errors number');
+            for (let i = 0; i < locations.length; i++) {
+                const pos = res.length - 1 - GF.log(locations[i]);
+                if (pos < 0)
+                    throw new Error('RS.decode: invalid error location');
+                const xiInverse = GF.inv(locations[i]);
+                let denominator = 1;
+                for (let j = 0; j < locations.length; j++) {
+                    if (i === j)
+                        continue;
+                    denominator = GF.mul(denominator, GF.add(1, GF.mul(locations[j], xiInverse)));
+                }
+                res[pos] = GF.add(res[pos], GF.mul(GF.evalPoly(errorEvaluator, xiInverse), GF.inv(denominator)));
+            }
+            return res;
+        },
+    };
+}
+// Interleaves blocks
+function interleave(ver, ecc) {
+    const { words, shortBlocks, numBlocks, blockLen, total } = info.capacity(ver, ecc);
+    const rs = RS(words);
+    return {
+        encode(bytes) {
+            // Add error correction to bytes
+            const blocks = [];
+            const eccBlocks = [];
+            for (let i = 0; i < numBlocks; i++) {
+                const isShort = i < shortBlocks;
+                const len = blockLen + (isShort ? 0 : 1);
+                blocks.push(bytes.subarray(0, len));
+                eccBlocks.push(rs.encode(bytes.subarray(0, len)));
+                bytes = bytes.subarray(len);
+            }
+            const resBlocks = interleaveBytes(...blocks);
+            const resECC = interleaveBytes(...eccBlocks);
+            const res = new Uint8Array(resBlocks.length + resECC.length);
+            res.set(resBlocks);
+            res.set(resECC, resBlocks.length);
+            return res;
+        },
+        decode(data) {
+            if (data.length !== total)
+                throw new Error(`interleave.decode: len(data)=${data.length}, total=${total}`);
+            const blocks = [];
+            for (let i = 0; i < numBlocks; i++) {
+                const isShort = i < shortBlocks;
+                blocks.push(new Uint8Array(words + blockLen + (isShort ? 0 : 1)));
+            }
+            // Short blocks
+            let pos = 0;
+            for (let i = 0; i < blockLen; i++) {
+                for (let j = 0; j < numBlocks; j++)
+                    blocks[j][i] = data[pos++];
+            }
+            // Long blocks
+            for (let j = shortBlocks; j < numBlocks; j++)
+                blocks[j][blockLen] = data[pos++];
+            // ECC
+            for (let i = blockLen; i < blockLen + words; i++) {
+                for (let j = 0; j < numBlocks; j++) {
+                    const isShort = j < shortBlocks;
+                    blocks[j][i + (isShort ? 0 : 1)] = data[pos++];
+                }
+            }
+            // Decode
+            // Error-correct and copy data blocks together into a stream of bytes
+            const res = [];
+            for (const block of blocks)
+                res.push(...Array.from(rs.decode(block)).slice(0, -words));
+            return Uint8Array.from(res);
+        },
+    };
+}
+// Draw
+// Generic template per version+ecc+mask. Can be cached, to speedup calculations.
+function drawTemplate(ver, ecc, maskIdx, test = false) {
+    const size = info.size.encode(ver);
+    let b = new Bitmap(size + 2);
+    // Finder patterns
+    // We draw full pattern and later slice, since before addition of borders finder is truncated by one pixel on sides
+    const finder = new Bitmap(3).rect(0, 3, true).border(1, false).border(1, true).border(1, false);
+    b = b
+        .embed(0, finder) // top left
+        .embed({ x: -finder.width, y: 0 }, finder) // top right
+        .embed({ x: 0, y: -finder.height }, finder); // bottom left
+    b = b.rectSlice(1, size);
+    // Alignment patterns
+    const align = new Bitmap(1).rect(0, 1, true).border(1, false).border(1, true);
+    const alignPos = info.alignmentPatterns(ver);
+    for (const y of alignPos) {
+        for (const x of alignPos) {
+            if (b.data[y][x] !== undefined)
+                continue;
+            b.embed({ x: x - 2, y: y - 2 }, align); // center of pattern should be at position
+        }
+    }
+    // Timing patterns
+    b = b
+        .hLine({ x: 0, y: 6 }, Infinity, ({ x }, cur) => (cur === undefined ? x % 2 == 0 : cur))
+        .vLine({ x: 6, y: 0 }, Infinity, ({ y }, cur) => (cur === undefined ? y % 2 == 0 : cur));
+    // Format information
+    {
+        const bits = info.formatBits(ecc, maskIdx);
+        const getBit = (i) => !test && ((bits >> i) & 1) == 1;
+        // vertical
+        for (let i = 0; i < 6; i++)
+            b.data[i][8] = getBit(i); // right of top-left finder
+        // TODO: re-write as lines, like:
+        // b.vLine({ x: 8, y: 0 }, 6, ({ x, y }) => getBit(y));
+        for (let i = 6; i < 8; i++)
+            b.data[i + 1][8] = getBit(i); // after timing pattern
+        for (let i = 8; i < 15; i++)
+            b.data[size - 15 + i][8] = getBit(i); // right of bottom-left finder
+        // horizontal
+        for (let i = 0; i < 8; i++)
+            b.data[8][size - i - 1] = getBit(i); // under top-right finder
+        for (let i = 8; i < 9; i++)
+            b.data[8][15 - i - 1 + 1] = getBit(i); // VVV, after timing
+        for (let i = 9; i < 15; i++)
+            b.data[8][15 - i - 1] = getBit(i); // under top-left finder
+        b.data[size - 8][8] = !test; // bottom-left finder, right
+    }
+    // Version information
+    if (ver >= 7) {
+        const bits = info.versionBits(ver);
+        for (let i = 0; i < 18; i += 1) {
+            const bit = !test && ((bits >> i) & 1) == 1;
+            const x = Math.floor(i / 3);
+            const y = (i % 3) + size - 8 - 3;
+            // two copies
+            b.data[x][y] = bit;
+            b.data[y][x] = bit;
+        }
+    }
+    return b;
+}
+// zigzag: bottom->top && top->bottom
+function zigzag(tpl, maskIdx, fn) {
+    const size = tpl.height;
+    const pattern = PATTERNS[maskIdx];
+    // zig-zag pattern
+    let dir = -1;
+    let y = size - 1;
+    // two columns at time
+    for (let xOffset = size - 1; xOffset > 0; xOffset -= 2) {
+        if (xOffset == 6)
+            xOffset = 5; // skip vertical timing pattern
+        for (;; y += dir) {
+            for (let j = 0; j < 2; j += 1) {
+                const x = xOffset - j;
+                if (tpl.data[y][x] !== undefined)
+                    continue; // skip already written elements
+                fn(x, y, pattern(x, y));
+            }
+            if (y + dir < 0 || y + dir >= size)
+                break;
+        }
+        dir = -dir; // change direction
+    }
+}
+// NOTE: byte encoding is just representation, QR works with strings only. Most decoders will fail on raw byte array,
+// since they expect unicode or other text encoding inside bytes
+function detectType(str) {
+    let type = 'numeric';
+    for (let x of str) {
+        if (info.alphabet.numeric.has(x))
+            continue;
+        type = 'alphanumeric';
+        if (!info.alphabet.alphanumerc.has(x))
+            return 'byte';
+    }
+    return type;
+}
+/**
+ * @example utf8ToBytes('abc') // new Uint8Array([97, 98, 99])
+ */
+function utf8ToBytes(str) {
+    if (typeof str !== 'string')
+        throw new Error(`utf8ToBytes expected string, got ${typeof str}`);
+    return new Uint8Array(new TextEncoder().encode(str)); // https://bugzil.la/1681809
+}
+function encode(ver, ecc, data, type) {
+    let encoded = '';
+    let dataLen = data.length;
+    if (type === 'numeric') {
+        const t = info.alphabet.numeric.decode(data.split(''));
+        const n = t.length;
+        for (let i = 0; i < n - 2; i += 3)
+            encoded += bin(t[i] * 100 + t[i + 1] * 10 + t[i + 2], 10);
+        if (n % 3 === 1) {
+            encoded += bin(t[n - 1], 4);
+        }
+        else if (n % 3 === 2) {
+            encoded += bin(t[n - 2] * 10 + t[n - 1], 7);
+        }
+    }
+    else if (type === 'alphanumeric') {
+        const t = info.alphabet.alphanumerc.decode(data.split(''));
+        const n = t.length;
+        for (let i = 0; i < n - 1; i += 2)
+            encoded += bin(t[i] * 45 + t[i + 1], 11);
+        if (n % 2 == 1)
+            encoded += bin(t[n - 1], 6); // pad if odd number of chars
+    }
+    else if (type === 'byte') {
+        const utf8 = utf8ToBytes(data);
+        dataLen = utf8.length;
+        encoded = Array.from(utf8)
+            .map((i) => bin(i, 8))
+            .join('');
+    }
+    else {
+        throw new Error('encode: unsupported type');
+    }
+    const { capacity } = info.capacity(ver, ecc);
+    const len = bin(dataLen, info.lengthBits(ver, type));
+    let bits = info.modeBits[type] + len + encoded;
+    if (bits.length > capacity)
+        throw new Error('Capacity overflow');
+    // Terminator
+    bits += '0'.repeat(Math.min(4, Math.max(0, capacity - bits.length)));
+    // Pad bits string untill full byte
+    if (bits.length % 8)
+        bits += '0'.repeat(8 - (bits.length % 8));
+    // Add padding until capacity is full
+    const padding = '1110110000010001';
+    for (let idx = 0; bits.length !== capacity; idx++)
+        bits += padding[idx % padding.length];
+    // Convert a bitstring to array of bytes
+    const bytes = Uint8Array.from(bits.match(/(.{8})/g).map((i) => Number(`0b${i}`)));
+    return interleave(ver, ecc).encode(bytes);
+}
+// DRAW
+function drawQR(ver, ecc, data, maskIdx, test = false) {
+    const b = drawTemplate(ver, ecc, maskIdx, test);
+    let i = 0;
+    const need = 8 * data.length;
+    zigzag(b, maskIdx, (x, y, mask) => {
+        let value = false;
+        if (i < need) {
+            value = ((data[i >>> 3] >> ((7 - i) & 7)) & 1) !== 0;
+            i++;
+        }
+        b.data[y][x] = value !== mask; // !== as xor
+    });
+    if (i !== need)
+        throw new Error('QR: bytes left after draw');
+    return b;
+}
+function penalty(bm) {
+    const inverse = bm.inverse();
+    // Adjacent modules in row/column in same | No. of modules = (5 + i) color
+    const sameColor = (row) => {
+        let res = 0;
+        for (let i = 0, same = 1, last = undefined; i < row.length; i++) {
+            if (last === row[i]) {
+                same++;
+                if (i !== row.length - 1)
+                    continue; // handle last element
+            }
+            if (same >= 5)
+                res += 3 + (same - 5);
+            last = row[i];
+            same = 1;
+        }
+        return res;
+    };
+    let adjacent = 0;
+    bm.data.forEach((row) => (adjacent += sameColor(row)));
+    inverse.data.forEach((column) => (adjacent += sameColor(column)));
+    // Block of modules in same color (Block size = 2x2)
+    let box = 0;
+    let b = bm.data;
+    const lastW = bm.width - 1;
+    const lastH = bm.height - 1;
+    for (let x = 0; x < lastW; x++) {
+        for (let y = 0; y < lastH; y++) {
+            const x1 = x + 1;
+            const y1 = y + 1;
+            if (b[x][y] === b[x1][y] && b[x1][y] === b[x][y1] && b[x1][y] === b[x1][y1]) {
+                box += 3;
+            }
+        }
+    }
+    // 1:1:3:1:1 ratio (dark:light:dark:light:dark) pattern in row/column, preceded or followed by light area 4 modules wide
+    const finderPattern = (row) => {
+        const finderPattern = [true, false, true, true, true, false, true]; // dark:light:dark:light:dark
+        const lightPattern = [false, false, false, false]; // light area 4 modules wide
+        const p1 = [...finderPattern, ...lightPattern];
+        const p2 = [...lightPattern, ...finderPattern];
+        let res = 0;
+        for (let i = 0; i < row.length; i++) {
+            if (includesAt(row, p1, i))
+                res += 40;
+            if (includesAt(row, p2, i))
+                res += 40;
+        }
+        return res;
+    };
+    let finder = 0;
+    for (const row of bm.data)
+        finder += finderPattern(row);
+    for (const column of inverse.data)
+        finder += finderPattern(column);
+    // Proportion of dark modules in entire symbol
+    // Add 10 points to a deviation of 5% increment or decrement in the proportion
+    // ratio of dark module from the referential 50%
+    let darkPixels = 0;
+    bm.rectRead(0, Infinity, (_c, val) => (darkPixels += val ? 1 : 0));
+    const darkPercent = (darkPixels / (bm.height * bm.width)) * 100;
+    const dark = 10 * Math.floor(Math.abs(darkPercent - 50) / 5);
+    return adjacent + box + finder + dark;
+}
+// Selects best mask according to penalty, if no mask is provided
+function drawQRBest(ver, ecc, data, maskIdx) {
+    if (maskIdx === undefined) {
+        const bestMask = best();
+        for (let mask = 0; mask < PATTERNS.length; mask++)
+            bestMask.add(penalty(drawQR(ver, ecc, data, mask, true)), mask);
+        maskIdx = bestMask.get();
+    }
+    if (maskIdx === undefined)
+        throw new Error('Cannot find mask'); // Should never happen
+    return drawQR(ver, ecc, data, maskIdx);
+}
+function validateECC(ec) {
+    if (!exports.ECMode.includes(ec))
+        throw new Error(`Invalid error correction mode=${ec}. Expected: ${exports.ECMode}`);
+}
+function validateEncoding(enc) {
+    if (!exports.Encoding.includes(enc))
+        throw new Error(`Encoding: invalid mode=${enc}. Expected: ${exports.Encoding}`);
+    if (enc === 'kanji' || enc === 'eci')
+        throw new Error(`Encoding: ${enc} is not supported (yet?).`);
+}
+function validateMask(mask) {
+    if (![0, 1, 2, 3, 4, 5, 6, 7].includes(mask) || !PATTERNS[mask])
+        throw new Error(`Invalid mask=${mask}. Expected number [0..7]`);
+}
+function encodeQR(text, output = 'raw', opts = {}) {
+    const ecc = opts.ecc !== undefined ? opts.ecc : 'medium';
+    validateECC(ecc);
+    const encoding = opts.encoding !== undefined ? opts.encoding : detectType(text);
+    validateEncoding(encoding);
+    if (opts.mask !== undefined)
+        validateMask(opts.mask);
+    let ver = opts.version;
+    let data, err = new Error('Unknown error');
+    if (ver !== undefined) {
+        validateVersion(ver);
+        data = encode(ver, ecc, text, encoding);
+    }
+    else {
+        // If no version is provided, try to find smallest one which fits
+        // Currently just scans all version, can be significantly speedup if needed
+        for (let i = 1; i <= 40; i++) {
+            try {
+                data = encode(i, ecc, text, encoding);
+                ver = i;
+                break;
+            }
+            catch (e) {
+                err = e;
+            }
+        }
+    }
+    if (!ver || !data)
+        throw err;
+    let res = drawQRBest(ver, ecc, data, opts.mask);
+    res.assertDrawn();
+    const border = opts.border === undefined ? 2 : opts.border;
+    if (!Number.isSafeInteger(border))
+        throw new Error(`invalid border type=${typeof border}`);
+    res = res.border(border, false); // Add border
+    if (opts.scale !== undefined)
+        res = res.scale(opts.scale); // Scale image
+    if (output === 'raw')
+        return res.data;
+    else if (output === 'ascii')
+        return res.toASCII();
+    else if (output === 'svg')
+        return res.toSVG();
+    else if (output === 'gif')
+        return res.toGIF();
+    else if (output === 'term')
+        return res.toTerm();
+    else
+        throw new Error(`Unknown output: ${output}`);
+}
+exports.default = encodeQR;
+exports.utils = {
+    best,
+    bin,
+    drawTemplate,
+    fillArr,
+    info,
+    interleave,
+    validateVersion,
+    zigzag,
+};
+// Unsafe API utils, exported only for tests
+exports._tests = {
+    Bitmap,
+    info,
+    detectType,
+    encode,
+    drawQR,
+    penalty,
+    PATTERNS,
+};
+// Type tests
+// const o1 = qr('test', 'ascii');
+// const o2 = qr('test', 'raw');
+// const o3 = qr('test', 'gif');
+// const o4 = qr('test', 'svg');
+// const o5 = qr('test', 'term');
+  })(encoder);
+  (function(exports,require){
+"use strict";
+/*!
+Copyright (c) 2023 Paul Miller (paulmillr.com)
+The library @paulmillr/qr is dual-licensed under the Apache 2.0 OR MIT license.
+You can select a license of your choice.
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+Object.defineProperty(exports, "__esModule", { value: true });
+exports._tests = void 0;
+exports.decodeQR = decodeQR;
+const index_js_1 = require("./index.js");
+const { best, bin, drawTemplate, fillArr, info, interleave, validateVersion, zigzag } = index_js_1.utils;
+// Methods for reading QR code patterns
+// Constants
+const MAX_BITS_ERROR = 3; // Up to 3 bit errors in version/format
+const GRAYSCALE_BLOCK_SIZE = 8;
+const GRAYSCALE_RANGE = 24;
+const PATTERN_VARIANCE = 2;
+const PATTERN_VARIANCE_DIAGONAL = 1.333;
+const PATTERN_MIN_CONFIRMATIONS = 2;
+const DETECT_MIN_ROW_SKIP = 3;
+// TODO: move to index, nearby with bitmap and other graph related stuff?
+const int = (n) => n >>> 0;
+// distance ^ 2
+const distance2 = (p1, p2) => {
+    const x = p1.x - p2.x;
+    const y = p1.y - p2.y;
+    return x * x + y * y;
+};
+const distance = (p1, p2) => Math.sqrt(distance2(p1, p2));
+const sum = (lst) => lst.reduce((acc, i) => acc + i);
+const pointIncr = (p, incr) => {
+    p.x += incr.x;
+    p.y += incr.y;
+};
+const pointNeg = (p) => ({ x: -p.x, y: -p.y });
+const pointMirror = (p) => ({ x: p.y, y: p.x });
+const pointClone = (p) => ({ x: p.x, y: p.y });
+const pointInt = (p) => ({ x: int(p.x), y: int(p.y) });
+const pointAdd = (a, b) => ({ x: a.x + b.x, y: a.y + b.y });
+function cap(value, min, max) {
+    return Math.max(Math.min(value, max || value), min || value);
+}
+const getBytesPerPixel = (img) => {
+    const perPixel = img.data.length / (img.width * img.height);
+    if (perPixel === 3 || perPixel === 4)
+        return perPixel; // RGB or RGBA
+    throw new Error(`Unknown image format, bytes per pixel=${perPixel}`);
+};
+/**
+ * Convert to grayscale. The function is the most expensive part of decoding:
+ * it takes up to 90% of time. TODO: check gamma correction / sqr.
+ */
+function toBitmap(img) {
+    const bytesPerPixel = getBytesPerPixel(img);
+    const brightness = new Uint8Array(img.height * img.width);
+    for (let i = 0, j = 0, d = img.data; i < d.length; i += bytesPerPixel) {
+        const r = d[i];
+        const g = d[i + 1];
+        const b = d[i + 2];
+        brightness[j++] = int((r + 2 * g + b) / 4) & 0xff;
+    }
+    // Convert to bitmap
+    const block = GRAYSCALE_BLOCK_SIZE;
+    if (img.width < block * 5 || img.height < block * 5)
+        throw new Error('image too small');
+    const bWidth = Math.ceil(img.width / block);
+    const bHeight = Math.ceil(img.height / block);
+    const maxY = img.height - block;
+    const maxX = img.width - block;
+    const blocks = new Uint8Array(bWidth * bHeight);
+    for (let y = 0; y < bHeight; y++) {
+        const yPos = cap(y * block, 0, maxY);
+        for (let x = 0; x < bWidth; x++) {
+            const xPos = cap(x * block, 0, maxX);
+            let sum = 0;
+            let min = 0xff;
+            let max = 0;
+            for (let yy = 0, pos = yPos * img.width + xPos; yy < block; yy = yy + 1, pos = pos + img.width) {
+                for (let xx = 0; xx < block; xx++) {
+                    const pixel = brightness[pos + xx];
+                    sum += pixel;
+                    min = Math.min(min, pixel);
+                    max = Math.max(max, pixel);
+                }
+            }
+            // Average brightness of block
+            let average = Math.floor(sum / block ** 2);
+            if (max - min <= GRAYSCALE_RANGE) {
+                average = min / 2;
+                if (y > 0 && x > 0) {
+                    const idx = (x, y) => y * bWidth + x;
+                    const prev = (blocks[idx(x, y - 1)] + 2 * blocks[idx(x - 1, y)] + blocks[idx(x - 1, y - 1)]) / 4;
+                    if (min < prev)
+                        average = prev;
+                }
+            }
+            blocks[bWidth * y + x] = int(average);
+        }
+    }
+    const matrix = new index_js_1.Bitmap({ width: img.width, height: img.height });
+    for (let y = 0; y < bHeight; y++) {
+        const yPos = cap(y * block, 0, maxY);
+        const top = cap(y, 2, bHeight - 3);
+        for (let x = 0; x < bWidth; x++) {
+            const xPos = cap(x * block, 0, maxX);
+            const left = cap(x, 2, bWidth - 3);
+            // 5x5 blocks average
+            let sum = 0;
+            for (let yy = -2; yy <= 2; yy++) {
+                const y2 = bWidth * (top + yy) + left;
+                for (let xx = -2; xx <= 2; xx++)
+                    sum += blocks[y2 + xx];
+            }
+            const average = sum / 25;
+            for (let y = 0, pos = yPos * img.width + xPos; y < block; y += 1, pos += img.width) {
+                for (let x = 0; x < block; x++) {
+                    if (brightness[pos + x] <= average)
+                        matrix.data[yPos + y][xPos + x] = true;
+                }
+            }
+        }
+    }
+    return matrix;
+}
+function patternEquals(p, p2) {
+    if (Math.abs(p2.y - p.y) <= p2.moduleSize && Math.abs(p2.x - p.x) <= p2.moduleSize) {
+        const diff = Math.abs(p2.moduleSize - p.moduleSize);
+        return diff <= 1.0 || diff <= p.moduleSize;
+    }
+    return false;
+}
+function patternMerge(a, b) {
+    const count = a.count + b.count;
+    return {
+        x: (a.count * a.x + b.count * b.x) / count,
+        y: (a.count * a.y + b.count * b.y) / count,
+        moduleSize: (a.count * a.moduleSize + b.count * b.moduleSize) / count,
+        count,
+    };
+}
+const patternsConfirmed = (lst) => lst.filter((i) => i.count >= PATTERN_MIN_CONFIRMATIONS);
+/**
+ * Since pattern means runs of identical color (dark or white), we cannot
+ * have pattern like [true, true], because it will be hard to separate same color runs.
+ * @param p boolean pattern
+ * @param size size of run relative to others
+ * @returns
+ */
+function pattern(p, size) {
+    const _size = size || fillArr(p.length, 1);
+    if (p.length !== _size.length)
+        throw new Error('invalid pattern');
+    if (!(p.length & 1))
+        throw new Error('invalid pattern, length should be odd');
+    const res = {
+        center: Math.ceil(p.length / 2) - 1,
+        length: p.length,
+        pattern: p,
+        size: _size,
+        runs: () => fillArr(p.length, 0),
+        totalSize: sum(_size),
+        total: (runs) => runs.reduce((acc, i) => acc + i),
+        shift: (runs, n) => {
+            for (let i = 0; i < runs.length - n; i++)
+                runs[i] = runs[i + 2];
+            for (let i = runs.length - n; i < runs.length; i++)
+                runs[i] = 0;
+        },
+        checkSize(runs, moduleSize, v = PATTERN_VARIANCE) {
+            const variance = moduleSize / v;
+            for (let i = 0; i < runs.length; i++) {
+                if (Math.abs(_size[i] * moduleSize - runs[i]) >= _size[i] * variance)
+                    return false;
+            }
+            return true;
+        },
+        add(out, x, y, total) {
+            const moduleSize = total / FINDER.totalSize;
+            const cur = { x, y, moduleSize, count: 1 };
+            for (let idx = 0; idx < out.length; idx++) {
+                const f = out[idx];
+                if (!patternEquals(f, cur))
+                    continue;
+                return (out[idx] = patternMerge(f, cur));
+            }
+            out.push(cur);
+            return;
+        },
+        toCenter(runs, end) {
+            for (let i = p.length - 1; i > res.center; i--)
+                end -= runs[i];
+            end -= runs[res.center] / 2;
+            return end;
+        },
+        check(b, runs, center, incr, maxCount) {
+            let j = 0;
+            let i = pointClone(center);
+            const neg = pointNeg(incr);
+            const check = (p, step) => {
+                for (; b.isInside(i) && !!b.point(i) === res.pattern[p]; pointIncr(i, step)) {
+                    runs[p]++;
+                    j++;
+                }
+                if (runs[p] === 0)
+                    return true;
+                const center = p === res.center;
+                if (maxCount && !center && runs[p] > res.size[p] * maxCount)
+                    return true;
+                return false;
+            };
+            for (let p = res.center; p >= 0; p--)
+                if (check(p, neg))
+                    return false;
+            i = pointClone(center);
+            pointIncr(i, incr);
+            j = 1;
+            for (let p = res.center; p < res.length; p++)
+                if (check(p, incr))
+                    return false;
+            return j;
+        },
+        scanLine(b, y, xStart, xEnd, fn) {
+            const runs = res.runs();
+            let pos = 0;
+            let x = xStart;
+            // If we start in middle of an image, skip first pattern run,
+            // since we don't know run length of pixels from left side
+            if (xStart)
+                while (x < xEnd && !!b.data[y][x] === res.pattern[0])
+                    x++;
+            for (; x < xEnd; x++) {
+                // Same run, continue counting
+                if (!!b.data[y][x] === res.pattern[pos]) {
+                    runs[pos]++;
+                    // If not last element - continue counting
+                    if (x !== b.width - 1)
+                        continue;
+                    // Last element finishes run, set x outside of run
+                    x++;
+                }
+                // Not last run: count new one
+                if (pos !== res.length - 1) {
+                    runs[++pos]++;
+                    continue;
+                }
+                const found = fn(runs, x);
+                if (found) {
+                    // We found pattern, reset runs counting
+                    pos = 0;
+                    runs.fill(0);
+                }
+                else if (found === false) {
+                    // Stop scanning
+                    break;
+                }
+                else {
+                    // Not found: shift runs by two (so pattern will continue)
+                    res.shift(runs, 2);
+                    pos = res.length - 2;
+                    runs[pos]++;
+                }
+            }
+        },
+    };
+    return res;
+}
+// light/dark/light/dark/light in 1:1:3:1:1 ratio
+const FINDER = pattern([true, false, true, false, true], [1, 1, 3, 1, 1]);
+// dark/light/dark in 1:1:1 ratio
+const ALIGNMENT = pattern([false, true, false]);
+function findFinder(b) {
+    let found = [];
+    function checkRuns(runs, v = 2) {
+        const total = sum(runs);
+        if (total < FINDER.totalSize)
+            return false;
+        const moduleSize = total / FINDER.totalSize;
+        return FINDER.checkSize(runs, moduleSize, v);
+    }
+    // Non-diagonal line (horizontal or vertical)
+    function checkLine(center, maxCount, total, incr) {
+        const runs = FINDER.runs();
+        let i = FINDER.check(b, runs, center, incr, maxCount);
+        if (i === false)
+            return false;
+        const runsTotal = sum(runs);
+        if (5 * Math.abs(runsTotal - total) >= 2 * total)
+            return false;
+        if (checkRuns(runs))
+            return FINDER.toCenter(runs, i);
+        return false;
+    }
+    function check(runs, i, j) {
+        if (!checkRuns(runs))
+            return false;
+        const total = sum(runs);
+        let x = FINDER.toCenter(runs, j);
+        // Vertical
+        let y = checkLine({ x: int(x), y: i }, runs[2], total, { y: 1, x: 0 });
+        if (y === false)
+            return false;
+        y += i;
+        // Horizontal
+        let xx = checkLine({ x: int(x), y: int(y) }, runs[2], total, { y: 0, x: 1 });
+        if (xx === false)
+            return false;
+        x = xx + int(x);
+        // Diagonal
+        const dRuns = FINDER.runs();
+        if (!FINDER.check(b, dRuns, { x: int(x), y: int(y) }, { x: 1, y: 1 }))
+            return false;
+        if (!checkRuns(dRuns, PATTERN_VARIANCE_DIAGONAL))
+            return false;
+        FINDER.add(found, x, y, total);
+        return true;
+    }
+    let skipped = false;
+    // Start with high skip lines count until we find first pattern
+    let ySkip = cap(int((3 * b.height) / (4 * 97)), DETECT_MIN_ROW_SKIP);
+    let done = false;
+    for (let y = ySkip - 1; y < b.height && !done; y += ySkip) {
+        FINDER.scanLine(b, y, 0, b.width, (runs, x) => {
+            if (!check(runs, y, x))
+                return;
+            // Found pattern
+            // Reduce row skip, since we found pattern and qr code is nearby
+            ySkip = 2;
+            if (skipped) {
+                // Already skipped, so we have at least 2 patterns, lets check if third is ok
+                let count = 0;
+                let total = 0;
+                for (const p of found) {
+                    if (p.count < PATTERN_MIN_CONFIRMATIONS)
+                        continue;
+                    count++;
+                    total += p.moduleSize;
+                }
+                if (count < 3)
+                    return;
+                const average = total / found.length;
+                let deviation = 0.0;
+                for (const p of found)
+                    deviation += Math.abs(p.moduleSize - average);
+                if (deviation <= 0.05 * total) {
+                    done = true;
+                    return false;
+                }
+            }
+            else if (found.length > 1) {
+                // We found two top patterns, lets skip to approximate location of third pattern
+                const q = patternsConfirmed(found);
+                if (q.length < 2)
+                    return true;
+                skipped = true;
+                const d = int((Math.abs(q[0].x - q[1].x) - Math.abs(q[0].y - q[1].y)) / 2);
+                if (d <= runs[2] + ySkip)
+                    return true;
+                y += d - runs[2] - ySkip;
+                return false;
+            }
+            return;
+        });
+    }
+    const flen = found.length;
+    if (flen < 3)
+        throw new Error(`Finder: len(found) = ${flen}`);
+    found.sort((i, j) => i.moduleSize - j.moduleSize);
+    const pBest = best();
+    // Qubic complexity, but we stop search when we found 3 patterns, so not a problem
+    for (let i = 0; i < flen - 2; i++) {
+        const fi = found[i];
+        for (let j = i + 1; j < flen - 1; j++) {
+            const fj = found[j];
+            const square0 = distance2(fi, fj);
+            for (let k = j + 1; k < flen; k++) {
+                const fk = found[k];
+                if (fk.moduleSize > fi.moduleSize * 1.4)
+                    continue;
+                const arr = [square0, distance2(fj, fk), distance2(fi, fk)].sort((a, b) => a - b);
+                const a = arr[0];
+                const b = arr[1];
+                const c = arr[2];
+                pBest.add(Math.abs(c - 2 * b) + Math.abs(c - 2 * a), [fi, fj, fk]);
+            }
+        }
+    }
+    const p = pBest.get();
+    if (!p)
+        throw new Error('cannot find finder');
+    const p0 = p[0];
+    const p1 = p[1];
+    const p2 = p[2];
+    const d01 = distance(p0, p1);
+    const d12 = distance(p1, p2);
+    const d02 = distance(p0, p2);
+    let tl = p2;
+    let bl = p0;
+    let tr = p1;
+    if (d12 >= d01 && d12 >= d02) {
+        tl = p0;
+        bl = p1;
+        tr = p2;
+    }
+    else if (d02 >= d12 && d02 >= d01) {
+        tl = p1;
+        bl = p0;
+        tr = p2;
+    }
+    // If cross product is negative -> flip points
+    if ((tr.x - tl.x) * (bl.y - tl.y) - (tr.y - tl.y) * (bl.x - tl.x) < 0.0) {
+        let _bl = bl;
+        bl = tr;
+        tr = _bl;
+    }
+    return { bl, tl, tr };
+}
+function findAlignment(b, est, allowanceFactor) {
+    const { moduleSize } = est;
+    const allowance = int(allowanceFactor * moduleSize);
+    const leftX = cap(est.x - allowance, 0);
+    const rightX = cap(est.x + allowance, undefined, b.width - 1);
+    const x = rightX - leftX;
+    const topY = cap(est.y - allowance, 0);
+    const bottomY = cap(est.y + allowance, undefined, b.height - 1);
+    const y = bottomY - topY;
+    if (x < moduleSize * 3 || y < moduleSize * 3)
+        throw new Error(`x = ${x}, y=${y} moduleSize = ${moduleSize}`);
+    const xStart = leftX;
+    const yStart = topY;
+    const width = rightX - leftX;
+    const height = bottomY - topY;
+    const found = [];
+    const xEnd = xStart + width;
+    const middleY = int(yStart + height / 2);
+    for (let yGen = 0; yGen < height; yGen++) {
+        const diff = int((yGen + 1) / 2);
+        const y = middleY + (yGen & 1 ? -diff : diff);
+        let res;
+        ALIGNMENT.scanLine(b, y, xStart, xEnd, (runs, x) => {
+            if (!ALIGNMENT.checkSize(runs, moduleSize))
+                return;
+            const total = sum(runs);
+            const xx = ALIGNMENT.toCenter(runs, x);
+            // Vertical
+            const rVert = ALIGNMENT.runs();
+            let v = ALIGNMENT.check(b, rVert, { x: int(xx), y }, { y: 1, x: 0 }, 2 * runs[1]);
+            if (v === false)
+                return;
+            v += y;
+            const vTotal = sum(rVert);
+            if (5 * Math.abs(vTotal - total) >= 2 * total)
+                return;
+            if (!ALIGNMENT.checkSize(rVert, moduleSize))
+                return;
+            const yy = ALIGNMENT.toCenter(rVert, v);
+            res = ALIGNMENT.add(found, xx, yy, total);
+            if (res)
+                return false;
+            return;
+        });
+        if (res)
+            return res;
+    }
+    if (found.length > 0)
+        return found[0];
+    throw new Error('Alignment pattern not found');
+}
+function _single(b, from, to) {
+    // http://en.wikipedia.org/wiki/Bresenham's_line_algorithm
+    let steep = false;
+    let d = { x: Math.abs(to.x - from.x), y: Math.abs(to.y - from.y) };
+    if (d.y > d.x) {
+        steep = true;
+        from = pointMirror(from);
+        to = pointMirror(to);
+        d = pointMirror(d);
+    }
+    let error = -d.x / 2;
+    let step = { x: from.x >= to.x ? -1 : 1, y: from.y >= to.y ? -1 : 1 };
+    let runPos = 0;
+    let xLimit = to.x + step.x;
+    // TODO: re-use pattern scanLine here?
+    for (let x = from.x, y = from.y; x !== xLimit; x += step.x) {
+        let real = { x, y };
+        if (steep)
+            real = pointMirror(real);
+        // Same as alignment pattern ([true, false, true])
+        if ((runPos === 1) === !!b.point(real)) {
+            if (runPos === 2)
+                return distance({ x, y }, from);
+            runPos++;
+        }
+        error += d.y;
+        if (error <= 0)
+            continue;
+        if (y === to.y)
+            break;
+        y += step.y;
+        error -= d.x;
+    }
+    if (runPos === 2)
+        return distance({ x: to.x + step.x, y: to.y }, from);
+    return NaN;
+}
+function BWBRunLength(b, from, to) {
+    let result = _single(b, from, to);
+    let scaleY = 1.0;
+    const { x: fx, y: fy } = from;
+    let otherToX = fx - (to.x - fx);
+    const bw = b.width;
+    if (otherToX < 0) {
+        scaleY = fx / (fx - otherToX);
+        otherToX = 0;
+    }
+    else if (otherToX >= bw) {
+        scaleY = (bw - 1 - fx) / (otherToX - fx);
+        otherToX = bw - 1;
+    }
+    let otherToY = int(fy - (to.y - fy) * scaleY);
+    let scaleX = 1.0;
+    const bh = b.height;
+    if (otherToY < 0) {
+        scaleX = fy / (fy - otherToY);
+        otherToY = 0;
+    }
+    else if (otherToY >= bh) {
+        scaleX = (bh - 1 - fy) / (otherToY - fy);
+        otherToY = bh - 1;
+    }
+    otherToX = int(fx + (otherToX - fx) * scaleX);
+    result += _single(b, from, { x: otherToX, y: otherToY });
+    return result - 1.0;
+}
+function moduleSizeAvg(b, p1, p2) {
+    const est1 = BWBRunLength(b, pointInt(p1), pointInt(p2));
+    const est2 = BWBRunLength(b, pointInt(p2), pointInt(p1));
+    if (Number.isNaN(est1))
+        return est2 / FINDER.totalSize;
+    if (Number.isNaN(est2))
+        return est1 / FINDER.totalSize;
+    return (est1 + est2) / (2 * FINDER.totalSize);
+}
+function detect(b) {
+    const { bl, tl, tr } = findFinder(b);
+    const moduleSize = (moduleSizeAvg(b, tl, tr) + moduleSizeAvg(b, tl, bl)) / 2;
+    if (moduleSize < 1.0)
+        throw new Error(`invalid moduleSize = ${moduleSize}`);
+    // Estimate size
+    const tltr = int(distance(tl, tr) / moduleSize + 0.5);
+    const tlbl = int(distance(tl, bl) / moduleSize + 0.5);
+    let size = int((tltr + tlbl) / 2 + 7);
+    const rem = size % 4;
+    if (rem === 0)
+        size++; // -> 1
+    else if (rem === 2)
+        size--; // -> 1
+    else if (rem === 3)
+        size -= 2;
+    const version = info.size.decode(size);
+    validateVersion(version);
+    let alignmentPattern;
+    if (info.alignmentPatterns(version).length > 0) {
+        // Bottom right estimate
+        const br = { x: tr.x - tl.x + bl.x, y: tr.y - tl.y + bl.y };
+        const c = 1.0 - 3.0 / (info.size.encode(version) - 7);
+        // Estimated alignment pattern position
+        const est = {
+            x: int(tl.x + c * (br.x - tl.x)),
+            y: int(tl.y + c * (br.y - tl.y)),
+            moduleSize,
+            count: 1,
+        };
+        for (let i = 4; i <= 16; i <<= 1) {
+            try {
+                alignmentPattern = findAlignment(b, est, i);
+                break;
+            }
+            catch (e) { }
+        }
+    }
+    const toTL = { x: 3.5, y: 3.5 };
+    const toTR = { x: size - 3.5, y: 3.5 };
+    const toBL = { x: 3.5, y: size - 3.5 };
+    let br;
+    let toBR;
+    if (alignmentPattern) {
+        br = alignmentPattern;
+        toBR = { x: size - 6.5, y: size - 6.5 };
+    }
+    else {
+        br = { x: tr.x - tl.x + bl.x, y: tr.y - tl.y + bl.y };
+        toBR = { x: size - 3.5, y: size - 3.5 };
+    }
+    const from = [tl, tr, br, bl];
+    const bits = transform(b, size, from, [toTL, toTR, toBR, toBL]);
+    return { bits, points: from };
+}
+// Perspective transform by 4 points
+function squareToQuadrilateral(p) {
+    const d3 = { x: p[0].x - p[1].x + p[2].x - p[3].x, y: p[0].y - p[1].y + p[2].y - p[3].y };
+    if (d3.x === 0.0 && d3.y === 0.0) {
+        return [
+            [p[1].x - p[0].x, p[2].x - p[1].x, p[0].x],
+            [p[1].y - p[0].y, p[2].y - p[1].y, p[0].y],
+            [0.0, 0.0, 1.0],
+        ];
+    }
+    else {
+        const d1 = { x: p[1].x - p[2].x, y: p[1].y - p[2].y };
+        const d2 = { x: p[3].x - p[2].x, y: p[3].y - p[2].y };
+        const den = d1.x * d2.y - d2.x * d1.y;
+        const p13 = (d3.x * d2.y - d2.x * d3.y) / den;
+        const p23 = (d1.x * d3.y - d3.x * d1.y) / den;
+        return [
+            [p[1].x - p[0].x + p13 * p[1].x, p[3].x - p[0].x + p23 * p[3].x, p[0].x],
+            [p[1].y - p[0].y + p13 * p[1].y, p[3].y - p[0].y + p23 * p[3].y, p[0].y],
+            [p13, p23, 1.0],
+        ];
+    }
+}
+// Transform quadrilateral to square by 4 points
+function transform(b, size, from, to) {
+    // TODO: check
+    // https://math.stackexchange.com/questions/13404/mapping-irregular-quadrilateral-to-a-rectangle
+    const p = squareToQuadrilateral(to);
+    const qToS = [
+        [
+            p[1][1] * p[2][2] - p[2][1] * p[1][2],
+            p[2][1] * p[0][2] - p[0][1] * p[2][2],
+            p[0][1] * p[1][2] - p[1][1] * p[0][2],
+        ],
+        [
+            p[2][0] * p[1][2] - p[1][0] * p[2][2],
+            p[0][0] * p[2][2] - p[2][0] * p[0][2],
+            p[1][0] * p[0][2] - p[0][0] * p[1][2],
+        ],
+        [
+            p[1][0] * p[2][1] - p[2][0] * p[1][1],
+            p[2][0] * p[0][1] - p[0][0] * p[2][1],
+            p[0][0] * p[1][1] - p[1][0] * p[0][1],
+        ],
+    ];
+    const sToQ = squareToQuadrilateral(from);
+    const transform = sToQ.map((i) => i.map((_, qx) => i.reduce((acc, v, j) => acc + v * qToS[j][qx], 0)));
+    const res = new index_js_1.Bitmap(size);
+    const points = fillArr(2 * size, 0);
+    const pointsLength = points.length;
+    for (let y = 0; y < size; y++) {
+        const p = transform;
+        for (let i = 0; i < pointsLength - 1; i += 2) {
+            const x = i / 2 + 0.5;
+            const y2 = y + 0.5;
+            const den = p[2][0] * x + p[2][1] * y2 + p[2][2];
+            points[i] = int((p[0][0] * x + p[0][1] * y2 + p[0][2]) / den);
+            points[i + 1] = int((p[1][0] * x + p[1][1] * y2 + p[1][2]) / den);
+        }
+        for (let i = 0; i < pointsLength; i += 2) {
+            const px = cap(points[i], 0, b.width - 1);
+            const py = cap(points[i + 1], 0, b.height - 1);
+            if (b.data[py][px])
+                res.data[y][i / 2] = true;
+        }
+    }
+    return res;
+}
+// Same as in drawTemplate, but reading
+// TODO: merge in CoderType?
+function readInfoBits(b) {
+    const readBit = (x, y, out) => (out << 1) | (b.data[y][x] ? 1 : 0);
+    const size = b.height;
+    // Version information
+    let version1 = 0;
+    for (let y = 5; y >= 0; y--)
+        for (let x = size - 9; x >= size - 11; x--)
+            version1 = readBit(x, y, version1);
+    let version2 = 0;
+    for (let x = 5; x >= 0; x--)
+        for (let y = size - 9; y >= size - 11; y--)
+            version2 = readBit(x, y, version2);
+    // Format information
+    let format1 = 0;
+    for (let x = 0; x < 6; x++)
+        format1 = readBit(x, 8, format1);
+    format1 = readBit(7, 8, format1);
+    format1 = readBit(8, 8, format1);
+    format1 = readBit(8, 7, format1);
+    for (let y = 5; y >= 0; y--)
+        format1 = readBit(8, y, format1);
+    let format2 = 0;
+    for (let y = size - 1; y >= size - 7; y--)
+        format2 = readBit(8, y, format2);
+    for (let x = size - 8; x < size; x++)
+        format2 = readBit(x, 8, format2);
+    return { version1, version2, format1, format2 };
+}
+function parseInfo(b) {
+    // Population count over xor -> hamming distance
+    const popcnt = (a) => {
+        let cnt = 0;
+        while (a) {
+            if (a & 1)
+                cnt++;
+            a >>= 1;
+        }
+        return cnt;
+    };
+    const size = b.height;
+    const { version1, version2, format1, format2 } = readInfoBits(b);
+    // Guess format
+    let format;
+    const bestFormat = best();
+    for (const ecc of ['medium', 'low', 'high', 'quartile']) {
+        for (let mask = 0; mask < 8; mask++) {
+            const bits = info.formatBits(ecc, mask);
+            const cur = { ecc, mask: mask };
+            if (bits === format1 || bits === format2) {
+                format = cur;
+                break;
+            }
+            bestFormat.add(popcnt(format1 ^ bits), cur);
+            if (format1 !== format2)
+                bestFormat.add(popcnt(format2 ^ bits), cur);
+        }
+    }
+    if (format === undefined && bestFormat.score() <= MAX_BITS_ERROR)
+        format = bestFormat.get();
+    if (format === undefined)
+        throw new Error('invalid format pattern');
+    let version = info.size.decode(size); // Guess version based on bitmap size
+    if (version < 7)
+        validateVersion(version);
+    else {
+        version = undefined;
+        // Guess version
+        const bestVer = best();
+        for (let ver = 7; ver <= 40; ver++) {
+            const bits = info.versionBits(ver);
+            if (bits === version1 || bits === version2) {
+                version = ver;
+                break;
+            }
+            bestVer.add(popcnt(version1 ^ bits), ver);
+            if (version1 !== version2)
+                bestVer.add(popcnt(version2 ^ bits), ver);
+        }
+        if (version === undefined && bestVer.score() <= MAX_BITS_ERROR)
+            version = bestVer.get();
+        if (version === undefined)
+            throw new Error('invalid version pattern');
+        if (info.size.encode(version) !== size)
+            throw new Error('invalid version size');
+    }
+    return { version, ...format };
+}
+function decodeBitmap(b) {
+    const size = b.height;
+    if (size < 21 || (size & 0b11) !== 1 || size !== b.width)
+        throw new Error(`decode: invalid size=${size}`);
+    const { version, mask, ecc } = parseInfo(b);
+    const tpl = drawTemplate(version, ecc, mask);
+    const { total } = info.capacity(version, ecc);
+    const bytes = new Uint8Array(total);
+    let pos = 0;
+    let buf = 0;
+    let bitPos = 0;
+    zigzag(tpl, mask, (x, y, m) => {
+        bitPos++;
+        buf <<= 1;
+        buf |= +(!!b.data[y][x] !== m);
+        if (bitPos !== 8)
+            return;
+        bytes[pos++] = buf;
+        bitPos = 0;
+        buf = 0;
+    });
+    if (pos !== total)
+        throw new Error(`decode: pos=${pos}, total=${total}`);
+    let bits = Array.from(interleave(version, ecc).decode(bytes))
+        .map((i) => bin(i, 8))
+        .join('');
+    // Reverse operation of index.ts/encode working on bits
+    const readBits = (n) => {
+        if (n > bits.length)
+            throw new Error('Not enough bits');
+        const val = bits.slice(0, n);
+        bits = bits.slice(n);
+        return val;
+    };
+    const toNum = (n) => Number(`0b${n}`);
+    // reverse of common.info.modebits
+    const modes = {
+        '0000': 'terminator',
+        '0001': 'numeric',
+        '0010': 'alphanumeric',
+        '0100': 'byte',
+        '0111': 'eci',
+        '1000': 'kanji',
+    };
+    let res = '';
+    while (true) {
+        if (bits.length < 4)
+            break;
+        const modeBits = readBits(4);
+        const mode = modes[modeBits];
+        if (mode === undefined)
+            throw new Error(`Unknown modeBits=${modeBits} res="${res}"`);
+        if (mode === 'terminator')
+            break;
+        const countBits = info.lengthBits(version, mode);
+        let count = toNum(readBits(countBits));
+        if (mode === 'numeric') {
+            while (count >= 3) {
+                const v = toNum(readBits(10));
+                if (v >= 1000)
+                    throw new Error(`numberic(3) = ${v}`);
+                res += v.toString().padStart(3, '0');
+                count -= 3;
+            }
+            if (count === 2) {
+                const v = toNum(readBits(7));
+                if (v >= 100)
+                    throw new Error(`numeric(2) = ${v}`);
+                res += v.toString().padStart(2, '0');
+            }
+            else if (count === 1) {
+                const v = toNum(readBits(4));
+                if (v >= 10)
+                    throw new Error(`Numeric(1) = ${v}`);
+                res += v.toString();
+            }
+        }
+        else if (mode === 'alphanumeric') {
+            while (count >= 2) {
+                const v = toNum(readBits(11));
+                res += info.alphabet.alphanumerc.encode([Math.floor(v / 45), v % 45]).join('');
+                count -= 2;
+            }
+            if (count === 1)
+                res += info.alphabet.alphanumerc.encode([toNum(readBits(6))]).join('');
+        }
+        else if (mode === 'byte') {
+            let utf8 = [];
+            for (let i = 0; i < count; i++)
+                utf8.push(Number(`0b${readBits(8)}`));
+            res += new TextDecoder().decode(new Uint8Array(utf8));
+        }
+        else
+            throw new Error(`Unknown mode=${mode}`);
+    }
+    return res;
+}
+// Creates square from rectangle
+function cropToSquare(img) {
+    const data = Array.isArray(img.data) ? new Uint8Array(img.data) : img.data;
+    const { height, width } = img;
+    const squareSize = Math.min(height, width);
+    const offset = {
+        x: Math.floor((width - squareSize) / 2),
+        y: Math.floor((height - squareSize) / 2),
+    };
+    const bytesPerPixel = getBytesPerPixel(img);
+    const croppedData = new Uint8Array(squareSize * squareSize * bytesPerPixel);
+    for (let y = 0; y < squareSize; y++) {
+        const srcPos = ((y + offset.y) * width + offset.x) * bytesPerPixel;
+        const dstPos = y * squareSize * bytesPerPixel;
+        const length = squareSize * bytesPerPixel;
+        croppedData.set(data.subarray(srcPos, srcPos + length), dstPos);
+    }
+    return { offset, img: { height: squareSize, width: squareSize, data: croppedData } };
+}
+function decodeQR(img, opts = {}) {
+    for (const field of ['height', 'width']) {
+        if (!Number.isSafeInteger(img[field]) || img[field] <= 0)
+            throw new Error(`invalid img.${field}=${img[field]} (${typeof img[field]})`);
+    }
+    if (!Array.isArray(img.data) &&
+        !(img.data instanceof Uint8Array) &&
+        !(img.data instanceof Uint8ClampedArray))
+        throw new Error(`invalid image.data=${img.data} (${typeof img.data})`);
+    if (opts.cropToSquare !== undefined && typeof opts.cropToSquare !== 'boolean')
+        throw new Error(`invalid opts.cropToSquare=${opts.cropToSquare}`);
+    for (const fn of ['pointsOnDetect', 'imageOnBitmap', 'imageOnDetect', 'imageOnResult']) {
+        if (opts[fn] !== undefined && typeof opts[fn] !== 'function')
+            throw new Error(`invalid opts.${fn}=${opts[fn]} (${typeof opts[fn]})`);
+    }
+    let offset = { x: 0, y: 0 };
+    if (opts.cropToSquare)
+        ({ img, offset } = cropToSquare(img));
+    const bmp = toBitmap(img);
+    if (opts.imageOnBitmap)
+        opts.imageOnBitmap(bmp.toImage());
+    const { bits, points } = detect(bmp);
+    if (opts.pointsOnDetect) {
+        const p = points.map((i) => ({ ...i, ...pointAdd(i, offset) }));
+        opts.pointsOnDetect(p);
+    }
+    if (opts.imageOnDetect)
+        opts.imageOnDetect(bits.toImage());
+    const res = decodeBitmap(bits);
+    if (opts.imageOnResult)
+        opts.imageOnResult(bits.toImage());
+    return res;
+}
+exports.default = decodeQR;
+// Unsafe API utils, exported only for tests
+exports._tests = {
+    toBitmap,
+    decodeBitmap,
+    findFinder,
+    detect,
+};
+  })(decoder, () => encoder);
+  return {encode: encoder.default, decode: decoder.default};
+})();
+</script>
+<script>
+'use strict';
+
+// Keep the point in the fragment, out of ordinary HTTP requests. A portable
+// file or loopback URL has no address another device can open.
+function pointText(point, page) {
+  const { latitude, longitude, accuracy, time } = point;
+  const hash = '#p=' + [latitude.toFixed(6), longitude.toFixed(6), Math.ceil(accuracy), Math.floor(time / 1000)].join(',');
+  const url = new URL(page);
+  if (url.protocol !== 'https:' || /^(localhost|127\..*|\[::1\])$/.test(url.hostname))
+    return 'webFindMe ' + hash;
+  return new URL('./', url).href + hash;
+}
+
+function validPoint(p) {
+  return Number.isFinite(p.latitude) && Math.abs(p.latitude) <= 90 &&
+    Number.isFinite(p.longitude) && Math.abs(p.longitude) <= 180 &&
+    Number.isFinite(p.accuracy) && p.accuracy >= 0 && p.accuracy <= 40075000 &&
+    Number.isFinite(p.time) && p.time > 0 && p.time < 1e13;
+}
+
+function readPoint(text) {
+  const match = /^(?:(?:https?:\/\/[^\s#]+|webFindMe )?#p=)?(-?\d{1,3}(?:\.\d{1,12})?),\s*(-?\d{1,3}(?:\.\d{1,12})?)(?:,(\d{1,8}),(\d{10}))?$/.exec(text.trim());
+  if (!match || (text.includes('#p=') && !match[4])) return null;
+  const p = {latitude:+match[1], longitude:+match[2], accuracy:+match[3] || 0, time:match[4] ? +match[4]*1000 : null};
+  return validPoint({...p,time:p.time ?? 1}) ? p : null;
+}
+
+const wrap = angle => (angle % 360 + 360) % 360;
+function course(from, to) {
+  const rad = Math.PI / 180;
+  const a = from.latitude * rad, b = to.latitude * rad;
+  const lon = (to.longitude - from.longitude) * rad;
+  const h = Math.sin((b-a)/2)**2 + Math.cos(a)*Math.cos(b)*Math.sin(lon/2)**2;
+  const distance = 12742000 * Math.asin(Math.sqrt(Math.min(1,h)));
+  const bearing = wrap(Math.atan2(Math.sin(lon)*Math.cos(b),
+    Math.cos(a)*Math.sin(b) - Math.sin(a)*Math.cos(b)*Math.cos(lon)) / rad);
+  // Suppress unstable guidance when the two accuracy circles overlap.
+  const uncertainty = Math.ceil(from.accuracy + to.accuracy);
+  return { distance, bearing, uncertainty, uncertain: distance <= Math.max(5, uncertainty) };
+}
+
+function compassHeading(event, angle) {
+  const ios = event.webkitCompassHeading;
+  if (Number.isFinite(ios) && ios >= 0 && !(event.webkitCompassAccuracy < 0))
+    return wrap(ios + angle);
+  if ((event.absolute || event.type === 'deviceorientationabsolute') && Number.isFinite(event.alpha))
+    return wrap(360 - event.alpha + angle);
+  return null;
+}
+
+if (typeof module !== 'undefined') module.exports = {pointText, readPoint, validPoint, course, compassHeading};
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const show = (id, visible) => { el(id).toggleAttribute('hidden',!visible); };
+const storageKey = 'webFindMe.language';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:webFindMe:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+let t, mode = 'home', note = '', target, fix, payload = '', watch, timer, heading = null;
+let session = 0, rotation = 0, pointer = 0;
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  el('qr').setAttribute('aria-label',t.send + ' QR');
+  el('manual').setAttribute('aria-label',t.copy);
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  render();
+}
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:webFindMe:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:webFindMe:v001:' + storageKey);
+  } catch {}
+  const url = new URL(location.href);
+  url.searchParams.delete('lang');
+  try { history.replaceState(null,'',url); } catch {}
+  translate();
+};
+window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function engrave() {
+  const ns = 'http://www.w3.org/2000/svg';
+  function draw(parent, name, attrs, text = '') {
+    const node = document.createElementNS(ns, name);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+    node.textContent = text;
+    el(parent).append(node);
+  }
+  for (let i=0; i<360; i+=2) {
+    const major = i%30 === 0, mid = i%10 === 0;
+    draw('scale','path',{d:'M0 -164v'+(major ? 18 : mid ? 12 : 6),
+      transform:'rotate('+i+')', stroke:i===0 ? '#da5029' : mid ? '#434741' : '#999b92',
+      'stroke-width': major ? 2.6 : mid ? 1.8 : 1});
+    if (major) {
+      const a = i*Math.PI/180;
+      draw('scale','text',{x:128*Math.sin(a), y:-128*Math.cos(a)+(i%90 ? 4 : 9),
+        class:i%90 ? 'degree' : i ? '' : 'north'}, i%90 ? i : 'NESW'[i/90]);
+    }
+  }
+  // Faint contour lines only at the edges of the paper.
+  for (let i=0; i<30; i++) {
+    const r = 60 + i*14;
+    let d = '';
+    for (let j=0; j<=180; j++) {
+      const a = Math.PI*j/90;
+      const s = r*(1+.10*Math.sin(3*a+r/160)+.06*Math.cos(5*a-r/220)+.028*Math.sin(9*a));
+      d += (j?'L':'M') + (-155+s*Math.cos(a)).toFixed(1)+' '+(594+s*Math.sin(a)).toFixed(1);
+    }
+    draw('terrain','path',{d});
+    draw('terrain','path',{d,transform:'rotate(180 500 400)'});
+  }
+}
+
+function aim() {
+  const active = mode === 'active' && fix;
+  const route = active && course(fix,target);
+  const north = active ? -(heading ?? 0) : 0;
+  const direction = active ? north+route.bearing : 32;
+  rotation += wrap(north-rotation+180)-180;
+  pointer += wrap(direction-pointer+180)-180;
+  el('scale').style.transform = 'rotate('+rotation+'deg)';
+  el('needle').style.transform = 'rotate('+pointer+'deg)';
+  el('needle').style.visibility = mode === 'home' || (active && !route.uncertain) ? 'visible' : 'hidden';
+}
+
+function render() {
+  const sending = mode === 'sent';
+  const active = mode === 'active';
+  const p = sending ? fix : target;
+  document.body.dataset.screen = mode;
+  show('home',mode==='home');
+  show('entry',mode==='entry');
+  show('scan',mode==='entry');
+  show('dial',!sending && mode!=='entry');
+  show('qr',sending);
+  show('point',mode!=='home' && mode!=='entry');
+  show('actions',sending);
+  show('share',typeof navigator.share === 'function');
+  show('start',mode==='target');
+  show('retry',mode==='error');
+  show('back',mode!=='home');
+  el('back').textContent = active || mode==='waiting' ? t.stop : t.back;
+  el('status').textContent = t[note] || '';
+  el('title').textContent = mode==='waiting' ? t.wait : target ? t.find : t.send;
+  el('coords').textContent = p ? [p.latitude,p.longitude].map(n=>n.toFixed(6)).join(', ') : '';
+  el('stamp').textContent = p ? (p.time ? new Date(p.time).toLocaleString(document.documentElement.lang,{dateStyle:'short',timeStyle:'short'})+' · ±'+Math.ceil(p.accuracy)+' m' : t.unknown) : '';
+  el('details').textContent = sending ? (payload.startsWith('https:') ? t.private : t.portable) : target ? t.privacy : '';
+  if (active && fix) {
+    const route = course(fix,target);
+    const distance = route.distance < 1000 ? Math.round(route.distance)+' m' : (route.distance/1000).toFixed(2)+' km';
+    el('title').textContent = '≈ '+distance;
+    el('title').dir = 'ltr';
+    el('coords').textContent = (route.uncertain ? '' : Math.round(route.bearing)%360+'° · ')+'±'+route.uncertainty+' m';
+    el('details').textContent = route.uncertain ? t.near : heading===null ? t.north : t.flat;
+  } else el('title').removeAttribute('dir');
+  aim();
+}
+
+function stop() {
+  session++;
+  if (watch !== undefined) navigator.geolocation.clearWatch(watch);
+  watch = undefined;
+  clearTimeout(timer);
+  window.removeEventListener('deviceorientationabsolute', orient);
+  window.removeEventListener('deviceorientation', orient);
+  heading = fix = null;
+  payload = el('manual').value = '';
+  show('manual',false);
+  el('qr').width = 1;
+}
+function enter(next, message = '') {
+  mode = next;
+  note = message;
+  render();
+}
+function home() {
+  stop();
+  target = null;
+  el('input').value = '';
+  enter('home');
+}
+function loadPoint(text) {
+  stop();
+  target = readPoint(text);
+  el('input').value = '';
+  if (target) enter('target');
+  else enter('entry','invalid');
+}
+function handleLink() {
+  if (!location.hash) return home();
+  const hash = location.hash;
+  try { history.replaceState(null,'',location.pathname+location.search); } catch {}
+  loadPoint(hash);
+}
+window.addEventListener('hashchange',handleLink);
+window.addEventListener('pagehide',home);
+el('back').onclick = home;
+el('send').onclick = el('retry').onclick = el('refresh').onclick = el('start').onclick = locate;
+el('find').onclick = () => enter('entry');
+el('paste').onsubmit = event => {
+  event.preventDefault();
+  const value = el('input').value;
+  if (!readPoint(value)) return enter('entry','invalid');
+  el('input').blur();
+  loadPoint(value);
+  locate();
+};
+
+function orient(event) {
+  const next = compassHeading(event,window.screen.orientation?.angle ?? window.orientation ?? 0);
+  if (next === null) return;
+  const first = heading === null;
+  heading = next;
+  if (mode === 'active') first ? render() : aim();
+}
+async function listen(id) {
+  try {
+    if (typeof window.DeviceOrientationEvent?.requestPermission === 'function' &&
+      await window.DeviceOrientationEvent.requestPermission() !== 'granted') return;
+    if (id !== session) return;
+    window.addEventListener('deviceorientationabsolute',orient);
+    window.addEventListener('deviceorientation',orient);
+  } catch { /* North-up fallback. */ }
+}
+
+function locate() {
+  stop();
+  const id = session;
+  enter('waiting');
+  if (!navigator.geolocation || !window.isSecureContext) return enter('error','unsupported');
+  if (target) listen(id);
+  const fail = error => {
+    if (session !== id) return;
+    stop();
+    enter('error',error?.code === 1 ? 'denied' : 'lost');
+  };
+  const update = position => {
+    if (id !== session) return;
+    const {latitude,longitude,accuracy} = position.coords;
+    const next = {latitude,longitude,accuracy,time:position.timestamp};
+    if (!validPoint(next) || Date.now()-next.time > 30000) return fail();
+    fix = next;
+    if (target) {
+      clearTimeout(timer);
+      // Some devices only report movement. Refresh a stationary fix
+      // before timing out, and ignore a response overtaken by a new fix.
+      timer = setTimeout(() => {
+        if (session !== id || fix !== next) return;
+        enter('waiting');
+        navigator.geolocation.getCurrentPosition(
+          fresh => { if (fix === next) update(fresh); },
+          error => { if (fix === next) fail(error); }, opts);
+      }, 30000);
+      enter('active');
+    } else {
+      payload = pointText(fix,location.href);
+      drawQR(payload);
+      enter('sent');
+    }
+  };
+  const opts = {enableHighAccuracy:true,maximumAge:0,timeout:20000};
+  try {
+    if (target) watch = navigator.geolocation.watchPosition(update,fail,opts);
+    else navigator.geolocation.getCurrentPosition(update,fail,opts);
+  } catch { fail(); }
+}
+
+function drawQR(text) {
+  const rows = QR.encode(text,'raw',{border:4,scale:1});
+  const canvas = el('qr');
+  canvas.width = canvas.height = rows.length*10;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#17201d';
+  rows.forEach((row,y) => row.forEach((v,x) => { if (v) ctx.fillRect(x*10,y*10,10,10); }));
+}
+
+el('photo').onclick = () => el('file').click();
+el('file').onchange = async () => {
+  const file = el('file').files[0];
+  if (!file) return;
+  el('file').value = '';
+  const id = ++session;
+  const url = URL.createObjectURL(file);
+  try {
+    if (!/^image\/(png|webp|jpe?g|gif|bmp|heic|heif|avif)$/i.test(file.type)) throw Error();
+    const image = new Image();
+    image.setAttribute('src',url);
+    await image.decode();
+    if (id !== session) return;
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1,1800/Math.max(image.width,image.height));
+    canvas.width = Math.round(image.width*scale);
+    canvas.height = Math.round(image.height*scale);
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    loadPoint(QR.decode(ctx.getImageData(0,0,canvas.width,canvas.height)));
+  } catch {
+    if (session === id) enter('entry','invalid');
+  } finally { URL.revokeObjectURL(url); }
+};
+function manual() {
+  enter('sent','manual');
+  show('manual',true);
+  el('manual').value = payload;
+  el('manual').select();
+}
+el('copy').onclick = async () => {
+  const id = session;
+  try {
+    await navigator.clipboard.writeText(payload);
+    if (id===session) enter('sent','copied');
+  } catch { if (id===session) manual(); }
+};
+el('share').onclick = async () => {
+  const id = session;
+  enter('sent');
+  try {
+    await navigator.share(payload.startsWith('https:') ? {url:payload} : {text:payload});
+  } catch (error) {
+    if (id===session && error.name!=='AbortError') manual();
+  }
+};
+engrave();
+translate();
+handleLink();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'webFindMe-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

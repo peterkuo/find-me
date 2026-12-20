@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { archiveRelease } from './history.mjs';
 import { buildOffline } from './offline.mjs';
 
 export function nextVersion(previous) {
@@ -33,11 +34,12 @@ function publish() {
     ? git('show', remote + ':version.js') : null;
   const release = nextVersion(prior);
   const source = "const RELEASE = '" + release + "';";
+  const archived = prior ? archiveRelease(remote) : [];
   const changed = readFileSync('version.js', 'utf8').trim() !== source;
   if (changed) writeFileSync('version.js', source + '\n');
   buildOffline();
   execFileSync(process.execPath, ['--test', 'tools/verify.mjs'], { stdio: 'inherit' });
-  const releaseFiles = ['version.js', 'offline.html'];
+  const releaseFiles = ['version.js', 'offline.html', ...archived];
   if (git('status', '--porcelain', '--', ...releaseFiles)) {
     git('add', '--', ...releaseFiles);
     git('diff', '--cached', '--check');

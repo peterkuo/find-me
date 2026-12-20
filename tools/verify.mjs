@@ -1,3 +1,4 @@
+import './history.test.mjs';
 import { homeFiles } from './home.mjs';
 import './finder.test.mjs';
 import { test } from 'node:test';
