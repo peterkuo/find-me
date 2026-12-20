@@ -18,20 +18,35 @@ test('a focused field stays visible when both viewports shrink together', () => 
   const field = Object.assign(new EventTarget(), {closest:()=>field,
     getBoundingClientRect:()=>({top:273-scrolled,bottom:317-scrolled,height:44})});
   const style = {};
-  const document = {activeElement:field,documentElement:{style}};
+  let editing;
+  const document = {activeElement:field,documentElement:{style},body:{style:{},
+    toggleAttribute(name,value){assert.equal(name,'data-editing');editing=value;}
+  }};
   const source = read('app.js').match(/if \(window\.visualViewport\) \{[\s\S]*?\n\}/g).find(s=>s.includes('fitInput'));
   runInNewContext(source,{window,document,innerHeight:200,message:field,el:()=>field,
     requestAnimationFrame:fn=>fn(),cancelAnimationFrame(){}});
   window.dispatchEvent(new Event('resize'));
   assert.equal(field.getBoundingClientRect().bottom,192);
+  assert.equal(editing,true);
   assert.equal(style.paddingBottom,'');
   view.height=150;
   view.dispatchEvent(new Event('resize'));
   assert.equal(field.getBoundingClientRect().bottom,142);
   assert.equal(style.paddingBottom,'50px');
+  view.offsetTop=100;
+  view.dispatchEvent(new Event('scroll'));
+  assert.equal(field.getBoundingClientRect().top,108);
+  view.scale=1.25;
+  view.height=90;
+  view.dispatchEvent(new Event('resize'));
+  assert.ok(field.getBoundingClientRect().bottom<=182);
+  const down=new Event('pointerdown',{cancelable:true});
+  field.dispatchEvent(down);
+  assert.equal(down.defaultPrevented,true);
   document.activeElement=null;
   field.dispatchEvent(new Event('blur'));
   assert.equal(style.paddingBottom,'');
+  assert.equal(editing,false);
 });
 
 test('18 languages, complete labels and primary language fallback', () => {

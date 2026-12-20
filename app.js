@@ -5,22 +5,28 @@ const show = (id, visible) => { el(id).toggleAttribute('hidden',!visible); };
 const storageKey = 'webFindMe.language';
 const language = el('language');
 
-// Reserve scroll space only while the keyboard covers the bottom of the page.
+// Safari can pan the visual viewport after its keyboard resize. Leave manual
+// document scrolling alone and refit only when the visible frame changes.
 if (window.visualViewport) {
   const view = window.visualViewport;
   const field = el('input');
-  let frame;
+  let frame, offset = view.offsetTop;
   function fitInput() {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      const editing = document.activeElement === field && view.scale === 1;
+      const editing = document.activeElement === field;
+      document.body.toggleAttribute('data-editing',editing);
       const covered = editing ? innerHeight - view.height : 0;
       document.documentElement.style.paddingBottom = covered > 1 ? covered + 'px' : '';
+      document.body.style.minHeight = covered > 1 ? view.height + 'px' : '';
       // A keyboard can also resize both viewports. No spacer is needed
       // then, but the focused field can still be outside the visible area.
       if (!editing) return;
       const row = el('paste').getBoundingClientRect();
-      const area = row.height + 16 <= view.height ? row : field.getBoundingClientRect();
+      const error = el('status');
+      const end = error.textContent ? error.getBoundingClientRect().bottom : row.bottom;
+      const area = end-row.top+16 <= view.height ? {top:row.top,bottom:end}
+        : row.height + 16 <= view.height ? row : field.getBoundingClientRect();
       const top = view.offsetTop + 8, bottom = view.offsetTop + view.height - 8;
       if (area.bottom > bottom) window.scrollBy(0, area.bottom - bottom);
       else if (area.top < top) window.scrollBy(0, area.top - top);
@@ -28,8 +34,20 @@ if (window.visualViewport) {
   }
   field.addEventListener('focus', fitInput);
   field.addEventListener('blur', fitInput);
+  field.addEventListener('input', fitInput);
+  // Keep the keyboard and button in place until the tap becomes a click.
+  for (const button of [el('submitPoint'),el('back')]) {
+    button.addEventListener('pointerdown',event=>{
+      if (document.activeElement === field) event.preventDefault();
+    });
+  }
+  el('paste').addEventListener('submit',fitInput);
   window.addEventListener('resize', fitInput);
   view.addEventListener('resize', fitInput);
+  view.addEventListener('scroll',()=>{
+    if (offset !== view.offsetTop && document.activeElement === field) fitInput();
+    offset = view.offsetTop;
+  });
 }
 
 const dialog = document.querySelector('dialog');
@@ -43,6 +61,7 @@ const video = el('preview');
 let stream, frameTimer, startupTimer;
 let t, mode = 'home', note = '', target, fix, payload = '', watch, timer, heading = null;
 let session = 0, rotation = 0, pointer = 0;
+let compassState = 'idle', compassTimer, compassRun = 0;
 
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
@@ -87,13 +106,12 @@ function engrave() {
   }
   for (let i=0; i<360; i+=2) {
     const major = i%30 === 0, mid = i%10 === 0;
-    draw('scale','path',{d:'M0 -164v'+(major ? 18 : mid ? 12 : 6),
-      transform:'rotate('+i+')', stroke:i===0 ? '#da5029' : mid ? '#434741' : '#999b92',
+    draw('ticks','path',{d:'M0 -164v'+(major ? 16 : mid ? 10 : 5),
+      transform:'rotate('+i+')', stroke:mid ? '#787a72' : '#b1b1a8',
       'stroke-width': major ? 2.6 : mid ? 1.8 : 1});
-    if (major) {
+    if (i%90 === 0) {
       const a = i*Math.PI/180;
-      draw('scale','text',{x:128*Math.sin(a), y:-128*Math.cos(a)+(i%90 ? 4 : 9),
-        class:i%90 ? 'degree' : i ? '' : 'north'}, i%90 ? i : 'NESW'[i/90]);
+      draw('scale','text',{x:132*Math.sin(a), y:-132*Math.cos(a)+8}, 'NESW'[i/90]);
     }
   }
   // Faint contour lines only at the edges of the paper.
@@ -113,13 +131,18 @@ function engrave() {
 function aim() {
   const active = mode === 'active' && fix;
   const route = active && course(fix,target);
-  const north = active ? -(heading ?? 0) : 0;
-  const direction = active ? north+route.bearing : 32;
+  const valid = heading !== null;
+  el('scale').style.visibility = valid ? 'visible' : 'hidden';
+  el('needle').style.visibility = valid && active && !route.uncertain ? 'visible' : 'hidden';
+  if (!valid) return;
+  const north = -heading;
   rotation += wrap(north-rotation+180)-180;
-  pointer += wrap(direction-pointer+180)-180;
   el('scale').style.transform = 'rotate('+rotation+'deg)';
+  for (const label of el('scale').children) label.style.transform = 'rotate('+(-rotation)+'deg)';
+  el('ticks').style.transform = 'rotate('+rotation+'deg)';
+  if (!active || route.uncertain) return;
+  pointer += wrap(north+route.bearing-pointer+180)-180;
   el('needle').style.transform = 'rotate('+pointer+'deg)';
-  el('needle').style.visibility = mode === 'home' || (active && !route.uncertain) ? 'visible' : 'hidden';
 }
 
 function render() {
@@ -132,7 +155,12 @@ function render() {
   show('scan',mode==='entry');
   show('viewfinder',mode==='scanning');
   show('guidance',mode==='scanning');
-  show('dial',!sending && mode!=='entry' && mode!=='scanning');
+  const compassButton = (mode==='home' || active) && heading===null;
+  show('enableCompass',compassButton);
+  el('enableCompass').textContent = compassState==='idle' ? t.enableCompass
+    : compassState==='pending' ? '…' : t.noHeading;
+  el('enableCompass').disabled = compassState==='pending';
+  show('dial',mode!=='entry' && mode!=='scanning');
   show('qr',sending);
   show('point',mode!=='home' && mode!=='entry' && mode!=='scanning');
   show('actions',sending);
@@ -154,8 +182,8 @@ function render() {
     const distance = route.distance < 1000 ? Math.round(route.distance)+' m' : (route.distance/1000).toFixed(2)+' km';
     el('title').textContent = '≈ '+distance;
     el('title').dir = 'ltr';
-    el('coords').textContent = (route.uncertain ? '' : Math.round(route.bearing)%360+'° · ')+'±'+route.uncertainty+' m';
-    el('details').textContent = route.uncertain ? t.near : heading===null ? t.north : t.flat;
+    el('coords').textContent = '±'+route.uncertainty+' m';
+    el('details').textContent = route.uncertain ? t.near : heading===null ? t.enableCompass : t.arrow;
   } else el('title').removeAttribute('dir');
   aim();
 }
@@ -172,9 +200,8 @@ function stop() {
   if (watch !== undefined) navigator.geolocation.clearWatch(watch);
   watch = undefined;
   clearTimeout(timer);
-  window.removeEventListener('deviceorientationabsolute', orient);
-  window.removeEventListener('deviceorientation', orient);
-  heading = fix = null;
+  stopCompass();
+  fix = null;
   payload = el('manual').value = '';
   show('manual',false);
   el('qr').width = 1;
@@ -189,6 +216,7 @@ function home() {
   target = null;
   el('input').value = '';
   enter('home');
+  listen(false);
 }
 function loadPoint(text) {
   stop();
@@ -204,10 +232,11 @@ function handleLink() {
   loadPoint(hash);
 }
 window.addEventListener('hashchange',handleLink);
-window.addEventListener('pagehide',home);
+window.addEventListener('pagehide',()=>{ home(); stopCompass(); });
+window.addEventListener('pageshow',event=>{ if (event.persisted) listen(false); });
 el('back').onclick = () => mode === 'scanning' ? closeScanner() : home();
 el('send').onclick = el('retry').onclick = el('refresh').onclick = el('start').onclick = locate;
-el('find').onclick = () => enter('entry');
+el('find').onclick = () => { stopCompass(); enter('entry'); };
 el('paste').onsubmit = event => {
   event.preventDefault();
   const value = el('input').value;
@@ -217,29 +246,76 @@ el('paste').onsubmit = event => {
   locate();
 };
 
+function stopCompass() {
+  compassRun++;
+  clearTimeout(compassTimer);
+  window.removeEventListener('deviceorientationabsolute',orient);
+  window.removeEventListener('deviceorientation',orient);
+  compassState = 'idle';
+  heading = null;
+}
+function noHeading() {
+  clearTimeout(compassTimer);
+  if (compassState==='unavailable') return;
+  heading = null;
+  compassState = 'unavailable';
+  render();
+}
 function orient(event) {
+  // Chrome can emit relative and absolute events concurrently.
+  if (event.type==='deviceorientation' && !event.absolute && event.webkitCompassHeading == null) return;
   const next = compassHeading(event,window.screen.orientation?.angle ?? window.orientation ?? 0);
-  if (next === null) return;
+  if (next === null) {
+    if (heading!==null) noHeading();
+    return;
+  }
   const first = heading === null;
   heading = next;
-  if (mode === 'active') first ? render() : aim();
+  compassState = 'ready';
+  clearTimeout(compassTimer);
+  compassTimer = setTimeout(noHeading,5000);
+  first ? render() : aim();
 }
-async function listen(id) {
-  try {
-    if (typeof window.DeviceOrientationEvent?.requestPermission === 'function' &&
-      await window.DeviceOrientationEvent.requestPermission() !== 'granted') return;
-    if (id !== session) return;
-    window.addEventListener('deviceorientationabsolute',orient);
-    window.addEventListener('deviceorientation',orient);
-  } catch { /* North-up fallback. */ }
+async function listen(request) {
+  if (document.hidden) return;
+  const run = ++compassRun;
+  if (request) {
+    window.removeEventListener('deviceorientationabsolute',orient);
+    window.removeEventListener('deviceorientation',orient);
+    compassState = 'pending';
+    render();
+    try {
+      if (typeof window.DeviceOrientationEvent?.requestPermission === 'function' &&
+          await window.DeviceOrientationEvent.requestPermission() !== 'granted') {
+        if (run===compassRun) noHeading();
+        return;
+      }
+    } catch {
+      if (run===compassRun) noHeading();
+      return;
+    }
+    if (run!==compassRun) return;
+    clearTimeout(compassTimer);
+    compassTimer = setTimeout(noHeading,4000);
+  }
+  window.addEventListener('deviceorientationabsolute',orient);
+  window.addEventListener('deviceorientation',orient);
 }
+el('enableCompass').onclick = () => listen(true);
 
 function locate() {
+  const knownHeading = heading;
   stop();
   const id = session;
   enter('waiting');
   if (!navigator.geolocation || !window.isSecureContext) return enter('error','unsupported');
-  if (target) listen(id);
+  listen(knownHeading===null);
+  if (knownHeading!==null) {
+    heading = knownHeading;
+    compassState = 'ready';
+    compassTimer = setTimeout(noHeading,5000);
+    render();
+  }
   const fail = error => {
     if (session !== id) return;
     stop();
@@ -294,6 +370,10 @@ function closeScanner(message = '') {
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && mode === 'scanning') closeScanner();
+  if (document.hidden) {
+    stopCompass();
+    render();
+  } else if (['home','active','waiting','sent'].includes(mode)) listen(false);
 });
 document.addEventListener('keydown', event => {
   if (mode === 'scanning' && event.key === 'Escape') closeScanner();

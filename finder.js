@@ -40,12 +40,25 @@ function course(from, to) {
 }
 
 function compassHeading(event, angle) {
-  const ios = event.webkitCompassHeading;
-  if (Number.isFinite(ios) && ios >= 0 && !(event.webkitCompassAccuracy < 0))
-    return wrap(ios + angle);
-  if ((event.absolute || event.type === 'deviceorientationabsolute') && Number.isFinite(event.alpha))
-    return wrap(360 - event.alpha + angle);
-  return null;
+  const {webkitCompassHeading:ios, webkitCompassAccuracy:accuracy, alpha, beta, gamma} = event;
+  let azimuth;
+  if (Number.isFinite(ios)) {
+    if (ios < 0 || ios >= 360 || accuracy < 0 || accuracy > 45) return null;
+    azimuth = ios;
+  } else if ((event.absolute || event.type === 'deviceorientationabsolute') && Number.isFinite(alpha)) {
+    azimuth = -alpha;
+  } else return null;
+
+  // Level the screen by the shortest rotation to face up. For W3C Z-X-Y
+  // angles the remaining yaw is alpha + atan2(sin b sin g, cos b + cos g).
+  // On iOS the north reference comes from Core Location, not relative alpha.
+  let tilt = 0;
+  if (Number.isFinite(beta) && Number.isFinite(gamma)) {
+    const rad = Math.PI / 180, b = beta * rad, g = gamma * rad;
+    if (Math.cos(b) * Math.cos(g) < -0.05) return null;
+    tilt = Math.atan2(Math.sin(b)*Math.sin(g), Math.cos(b)+Math.cos(g)) / rad;
+  }
+  return wrap(azimuth - tilt + angle);
 }
 
 if (typeof module !== 'undefined') module.exports = {pointText, readPoint, validPoint, course, compassHeading};

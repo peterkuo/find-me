@@ -52,16 +52,28 @@ ${mockCamera ? cameraFixture : ''}
       let step=0;
       return setInterval(()=>{
         fn(mock(Math.max(0,20-step)*.0001));
-        const event = new Event('deviceorientationabsolute');
-        event.alpha = -Math.sin(step/4)*36;
-        window.dispatchEvent(event);
         step++;
       },1000);
     },
     clearWatch(id) { clearInterval(id); }
   }});
   Object.defineProperty(navigator,'share',{value:undefined});
-  Object.defineProperty(window,'DeviceOrientationEvent',{value:undefined});
+  let turning;
+  Object.defineProperty(window,'DeviceOrientationEvent',{value:{async requestPermission(){
+    if (!turning) {
+      const start=Date.now();
+      turning=setInterval(()=>{
+        const event = new Event('deviceorientation');
+        const phase = (Date.now()-start)/4000;
+        event.webkitCompassHeading = (360+Math.sin(phase)*90)%360;
+        event.webkitCompassAccuracy = 5;
+        event.beta = 42;
+        event.gamma = Math.sin(phase*2)*15;
+        window.dispatchEvent(event);
+      },80);
+    }
+    return 'granted';
+  }}});
 })();
 </script>`;
 const port = Number(process.argv[2] || 4287);

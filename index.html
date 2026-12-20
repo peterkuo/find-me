@@ -68,20 +68,19 @@
             <circle r="108" class="track"/>
             <circle r="87" class="smallTrack"/>
             <path d="M-102 0H102M0-102V102" class="track"/>
-            <g id="scale"></g>
+            <g id="ticks"></g>
+            <g id="scale" visibility="hidden"></g>
           </svg>
           <svg class="hand" viewBox="-180 -180 360 360">
-            <g id="needle">
-              <path fill="#a23720" d="M0-123 20 0H-20Z"/>
-              <path fill="#f1663e" d="M0-123 0 0H-20Z"/>
-              <path fill="#d84a27" d="M0-123 20 0H0Z"/>
-              <path fill="#7e8784" d="M0 123 20 0H-20Z"/>
-              <path fill="#adb5b1" d="M0 123 0 0H-20Z"/>
+            <g id="needle" visibility="hidden">
+              <path fill="#cf451e" d="M0-110 48-6 0-30-48-6Z" stroke="#cf451e" stroke-width="5" stroke-linejoin="round"/>
+              <path fill="#f46c3d" d="M0-108V-29L-47-6Z"/>
             </g>
           </svg>
           <span class="pivot"></span>
         </div>
       </div>
+      <button id="enableCompass" hidden data-text="enableCompass">Tap to enable compass</button>
       <canvas hidden id="qr" role="img"></canvas>
       <div id="viewfinder" hidden>
         <video id="preview" autoplay muted playsinline aria-hidden="true"></video>
@@ -118,7 +117,7 @@
         <form id="paste">
           <label for="input" data-text="paste">Or paste a link, code or coordinates</label>
           <div class="inputRow">
-            <input id="input" maxlength="2048" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="25.0330, 121.5654">
+            <input id="input" maxlength="2048" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" dir="ltr" placeholder="25.0330, 121.5654">
             <button id="submitPoint" class="key" aria-label="Start finding">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
             </button>

@@ -14,7 +14,11 @@ On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) co
 
 1. Choose **Share location** and allow location access. Check the time and accuracy. Send the QR screenshot, copy the code, or use the system share sheet where available. Send a new point if you move.
 2. Choose **Find location → Scan QR code**. Allow the camera and center the other screen's code in the frame. On recognition the camera closes. Check the point and time, then tap **Start finding** and allow location and compass access. You can also open a shared link, select a QR photo or paste a code or decimal coordinates.
-3. Hold the device flat. The red needle points toward the shared location. Without a compass the dial stays north-up, so align the top edge with north. The initial screen is illustrative. Stop to clear the session.
+3. Hold the screen facing you at a comfortable angle. The orange arrow points from your current position to the shared point. Turn until it points up to face that direction. The letters on the rim show the cardinal directions. Stop to clear the session.
+
+Tap the dial to enable the compass without sharing your location. If the browser already supplies headings, the rim responds immediately. Sharing and finding can also request orientation access. The QR code stays still while the rim turns. Without reliable direction readings the letters and arrow disappear. You can still share a point or check the distance. Magnetic interference, steep tilt and sensor limitations can affect the heading.
+
+For manual entry, type latitude followed by longitude, for example `25.0330, 121.5654`. While editing on a phone, the scanner controls give way to the input field. Use the arrow beside the field or the keyboard's Go key to start.
 
 Only the finder's own position updates. The displayed distance is a straight line. It ignores obstacles, rooms and floors. The time beside the shared point comes from the sender's device. Accuracy is approximate. When the two error circles overlap, the needle disappears. Check your surroundings and the signal. Keep the page visible. Indoors, metal, sensor calibration and magnetic declination can affect the readings.
 
@@ -44,7 +48,7 @@ node --test tools/verify.mjs
 node tools/preview.mjs 4293
 ```
 
-Open the [local preview](http://127.0.0.1:4293/). Use a fresh port for uncached development. In another terminal run `node tools/demo.mjs` and open its printed URL to simulate walking toward Taipei 101 without using location services. To test the scanner without a real camera, run `node tools/demo.mjs 4292 --camera` and choose **Find location → Scan QR code** in the [local simulator](http://127.0.0.1:4292/?lang=en). A synthetic frame presents a test QR after three seconds. Both simulations run on loopback with the portable build and a visible label. To regenerate the home screen icons run `node tools/icons.mjs`.
+Open the [local preview](http://127.0.0.1:4293/). Use a fresh port for uncached development. In another terminal run `node tools/demo.mjs` and open its printed URL to simulate walking toward Taipei 101 without using location services. Tap the dial on the demo home screen or start finding to simulate turning a tilted phone. To test the scanner without a real camera, run `node tools/demo.mjs 4292 --camera` and choose **Find location → Scan QR code** in the [local simulator](http://127.0.0.1:4292/?lang=en). A synthetic frame presents a test QR after three seconds. Both simulations run on loopback with the portable build and a visible label. To regenerate the home screen icons run `node tools/icons.mjs`.
 
 Rebuild and commit `offline.html` with source changes. After release authorization and confirmation of the remote, run `node tools/publish.mjs` on a clean main branch. Verify the deployed Pages site separately. GitHub Pages serves the root of `main` at [find-me](https://peterkuo.github.io/find-me/).
 

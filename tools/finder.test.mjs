@@ -39,6 +39,22 @@ test('portrait and landscape compass readings require a north reference',()=>{
   assert.equal(compassHeading({webkitCompassHeading:30,webkitCompassAccuracy:-1},0),null);
 });
 
+test('leveling the screen preserves yaw through pitch, roll and screen rotation',()=>{
+  for (const angle of [0,90,180,270]) {
+    const north={webkitCompassHeading:0,alpha:120,beta:65,gamma:0};
+    assert.equal(compassHeading(north,angle),angle);
+    // beta=60 and gamma=60 give a 36.87° yaw component in the tilt.
+    const offset=36.86989764584402;
+    for (const reference of [{webkitCompassHeading:offset},{absolute:true,alpha:360-offset}]) {
+      const h=compassHeading({...reference,beta:60,gamma:60},angle);
+      assert.ok(Math.abs((h-angle+540)%360-180)<1e-8);
+    }
+    assert.equal(compassHeading({...north,beta:90,gamma:-30},angle),(angle+30)%360);
+    assert.equal(compassHeading({...north,beta:170},angle),null);
+    assert.equal(compassHeading({...north,webkitCompassAccuracy:80},angle),null);
+  }
+});
+
 test('QR pixels decode from a scaled phone screenshot with margins',()=>{
   const qr = runInNewContext(readFileSync('qr.js','utf8')+'\nQR',{TextEncoder,TextDecoder,Uint8ClampedArray});
   for (const base of ['file:///a.html','https://example.org/a/']) {
@@ -59,7 +75,7 @@ test('QR pixels decode from a scaled phone screenshot with margins',()=>{
 function launch(hash='') {
   const nodes = {}, listeners = {}, geo = {}, cleared = [];
   const make = () => ({
-    dataset:{},style:{},options:[],value:'',add(x){this.options.push(x);},append(){},
+    dataset:{},style:{},options:[],children:[],value:'',add(x){this.options.push(x);},append(x){this.children.push(x);},
     setAttribute(){},removeAttribute(){},toggleAttribute(k,v){this[k]=v;},blur(){},select(){},focus(){},showModal(){},
     getContext(){return {fillRect(){}};}
   });
@@ -103,7 +119,7 @@ test('portable sender starts on tap and clears the code, ignores late responses'
   assert.equal(nodes.qr.width,1);
 });
 
-test('link waits for consent, live distance changes, near hides needle, stop releases sensors',()=>{
+test('link waits for consent, live distance changes, near hides needle, stop releases GPS',()=>{
   const {nodes,geo,listeners,mode,cleared}=launch('#p=25.033000,121.565400,5,1797582157');
   assert.equal(mode(),'target');
   assert.equal(geo.update,undefined);
@@ -112,16 +128,98 @@ test('link waits for consent, live distance changes, near hides needle, stop rel
   far.coords={...point,latitude:25.032};
   geo.update(far);
   assert.match(nodes.title.textContent,/111 m/);
-  assert.match(nodes.details.textContent,/North/);
+  assert.equal(nodes.needle.style.visibility,'hidden');
+  assert.equal(nodes.scale.style.visibility,'hidden');
   listeners.deviceorientation({webkitCompassHeading:90});
   assert.equal(nodes.needle.style.transform,'rotate(-90deg)');
   geo.update(position());
   assert.equal(nodes.needle.style.visibility,'hidden');
   nodes.back.onclick();
   assert.deepEqual(cleared,[0]);
+  assert.equal(nodes.needle.style.visibility,'hidden');
+  listeners.pagehide();
   assert.equal(listeners.deviceorientation,undefined);
   geo.update(far);
   assert.equal(mode(),'home');
+});
+
+test('home can receive authorized headings, requests on tap without GPS, sharing keeps a live ring',async()=>{
+  const {ctx,nodes,listeners,geo,doc}=launch();
+  let requests=0;
+  ctx.DeviceOrientationEvent={requestPermission:async()=>{requests++;return 'granted';}};
+  listeners.deviceorientationabsolute({type:'deviceorientationabsolute',alpha:null});
+  assert.match(nodes.enableCompass.textContent,/Tap to enable/);
+  assert.equal(nodes.enableCompass.hidden,false);
+  assert.equal(nodes.scale.style.visibility,'hidden');
+  await nodes.enableCompass.onclick();
+  assert.equal(requests,1);
+  assert.equal(geo.get,undefined);
+  listeners.deviceorientation({webkitCompassHeading:90});
+  assert.equal(nodes.scale.style.transform,'rotate(-90deg)');
+  assert.equal(nodes.scale.children[0].style.transform,'rotate(90deg)');
+  assert.equal(nodes.enableCompass.hidden,true);
+  assert.equal(nodes.needle.style.visibility,'hidden');
+  nodes.send.onclick();
+  assert.equal(requests,1);
+  geo.get(position());
+  listeners.deviceorientation({webkitCompassHeading:120});
+  assert.equal(nodes.qr.hidden,false);
+  assert.equal(nodes.dial.hidden,false);
+  assert.equal(nodes.scale.style.transform,'rotate(-120deg)');
+  assert.equal(nodes.needle.style.visibility,'hidden');
+  doc.hidden=true;
+  listeners.visibilitychange();
+  assert.equal(listeners.deviceorientation,undefined);
+  doc.hidden=false;
+  listeners.visibilitychange();
+  assert.equal(nodes.scale.style.visibility,'hidden');
+  listeners.deviceorientation({webkitCompassHeading:0});
+  assert.equal(nodes.scale.style.visibility,'visible');
+});
+
+test('denied or delayed consent cannot invent a direction or start a cancelled session',async()=>{
+  const {ctx,nodes,listeners,geo}=launch();
+  ctx.DeviceOrientationEvent={requestPermission:async()=>'denied'};
+  await nodes.enableCompass.onclick();
+  assert.equal(nodes.scale.style.visibility,'hidden');
+  assert.match(nodes.enableCompass.textContent,/retry/);
+  let grant;
+  ctx.DeviceOrientationEvent.requestPermission=()=>new Promise(resolve=>{grant=resolve;});
+  const pending=nodes.enableCompass.onclick();
+  nodes.find.onclick();
+  grant('granted');
+  await pending;
+  assert.equal(listeners.deviceorientation,undefined);
+  ctx.DeviceOrientationEvent.requestPermission=async()=>'denied';
+  nodes.input.value='25,121';
+  nodes.paste.onsubmit({preventDefault(){}});
+  await new Promise(setImmediate);
+  geo.update(position());
+  assert.match(nodes.enableCompass.textContent,/retry/);
+  assert.equal(nodes.needle.style.visibility,'hidden');
+  assert.match(nodes.title.textContent,/km/);
+});
+
+test('target follows the shortest turn across north and disappears with a bad or stale heading',()=>{
+  const {ctx,nodes,listeners,geo}=launch('#p=25.043,121.5654,5,1797582157');
+  let expire;
+  ctx.setTimeout=(fn,delay)=>{if(delay===5000) expire=fn;return 1;};
+  nodes.start.onclick();
+  geo.update(position());
+  const turn=webkitCompassHeading=>listeners.deviceorientation({webkitCompassHeading});
+  turn(359);
+  assert.equal(nodes.needle.style.transform,'rotate(1deg)');
+  turn(1);
+  assert.equal(nodes.needle.style.transform,'rotate(-1deg)');
+  listeners.deviceorientation({type:'deviceorientation',alpha:12,absolute:false});
+  assert.equal(nodes.needle.style.visibility,'visible');
+  turn(-1);
+  assert.equal(nodes.scale.style.visibility,'hidden');
+  assert.equal(nodes.needle.style.visibility,'hidden');
+  turn(30);
+  assert.equal(nodes.needle.style.visibility,'visible');
+  expire();
+  assert.equal(nodes.needle.style.visibility,'hidden');
 });
 
 test('blocked, stale and malformed input paths allow retry',()=>{

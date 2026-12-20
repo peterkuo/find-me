@@ -44,7 +44,7 @@ select { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
 #help { font:600 17px system-ui }
 #help::after { content:""; position:absolute; border:1.8px solid; border-radius:50%; width:19px; height:19px }
 main { flex:1; position:relative; margin:auto; width:min(100%,490px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(22px,4.4svh,44px); text-align:center; padding:24px 0 max(12px,3svh); overflow-wrap:anywhere }
-#instrument { width:min(85vw,45svh,422px); flex:none; display:grid; place-items:center }
+#instrument { width:min(85vw,45svh,422px); flex:none; display:grid; place-items:center; position:relative }
 #dial {
   width:100%; aspect-ratio:1; border-radius:50%; position:relative; padding:3.6%;
   background:linear-gradient(158deg,#fffefa 15%,#eceae2 54%,#c8c6bd 97%);
@@ -59,11 +59,16 @@ main { flex:1; position:relative; margin:auto; width:min(100%,490px); display:fl
 .face,.hand { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
 .track,.smallTrack { stroke:#cecabd; fill:none; stroke-width:.8 }
 .smallTrack { stroke-dasharray:1 4 }
-.face text { fill:#414644; font:650 25px system-ui; text-anchor:middle }
-.face .degree { font:500 12px system-ui; fill:#777970 }
-.face .north { fill:var(--warm) }
+.face text { fill:#696d66; font:600 23px system-ui; text-anchor:middle; transform-box:fill-box; transform-origin:center }
 .hand { filter:drop-shadow(1px 4px 3px #35260942) }
-#needle,#scale { transform-origin:0 0 }
+#needle,#scale,#ticks { transform-origin:0 0 }
+#enableCompass {
+  position:absolute; inset:0; width:100%; border-radius:50%; padding:0 19%;
+  background:radial-gradient(circle,#fcfbf5 39%,transparent 43%); color:#286565;
+  font:600 clamp(14px,2svh,17px)/1.4 system-ui,sans-serif; overflow-wrap:anywhere;
+}
+#enableCompass:active { color:#184445 }
+#enableCompass:disabled { cursor:wait }
 .pivot,.pivot:before,.pivot:after { position:absolute; inset:44%; border-radius:50%; box-shadow:0 2px 4px #29281555; background:linear-gradient(140deg,#fff 5%,#b3b4ae 58%,#878a84) }
 .pivot:before { content:""; inset:9%; background:linear-gradient(125deg,#666966,#242724 72%) }
 .pivot:after { content:""; inset:33%; background:linear-gradient(150deg,#fff,#b5b6aa) }
@@ -88,7 +93,16 @@ main { flex:1; position:relative; margin:auto; width:min(100%,490px); display:fl
 h1,h2,h3,p { margin:0 }
 h1 { font-size:clamp(24px,4svh,38px); letter-spacing:-.025em }
 #scan { width:min(28vw,17svh); color:var(--warm); stroke-width:4 }
-#qr { width:min(100%,35svh); height:auto; border-radius:6%; box-shadow:0 6px 22px #48351f1a; image-rendering:pixelated }
+body[data-screen="sent"] #instrument { width:min(90vw,50svh,452px) }
+body[data-screen="sent"] #scale { scale:1.11 }
+body[data-screen="sent"] #ticks { scale:1.02 }
+body[data-screen="sent"] #ticks path { stroke:#b9b9ae }
+body[data-screen="sent"] .face text { font-size:18px; paint-order:stroke; stroke:#faf9f1; stroke-width:5px }
+body[data-screen="sent"] main { padding-block:6px; gap:16px }
+body[data-screen="sent"] #point { gap:5px }
+body[data-screen="sent"] #actions { gap:6px }
+body[data-screen="sent"] #back { margin-top:0 }
+#qr { position:absolute; width:51%; height:auto; border-radius:5%; box-shadow:0 3px 10px #48351f1a; image-rendering:pixelated }
 #entry,#point { display:grid; gap:12px }
 #entry { gap:22px }
 #paste { display:grid; gap:12px }
@@ -121,7 +135,7 @@ pre { white-space:pre-wrap; text-align:left }
   main { flex-direction:row; width:min(100%,1000px); gap:6vw }
   #instrument,body[data-screen="active"] #instrument { width:min(39vw,65svh,416px) }
   .panel { width:min(46vw,440px) }
-  #qr { width:96% }
+  body[data-screen="sent"] #instrument { width:min(41vw,80svh,438px) }
   #scan { width:44% }
   #home .key { font-size:clamp(16px,2.3vw,20px) }
 }
@@ -144,11 +158,21 @@ pre { white-space:pre-wrap; text-align:left }
   .privacy { font-size:13px }
 }
 @media(prefers-reduced-motion:no-preference) {
-  body[data-screen="active"] #scale,body[data-screen="active"] #needle { transition:transform .16s linear }
+  #scale,#scale text,#ticks,#needle { transition:transform .12s linear }
 }
 #camera, #submitPoint { display:flex; align-items:center; justify-content:center; gap:10px }
 #camera svg, #submitPoint svg { width:25px; flex:none; stroke-width:1.9 }
 .inputRow { display:grid; grid-template-columns:minmax(0,1fr) 54px; gap:10px; align-items:center }
+#input { font-size:16px }
+@media (pointer:coarse), (max-width:900px), (max-height:480px) {
+  body[data-editing][data-screen="entry"] :is(#instrument,#entry h1,#camera,#photo) { display:none }
+  body[data-editing][data-screen="entry"] main {
+    flex-direction:column; justify-content:flex-start; padding-block:12px;
+  }
+  body[data-editing] .panel { width:min(100%,490px) }
+  body[data-editing] #paste { gap:6px }
+  body[data-editing] #paste label { min-height:0 }
+}
 #submitPoint { min-height:48px; border-radius:13px }
 [dir="rtl"] #submitPoint svg { transform:scaleX(-1) }
 #paste label { display:grid; align-items:center; min-height:2.9em }
@@ -228,20 +252,19 @@ body[data-screen="scanning"] #back { min-width:120px }
             <circle r="108" class="track"/>
             <circle r="87" class="smallTrack"/>
             <path d="M-102 0H102M0-102V102" class="track"/>
-            <g id="scale"></g>
+            <g id="ticks"></g>
+            <g id="scale" visibility="hidden"></g>
           </svg>
           <svg class="hand" viewBox="-180 -180 360 360">
-            <g id="needle">
-              <path fill="#a23720" d="M0-123 20 0H-20Z"/>
-              <path fill="#f1663e" d="M0-123 0 0H-20Z"/>
-              <path fill="#d84a27" d="M0-123 20 0H0Z"/>
-              <path fill="#7e8784" d="M0 123 20 0H-20Z"/>
-              <path fill="#adb5b1" d="M0 123 0 0H-20Z"/>
+            <g id="needle" visibility="hidden">
+              <path fill="#cf451e" d="M0-110 48-6 0-30-48-6Z" stroke="#cf451e" stroke-width="5" stroke-linejoin="round"/>
+              <path fill="#f46c3d" d="M0-108V-29L-47-6Z"/>
             </g>
           </svg>
           <span class="pivot"></span>
         </div>
       </div>
+      <button id="enableCompass" hidden data-text="enableCompass">Tap to enable compass</button>
       <canvas hidden id="qr" role="img"></canvas>
       <div id="viewfinder" hidden>
         <video id="preview" autoplay muted playsinline aria-hidden="true"></video>
@@ -278,7 +301,7 @@ body[data-screen="scanning"] #back { min-width:120px }
         <form id="paste">
           <label for="input" data-text="paste">Or paste a link, code or coordinates</label>
           <div class="inputRow">
-            <input id="input" maxlength="2048" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="25.0330, 121.5654">
+            <input id="input" maxlength="2048" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" dir="ltr" placeholder="25.0330, 121.5654">
             <button id="submitPoint" class="key" aria-label="Start finding">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
             </button>
@@ -364,7 +387,7 @@ THE SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v013';
+const RELEASE = 'v014';
 </script>
 <script>
 'use strict';
@@ -406,8 +429,9 @@ const messages = {
     "private": "Only share with people you trust.",
     "portable": "Share this code with someone who has Meetup compass.",
     "near": "Within GPS uncertainty. Look around or check the signal.",
-    "north": "North is up. Align the screen with north.",
-    "flat": "Hold flat. Red points toward the saved point.",
+    "enableCompass": "Tap to enable compass",
+    "noHeading": "Direction unavailable. Tap to retry.",
+    "arrow": "The arrow points to the shared location.",
     "wait": "Locating…",
     "invalid": "Check the QR image, link or coordinates.",
     "unsupported": "Location unavailable. Try an HTTPS browser tab.",
@@ -462,8 +486,9 @@ const messages = {
     "private": "只傳給你信任的人",
     "portable": "請把位置碼傳給有 集合指南針 的人",
     "near": "已在定位誤差範圍內，請環顧四周或確認訊號",
-    "north": "北方朝上，請將螢幕上緣對準北方",
-    "flat": "請平拿裝置，紅針指向對方報的位置",
+    "enableCompass": "點一下啟用指南針",
+    "noHeading": "暫時無法辨識方向，點一下重試",
+    "arrow": "箭頭指向對方報的位置",
     "wait": "正在定位…",
     "invalid": "無法辨識，請確認 QR 圖片、連結或經緯度",
     "unsupported": "無法使用定位，請改用瀏覽器開啟 HTTPS 網頁",
@@ -518,8 +543,9 @@ const messages = {
     "private": "只发给你信任的人",
     "portable": "请把位置码发给有 集合指南针 的人",
     "near": "已在定位误差范围内，请环顾四周或确认信号",
-    "north": "北方朝上，请将屏幕上缘对准北方",
-    "flat": "请平放设备，红针指向对方发的位置",
+    "enableCompass": "点按启用指南针",
+    "noHeading": "方向不可用，点按重试",
+    "arrow": "箭头指向对方分享的位置",
     "wait": "正在定位…",
     "invalid": "请检查二维码图片、链接或经纬度",
     "unsupported": "定位不可用，请在浏览器中打开 HTTPS 网页",
@@ -574,8 +600,9 @@ const messages = {
     "private": "信頼できる人だけに送ってください",
     "portable": "待ち合わせコンパス を持つ人にコードを送ってください",
     "near": "測位誤差の範囲内です。周囲や電波を確認してください",
-    "north": "上が北です。画面上部を北に向けてください",
-    "flat": "水平に持つと赤い針が目的地を示します",
+    "enableCompass": "タップしてコンパスを有効にする",
+    "noHeading": "方位を取得できません。タップして再試行",
+    "arrow": "矢印は共有された地点を指します。",
     "wait": "測位中…",
     "invalid": "QR画像、リンク、座標を確認してください",
     "unsupported": "HTTPS のブラウザで開いてください",
@@ -630,8 +657,9 @@ const messages = {
     "private": "신뢰하는 사람에게만 공유하세요",
     "portable": "만남 나침반 사용자에게 코드를 보내세요",
     "near": "위치 오차 범위입니다. 주위와 신호를 확인하세요",
-    "north": "위가 북쪽입니다. 화면 위쪽을 북쪽으로 맞추세요",
-    "flat": "기기를 수평으로 잡으세요. 빨간 바늘이 목적지를 가리킵니다",
+    "enableCompass": "탭하여 나침반 켜기",
+    "noHeading": "방향을 알 수 없습니다. 탭하여 재시도",
+    "arrow": "화살표는 공유된 위치를 가리킵니다.",
     "wait": "위치 확인 중…",
     "invalid": "QR 이미지, 링크 또는 좌표를 확인하세요",
     "unsupported": "HTTPS 브라우저 탭에서 여세요",
@@ -686,8 +714,9 @@ const messages = {
     "private": "Comparte solo con personas de confianza.",
     "portable": "Envía el código a quien tenga Brújula de encuentro.",
     "near": "Dentro del margen de error. Mira alrededor o revisa la señal.",
-    "north": "Norte arriba. Orienta la pantalla al norte.",
-    "flat": "Mantén el dispositivo horizontal. La aguja roja indica el destino.",
+    "enableCompass": "Toca para activar la brújula",
+    "noHeading": "Sin orientación. Toca para reintentar.",
+    "arrow": "La flecha apunta al lugar compartido.",
     "wait": "Localizando…",
     "invalid": "Revisa el QR, el enlace o las coordenadas.",
     "unsupported": "Abre la página en un navegador con HTTPS.",
@@ -742,8 +771,9 @@ const messages = {
     "private": "Partilhe apenas com quem confia.",
     "portable": "Envie o código a quem tem Bússola de encontro.",
     "near": "Dentro da margem de erro. Olhe em volta ou verifique o sinal.",
-    "north": "Norte no topo. Alinhe a tela ao norte.",
-    "flat": "Mantenha na horizontal. A agulha vermelha aponta para o destino.",
+    "enableCompass": "Toque para ativar a bússola",
+    "noHeading": "Sem direção. Toque para tentar de novo.",
+    "arrow": "A seta aponta para o local compartilhado.",
     "wait": "A localizar…",
     "invalid": "Verifique o QR, link ou coordenadas.",
     "unsupported": "Abra num navegador com HTTPS.",
@@ -798,8 +828,9 @@ const messages = {
     "private": "Partagez seulement avec des proches de confiance.",
     "portable": "Envoyez le code à une personne ayant Boussole de rencontre.",
     "near": "Dans la marge d’erreur. Regardez autour de vous ou vérifiez le signal.",
-    "north": "Nord en haut. Orientez l’écran vers le nord.",
-    "flat": "Tenez à plat. L’aiguille rouge pointe vers la cible.",
+    "enableCompass": "Touchez pour activer la boussole",
+    "noHeading": "Orientation indisponible. Touchez pour réessayer.",
+    "arrow": "La flèche indique le lieu partagé.",
     "wait": "Localisation…",
     "invalid": "Vérifiez l’image QR, le lien ou les coordonnées.",
     "unsupported": "Ouvrez la page en HTTPS dans un navigateur.",
@@ -854,8 +885,9 @@ const messages = {
     "private": "Nur mit vertrauten Personen teilen.",
     "portable": "Code an jemanden mit Treffpunkt-Kompass senden.",
     "near": "Im Fehlerbereich. Umgebung und Signal prüfen.",
-    "north": "Norden ist oben. Bildschirm nach Norden ausrichten.",
-    "flat": "Gerät flach halten. Die rote Nadel zeigt zum Ziel.",
+    "enableCompass": "Zum Aktivieren des Kompasses tippen",
+    "noHeading": "Keine Richtung. Zum Wiederholen tippen.",
+    "arrow": "Der Pfeil zeigt zum geteilten Standort.",
     "wait": "Ortung läuft…",
     "invalid": "QR-Bild, Link oder Koordinaten prüfen.",
     "unsupported": "Seite im Browser über HTTPS öffnen.",
@@ -910,8 +942,9 @@ const messages = {
     "private": "Condividi solo con persone fidate.",
     "portable": "Invia il codice a chi ha Bussola per incontri.",
     "near": "Entro il margine di errore. Guardati intorno o controlla il segnale.",
-    "north": "Nord in alto. Orienta lo schermo a nord.",
-    "flat": "Tieni in piano. L’ago rosso indica la meta.",
+    "enableCompass": "Tocca per attivare la bussola",
+    "noHeading": "Direzione non disponibile. Tocca per riprovare.",
+    "arrow": "La freccia indica il punto condiviso.",
     "wait": "Localizzazione…",
     "invalid": "Controlla il QR, il link o le coordinate.",
     "unsupported": "Apri in un browser con HTTPS.",
@@ -966,8 +999,9 @@ const messages = {
     "private": "Делитесь только с теми, кому доверяете.",
     "portable": "Отправьте код тому, у кого есть Компас встречи.",
     "near": "В пределах погрешности. Осмотритесь или проверьте сигнал.",
-    "north": "Север сверху. Направьте верх экрана на север.",
-    "flat": "Держите горизонтально. Красная стрелка указывает на цель.",
+    "enableCompass": "Нажмите, чтобы включить компас",
+    "noHeading": "Нет данных. Нажмите ещё раз.",
+    "arrow": "Стрелка указывает на полученную точку.",
     "wait": "Поиск позиции…",
     "invalid": "Проверьте QR, ссылку или координаты.",
     "unsupported": "Откройте страницу в браузере через HTTPS.",
@@ -1022,8 +1056,9 @@ const messages = {
     "private": "Yalnızca güvendiğiniz kişilerle paylaşın.",
     "portable": "Kodu Buluşma pusulası kullanan birine gönderin.",
     "near": "Hata payı içindesiniz. Çevreye veya sinyale bakın.",
-    "north": "Kuzey yukarıda. Ekranı kuzeye çevirin.",
-    "flat": "Yatay tutun. Kırmızı ibre hedefi gösterir.",
+    "enableCompass": "Pusulayı açmak için dokunun",
+    "noHeading": "Yön bulunamadı. Tekrar dokunun.",
+    "arrow": "Ok paylaşılan konumu gösterir.",
     "wait": "Konum aranıyor…",
     "invalid": "QR resmini, bağlantıyı veya koordinatları kontrol edin.",
     "unsupported": "Tarayıcıda HTTPS ile açın.",
@@ -1078,8 +1113,9 @@ const messages = {
     "private": "شارك فقط مع من تثق بهم.",
     "portable": "أرسل الرمز لمن لديه بوصلة اللقاء.",
     "near": "ضمن هامش الخطأ. انظر حولك أو تحقق من الإشارة.",
-    "north": "الشمال في الأعلى. وجّه أعلى الشاشة شمالًا.",
-    "flat": "أمسك الجهاز أفقيًا. تشير الإبرة الحمراء إلى الهدف.",
+    "enableCompass": "اضغط لتفعيل البوصلة",
+    "noHeading": "الاتجاه غير متاح. اضغط للمحاولة مجددًا.",
+    "arrow": "يشير السهم إلى الموقع المُشارَك.",
     "wait": "جارٍ تحديد الموقع…",
     "invalid": "تحقق من صورة QR أو الرابط أو الإحداثيات.",
     "unsupported": "افتح الصفحة باستخدام HTTPS في المتصفح.",
@@ -1134,8 +1170,9 @@ const messages = {
     "private": "केवल विश्वसनीय लोगों से साझा करें।",
     "portable": "कोड किसी मिलने का कंपास उपयोगकर्ता को भेजें।",
     "near": "स्थान की त्रुटि सीमा में हैं। आसपास देखें या सिग्नल जाँचें।",
-    "north": "ऊपर उत्तर है। स्क्रीन को उत्तर की ओर रखें।",
-    "flat": "उपकरण समतल रखें। लाल सुई लक्ष्य दिखाती है।",
+    "enableCompass": "कंपास चालू करने के लिए टैप करें",
+    "noHeading": "दिशा नहीं मिली। फिर से टैप करें।",
+    "arrow": "तीर साझा की गई जगह की ओर इशारा करता है।",
     "wait": "स्थान खोज रहे हैं…",
     "invalid": "QR फ़ोटो, लिंक या निर्देशांक जाँचें।",
     "unsupported": "ब्राउज़र में HTTPS से खोलें।",
@@ -1190,8 +1227,9 @@ const messages = {
     "private": "শুধু বিশ্বস্ত ব্যক্তিকে পাঠান।",
     "portable": "মিলনের কম্পাস আছে এমন কাউকে কোড পাঠান।",
     "near": "ত্রুটির সীমার মধ্যে। চারপাশ দেখুন বা সিগন্যাল পরীক্ষা করুন।",
-    "north": "উপরে উত্তর। পর্দার উপর দিক উত্তরমুখী করুন।",
-    "flat": "সমতল রাখুন। লাল কাঁটা লক্ষ্য দেখায়।",
+    "enableCompass": "কম্পাস চালু করতে ট্যাপ করুন",
+    "noHeading": "দিক পাওয়া যায়নি। আবার ট্যাপ করুন।",
+    "arrow": "তীরটি শেয়ার করা অবস্থানের দিক দেখায়।",
     "wait": "অবস্থান খোঁজা হচ্ছে…",
     "invalid": "QR ছবি, লিংক বা স্থানাঙ্ক দেখুন।",
     "unsupported": "ব্রাউজারে HTTPS দিয়ে খুলুন।",
@@ -1246,8 +1284,9 @@ const messages = {
     "private": "Bagikan hanya kepada orang tepercaya.",
     "portable": "Kirim kode ke pengguna Kompas pertemuan.",
     "near": "Dalam batas galat. Lihat sekitar atau periksa sinyal.",
-    "north": "Utara di atas. Arahkan bagian atas layar ke utara.",
-    "flat": "Pegang mendatar. Jarum merah menunjuk tujuan.",
+    "enableCompass": "Ketuk untuk mengaktifkan kompas",
+    "noHeading": "Arah tidak tersedia. Ketuk untuk mencoba lagi.",
+    "arrow": "Panah mengarah ke lokasi yang dibagikan.",
     "wait": "Mencari lokasi…",
     "invalid": "Periksa foto QR, tautan, atau koordinat.",
     "unsupported": "Buka lewat HTTPS di browser.",
@@ -1302,8 +1341,9 @@ const messages = {
     "private": "Chỉ chia sẻ với người đáng tin.",
     "portable": "Gửi mã cho người có La bàn hẹn gặp.",
     "near": "Trong phạm vi sai số. Nhìn quanh hoặc kiểm tra tín hiệu.",
-    "north": "Bắc ở trên. Hướng đầu màn hình về phía bắc.",
-    "flat": "Giữ nằm ngang. Kim đỏ chỉ đến đích.",
+    "enableCompass": "Chạm để bật la bàn",
+    "noHeading": "Không có hướng. Chạm để thử lại.",
+    "arrow": "Mũi tên chỉ về vị trí được chia sẻ.",
     "wait": "Đang định vị…",
     "invalid": "Kiểm tra ảnh QR, liên kết hoặc tọa độ.",
     "unsupported": "Mở trong trình duyệt qua HTTPS.",
@@ -1358,8 +1398,9 @@ const messages = {
     "private": "แชร์กับคนที่ไว้ใจเท่านั้น",
     "portable": "ส่งรหัสให้คนที่มี เข็มทิศนัดพบ",
     "near": "อยู่ในระยะคลาดเคลื่อน มองรอบตัวหรือตรวจสัญญาณ",
-    "north": "ทิศเหนืออยู่ด้านบน หันด้านบนของหน้าจอไปทางเหนือ",
-    "flat": "ถือเครื่องในแนวราบ เข็มแดงชี้ไปยังเป้าหมาย",
+    "enableCompass": "แตะเพื่อเปิดเข็มทิศ",
+    "noHeading": "ไม่ทราบทิศทาง แตะเพื่อลองอีกครั้ง",
+    "arrow": "ลูกศรชี้ไปยังตำแหน่งที่แชร์",
     "wait": "กำลังหาตำแหน่ง…",
     "invalid": "ตรวจรูป QR ลิงก์ หรือพิกัด",
     "unsupported": "เปิดผ่าน HTTPS ในเบราว์เซอร์",
@@ -3715,12 +3756,25 @@ function course(from, to) {
 }
 
 function compassHeading(event, angle) {
-  const ios = event.webkitCompassHeading;
-  if (Number.isFinite(ios) && ios >= 0 && !(event.webkitCompassAccuracy < 0))
-    return wrap(ios + angle);
-  if ((event.absolute || event.type === 'deviceorientationabsolute') && Number.isFinite(event.alpha))
-    return wrap(360 - event.alpha + angle);
-  return null;
+  const {webkitCompassHeading:ios, webkitCompassAccuracy:accuracy, alpha, beta, gamma} = event;
+  let azimuth;
+  if (Number.isFinite(ios)) {
+    if (ios < 0 || ios >= 360 || accuracy < 0 || accuracy > 45) return null;
+    azimuth = ios;
+  } else if ((event.absolute || event.type === 'deviceorientationabsolute') && Number.isFinite(alpha)) {
+    azimuth = -alpha;
+  } else return null;
+
+  // Level the screen by the shortest rotation to face up. For W3C Z-X-Y
+  // angles the remaining yaw is alpha + atan2(sin b sin g, cos b + cos g).
+  // On iOS the north reference comes from Core Location, not relative alpha.
+  let tilt = 0;
+  if (Number.isFinite(beta) && Number.isFinite(gamma)) {
+    const rad = Math.PI / 180, b = beta * rad, g = gamma * rad;
+    if (Math.cos(b) * Math.cos(g) < -0.05) return null;
+    tilt = Math.atan2(Math.sin(b)*Math.sin(g), Math.cos(b)+Math.cos(g)) / rad;
+  }
+  return wrap(azimuth - tilt + angle);
 }
 
 if (typeof module !== 'undefined') module.exports = {pointText, readPoint, validPoint, course, compassHeading};
@@ -3733,22 +3787,28 @@ const show = (id, visible) => { el(id).toggleAttribute('hidden',!visible); };
 const storageKey = 'webFindMe.language';
 const language = el('language');
 
-// Reserve scroll space only while the keyboard covers the bottom of the page.
+// Safari can pan the visual viewport after its keyboard resize. Leave manual
+// document scrolling alone and refit only when the visible frame changes.
 if (window.visualViewport) {
   const view = window.visualViewport;
   const field = el('input');
-  let frame;
+  let frame, offset = view.offsetTop;
   function fitInput() {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      const editing = document.activeElement === field && view.scale === 1;
+      const editing = document.activeElement === field;
+      document.body.toggleAttribute('data-editing',editing);
       const covered = editing ? innerHeight - view.height : 0;
       document.documentElement.style.paddingBottom = covered > 1 ? covered + 'px' : '';
+      document.body.style.minHeight = covered > 1 ? view.height + 'px' : '';
       // A keyboard can also resize both viewports. No spacer is needed
       // then, but the focused field can still be outside the visible area.
       if (!editing) return;
       const row = el('paste').getBoundingClientRect();
-      const area = row.height + 16 <= view.height ? row : field.getBoundingClientRect();
+      const error = el('status');
+      const end = error.textContent ? error.getBoundingClientRect().bottom : row.bottom;
+      const area = end-row.top+16 <= view.height ? {top:row.top,bottom:end}
+        : row.height + 16 <= view.height ? row : field.getBoundingClientRect();
       const top = view.offsetTop + 8, bottom = view.offsetTop + view.height - 8;
       if (area.bottom > bottom) window.scrollBy(0, area.bottom - bottom);
       else if (area.top < top) window.scrollBy(0, area.top - top);
@@ -3756,8 +3816,20 @@ if (window.visualViewport) {
   }
   field.addEventListener('focus', fitInput);
   field.addEventListener('blur', fitInput);
+  field.addEventListener('input', fitInput);
+  // Keep the keyboard and button in place until the tap becomes a click.
+  for (const button of [el('submitPoint'),el('back')]) {
+    button.addEventListener('pointerdown',event=>{
+      if (document.activeElement === field) event.preventDefault();
+    });
+  }
+  el('paste').addEventListener('submit',fitInput);
   window.addEventListener('resize', fitInput);
   view.addEventListener('resize', fitInput);
+  view.addEventListener('scroll',()=>{
+    if (offset !== view.offsetTop && document.activeElement === field) fitInput();
+    offset = view.offsetTop;
+  });
 }
 
 const dialog = document.querySelector('dialog');
@@ -3771,6 +3843,7 @@ const video = el('preview');
 let stream, frameTimer, startupTimer;
 let t, mode = 'home', note = '', target, fix, payload = '', watch, timer, heading = null;
 let session = 0, rotation = 0, pointer = 0;
+let compassState = 'idle', compassTimer, compassRun = 0;
 
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
@@ -3815,13 +3888,12 @@ function engrave() {
   }
   for (let i=0; i<360; i+=2) {
     const major = i%30 === 0, mid = i%10 === 0;
-    draw('scale','path',{d:'M0 -164v'+(major ? 18 : mid ? 12 : 6),
-      transform:'rotate('+i+')', stroke:i===0 ? '#da5029' : mid ? '#434741' : '#999b92',
+    draw('ticks','path',{d:'M0 -164v'+(major ? 16 : mid ? 10 : 5),
+      transform:'rotate('+i+')', stroke:mid ? '#787a72' : '#b1b1a8',
       'stroke-width': major ? 2.6 : mid ? 1.8 : 1});
-    if (major) {
+    if (i%90 === 0) {
       const a = i*Math.PI/180;
-      draw('scale','text',{x:128*Math.sin(a), y:-128*Math.cos(a)+(i%90 ? 4 : 9),
-        class:i%90 ? 'degree' : i ? '' : 'north'}, i%90 ? i : 'NESW'[i/90]);
+      draw('scale','text',{x:132*Math.sin(a), y:-132*Math.cos(a)+8}, 'NESW'[i/90]);
     }
   }
   // Faint contour lines only at the edges of the paper.
@@ -3841,13 +3913,18 @@ function engrave() {
 function aim() {
   const active = mode === 'active' && fix;
   const route = active && course(fix,target);
-  const north = active ? -(heading ?? 0) : 0;
-  const direction = active ? north+route.bearing : 32;
+  const valid = heading !== null;
+  el('scale').style.visibility = valid ? 'visible' : 'hidden';
+  el('needle').style.visibility = valid && active && !route.uncertain ? 'visible' : 'hidden';
+  if (!valid) return;
+  const north = -heading;
   rotation += wrap(north-rotation+180)-180;
-  pointer += wrap(direction-pointer+180)-180;
   el('scale').style.transform = 'rotate('+rotation+'deg)';
+  for (const label of el('scale').children) label.style.transform = 'rotate('+(-rotation)+'deg)';
+  el('ticks').style.transform = 'rotate('+rotation+'deg)';
+  if (!active || route.uncertain) return;
+  pointer += wrap(north+route.bearing-pointer+180)-180;
   el('needle').style.transform = 'rotate('+pointer+'deg)';
-  el('needle').style.visibility = mode === 'home' || (active && !route.uncertain) ? 'visible' : 'hidden';
 }
 
 function render() {
@@ -3860,7 +3937,12 @@ function render() {
   show('scan',mode==='entry');
   show('viewfinder',mode==='scanning');
   show('guidance',mode==='scanning');
-  show('dial',!sending && mode!=='entry' && mode!=='scanning');
+  const compassButton = (mode==='home' || active) && heading===null;
+  show('enableCompass',compassButton);
+  el('enableCompass').textContent = compassState==='idle' ? t.enableCompass
+    : compassState==='pending' ? '…' : t.noHeading;
+  el('enableCompass').disabled = compassState==='pending';
+  show('dial',mode!=='entry' && mode!=='scanning');
   show('qr',sending);
   show('point',mode!=='home' && mode!=='entry' && mode!=='scanning');
   show('actions',sending);
@@ -3882,8 +3964,8 @@ function render() {
     const distance = route.distance < 1000 ? Math.round(route.distance)+' m' : (route.distance/1000).toFixed(2)+' km';
     el('title').textContent = '≈ '+distance;
     el('title').dir = 'ltr';
-    el('coords').textContent = (route.uncertain ? '' : Math.round(route.bearing)%360+'° · ')+'±'+route.uncertainty+' m';
-    el('details').textContent = route.uncertain ? t.near : heading===null ? t.north : t.flat;
+    el('coords').textContent = '±'+route.uncertainty+' m';
+    el('details').textContent = route.uncertain ? t.near : heading===null ? t.enableCompass : t.arrow;
   } else el('title').removeAttribute('dir');
   aim();
 }
@@ -3900,9 +3982,8 @@ function stop() {
   if (watch !== undefined) navigator.geolocation.clearWatch(watch);
   watch = undefined;
   clearTimeout(timer);
-  window.removeEventListener('deviceorientationabsolute', orient);
-  window.removeEventListener('deviceorientation', orient);
-  heading = fix = null;
+  stopCompass();
+  fix = null;
   payload = el('manual').value = '';
   show('manual',false);
   el('qr').width = 1;
@@ -3917,6 +3998,7 @@ function home() {
   target = null;
   el('input').value = '';
   enter('home');
+  listen(false);
 }
 function loadPoint(text) {
   stop();
@@ -3932,10 +4014,11 @@ function handleLink() {
   loadPoint(hash);
 }
 window.addEventListener('hashchange',handleLink);
-window.addEventListener('pagehide',home);
+window.addEventListener('pagehide',()=>{ home(); stopCompass(); });
+window.addEventListener('pageshow',event=>{ if (event.persisted) listen(false); });
 el('back').onclick = () => mode === 'scanning' ? closeScanner() : home();
 el('send').onclick = el('retry').onclick = el('refresh').onclick = el('start').onclick = locate;
-el('find').onclick = () => enter('entry');
+el('find').onclick = () => { stopCompass(); enter('entry'); };
 el('paste').onsubmit = event => {
   event.preventDefault();
   const value = el('input').value;
@@ -3945,29 +4028,76 @@ el('paste').onsubmit = event => {
   locate();
 };
 
+function stopCompass() {
+  compassRun++;
+  clearTimeout(compassTimer);
+  window.removeEventListener('deviceorientationabsolute',orient);
+  window.removeEventListener('deviceorientation',orient);
+  compassState = 'idle';
+  heading = null;
+}
+function noHeading() {
+  clearTimeout(compassTimer);
+  if (compassState==='unavailable') return;
+  heading = null;
+  compassState = 'unavailable';
+  render();
+}
 function orient(event) {
+  // Chrome can emit relative and absolute events concurrently.
+  if (event.type==='deviceorientation' && !event.absolute && event.webkitCompassHeading == null) return;
   const next = compassHeading(event,window.screen.orientation?.angle ?? window.orientation ?? 0);
-  if (next === null) return;
+  if (next === null) {
+    if (heading!==null) noHeading();
+    return;
+  }
   const first = heading === null;
   heading = next;
-  if (mode === 'active') first ? render() : aim();
+  compassState = 'ready';
+  clearTimeout(compassTimer);
+  compassTimer = setTimeout(noHeading,5000);
+  first ? render() : aim();
 }
-async function listen(id) {
-  try {
-    if (typeof window.DeviceOrientationEvent?.requestPermission === 'function' &&
-      await window.DeviceOrientationEvent.requestPermission() !== 'granted') return;
-    if (id !== session) return;
-    window.addEventListener('deviceorientationabsolute',orient);
-    window.addEventListener('deviceorientation',orient);
-  } catch { /* North-up fallback. */ }
+async function listen(request) {
+  if (document.hidden) return;
+  const run = ++compassRun;
+  if (request) {
+    window.removeEventListener('deviceorientationabsolute',orient);
+    window.removeEventListener('deviceorientation',orient);
+    compassState = 'pending';
+    render();
+    try {
+      if (typeof window.DeviceOrientationEvent?.requestPermission === 'function' &&
+          await window.DeviceOrientationEvent.requestPermission() !== 'granted') {
+        if (run===compassRun) noHeading();
+        return;
+      }
+    } catch {
+      if (run===compassRun) noHeading();
+      return;
+    }
+    if (run!==compassRun) return;
+    clearTimeout(compassTimer);
+    compassTimer = setTimeout(noHeading,4000);
+  }
+  window.addEventListener('deviceorientationabsolute',orient);
+  window.addEventListener('deviceorientation',orient);
 }
+el('enableCompass').onclick = () => listen(true);
 
 function locate() {
+  const knownHeading = heading;
   stop();
   const id = session;
   enter('waiting');
   if (!navigator.geolocation || !window.isSecureContext) return enter('error','unsupported');
-  if (target) listen(id);
+  listen(knownHeading===null);
+  if (knownHeading!==null) {
+    heading = knownHeading;
+    compassState = 'ready';
+    compassTimer = setTimeout(noHeading,5000);
+    render();
+  }
   const fail = error => {
     if (session !== id) return;
     stop();
@@ -4022,6 +4152,10 @@ function closeScanner(message = '') {
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && mode === 'scanning') closeScanner();
+  if (document.hidden) {
+    stopCompass();
+    render();
+  } else if (['home','active','waiting','sent'].includes(mode)) listen(false);
 });
 document.addEventListener('keydown', event => {
   if (mode === 'scanning' && event.key === 'Escape') closeScanner();

@@ -30,7 +30,7 @@ select { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
 #help { font:600 17px system-ui }
 #help::after { content:""; position:absolute; border:1.8px solid; border-radius:50%; width:19px; height:19px }
 main { flex:1; position:relative; margin:auto; width:min(100%,490px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(22px,4.4svh,44px); text-align:center; padding:24px 0 max(12px,3svh); overflow-wrap:anywhere }
-#instrument { width:min(85vw,45svh,422px); flex:none; display:grid; place-items:center }
+#instrument { width:min(85vw,45svh,422px); flex:none; display:grid; place-items:center; position:relative }
 #dial {
   width:100%; aspect-ratio:1; border-radius:50%; position:relative; padding:3.6%;
   background:linear-gradient(158deg,#fffefa 15%,#eceae2 54%,#c8c6bd 97%);
@@ -45,11 +45,16 @@ main { flex:1; position:relative; margin:auto; width:min(100%,490px); display:fl
 .face,.hand { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
 .track,.smallTrack { stroke:#cecabd; fill:none; stroke-width:.8 }
 .smallTrack { stroke-dasharray:1 4 }
-.face text { fill:#414644; font:650 25px system-ui; text-anchor:middle }
-.face .degree { font:500 12px system-ui; fill:#777970 }
-.face .north { fill:var(--warm) }
+.face text { fill:#696d66; font:600 23px system-ui; text-anchor:middle; transform-box:fill-box; transform-origin:center }
 .hand { filter:drop-shadow(1px 4px 3px #35260942) }
-#needle,#scale { transform-origin:0 0 }
+#needle,#scale,#ticks { transform-origin:0 0 }
+#enableCompass {
+  position:absolute; inset:0; width:100%; border-radius:50%; padding:0 19%;
+  background:radial-gradient(circle,#fcfbf5 39%,transparent 43%); color:#286565;
+  font:600 clamp(14px,2svh,17px)/1.4 system-ui,sans-serif; overflow-wrap:anywhere;
+}
+#enableCompass:active { color:#184445 }
+#enableCompass:disabled { cursor:wait }
 .pivot,.pivot:before,.pivot:after { position:absolute; inset:44%; border-radius:50%; box-shadow:0 2px 4px #29281555; background:linear-gradient(140deg,#fff 5%,#b3b4ae 58%,#878a84) }
 .pivot:before { content:""; inset:9%; background:linear-gradient(125deg,#666966,#242724 72%) }
 .pivot:after { content:""; inset:33%; background:linear-gradient(150deg,#fff,#b5b6aa) }
@@ -74,7 +79,16 @@ main { flex:1; position:relative; margin:auto; width:min(100%,490px); display:fl
 h1,h2,h3,p { margin:0 }
 h1 { font-size:clamp(24px,4svh,38px); letter-spacing:-.025em }
 #scan { width:min(28vw,17svh); color:var(--warm); stroke-width:4 }
-#qr { width:min(100%,35svh); height:auto; border-radius:6%; box-shadow:0 6px 22px #48351f1a; image-rendering:pixelated }
+body[data-screen="sent"] #instrument { width:min(90vw,50svh,452px) }
+body[data-screen="sent"] #scale { scale:1.11 }
+body[data-screen="sent"] #ticks { scale:1.02 }
+body[data-screen="sent"] #ticks path { stroke:#b9b9ae }
+body[data-screen="sent"] .face text { font-size:18px; paint-order:stroke; stroke:#faf9f1; stroke-width:5px }
+body[data-screen="sent"] main { padding-block:6px; gap:16px }
+body[data-screen="sent"] #point { gap:5px }
+body[data-screen="sent"] #actions { gap:6px }
+body[data-screen="sent"] #back { margin-top:0 }
+#qr { position:absolute; width:51%; height:auto; border-radius:5%; box-shadow:0 3px 10px #48351f1a; image-rendering:pixelated }
 #entry,#point { display:grid; gap:12px }
 #entry { gap:22px }
 #paste { display:grid; gap:12px }
@@ -107,7 +121,7 @@ pre { white-space:pre-wrap; text-align:left }
   main { flex-direction:row; width:min(100%,1000px); gap:6vw }
   #instrument,body[data-screen="active"] #instrument { width:min(39vw,65svh,416px) }
   .panel { width:min(46vw,440px) }
-  #qr { width:96% }
+  body[data-screen="sent"] #instrument { width:min(41vw,80svh,438px) }
   #scan { width:44% }
   #home .key { font-size:clamp(16px,2.3vw,20px) }
 }
@@ -130,11 +144,21 @@ pre { white-space:pre-wrap; text-align:left }
   .privacy { font-size:13px }
 }
 @media(prefers-reduced-motion:no-preference) {
-  body[data-screen="active"] #scale,body[data-screen="active"] #needle { transition:transform .16s linear }
+  #scale,#scale text,#ticks,#needle { transition:transform .12s linear }
 }
 #camera, #submitPoint { display:flex; align-items:center; justify-content:center; gap:10px }
 #camera svg, #submitPoint svg { width:25px; flex:none; stroke-width:1.9 }
 .inputRow { display:grid; grid-template-columns:minmax(0,1fr) 54px; gap:10px; align-items:center }
+#input { font-size:16px }
+@media (pointer:coarse), (max-width:900px), (max-height:480px) {
+  body[data-editing][data-screen="entry"] :is(#instrument,#entry h1,#camera,#photo) { display:none }
+  body[data-editing][data-screen="entry"] main {
+    flex-direction:column; justify-content:flex-start; padding-block:12px;
+  }
+  body[data-editing] .panel { width:min(100%,490px) }
+  body[data-editing] #paste { gap:6px }
+  body[data-editing] #paste label { min-height:0 }
+}
 #submitPoint { min-height:48px; border-radius:13px }
 [dir="rtl"] #submitPoint svg { transform:scaleX(-1) }
 #paste label { display:grid; align-items:center; min-height:2.9em }
