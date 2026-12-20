@@ -70,3 +70,7 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
 在專案根目錄執行 `node tools/preview.mjs 4293` 開啟 [本機預覽](http://127.0.0.1:4293/?lang=zh-TW)。另開終端執行 `node tools/demo.mjs` 點輸出連結可模擬步行，僅本機，不納入 App。執行 `node tools/demo.mjs 4292 --camera` 可在 [掃描模擬](http://127.0.0.1:4292/?lang=zh-TW) 試跑合成鏡頭與步行。預覽網址不能跨裝置。
 
 GitHub 已設定英文 About 與 Website。正式站有自動入口、18 個語系、canonical、hreflang 與 sitemap.xml。未提供本專案的 GoatCounter 或 Search Console 資料，未啟用統計、驗證或提交網站地圖。以 node tools/publish.mjs 發布，核對 git rev-parse HEAD、git ls-remote origin refs/heads/main、gh api repos/peterkuo/webFindMe/pages/builds/latest、線上版號、單檔與分享連結。後續版本依遠端遞增。
+
+## v012 · 直接更名
+
+- webFindMe 移至 [find-me](https://peterkuo.github.io/find-me/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。

@@ -8,9 +8,9 @@ const { pointText, readPoint, course, compassHeading } = createRequire(import.me
 const point = {latitude:25.033, longitude:121.5654, accuracy:5, time:1797582157000};
 
 test('point fragments exclude private query strings and local paths',()=>{
-  for (const page of ['https://example.org/webFindMe/?foo=bar#old','http://127.0.0.1:4173/','file:///folder/my-copy.html']) {
+  for (const page of ['https://example.org/find-me/?foo=bar#old','http://127.0.0.1:4173/','file:///folder/my-copy.html']) {
     const text = pointText(point,page);
-    assert.equal(text.split('#')[0],page.startsWith('https')?'https://example.org/webFindMe/':'webFindMe ');
+    assert.equal(text.split('#')[0],page.startsWith('https')?'https://example.org/find-me/':'webFindMe ');
     assert.deepEqual(readPoint(text),point);
     assert.deepEqual(readPoint(text.slice(text.indexOf('#'))),point);
   }
@@ -174,7 +174,7 @@ function fakeCamera() {
 }
 
 test('offline camera ignores other QR codes, reads HTTPS and portable codes, releases before GPS',async()=>{
-  for (const base of ['https://peterkuo.github.io/webFindMe/','file:///test.html']) {
+  for (const base of ['https://peterkuo.github.io/find-me/','file:///test.html']) {
     const {nodes,geo,mode,options,calls,next,track,timers}=fakeCamera();
     assert.equal(options.length,0);
     await nodes.camera.onclick();
@@ -184,7 +184,7 @@ test('offline camera ignores other QR codes, reads HTTPS and portable codes, rel
     assert.deepEqual(calls[0],[280,0,720,720,0,0,600,600]);
     next('https://example.com/');
     assert.equal(mode(),'scanning');
-    assert.match(nodes.guidance.textContent,/webFindMe/);
+    assert.match(nodes.guidance.textContent,/Meetup compass/);
     nodes.preview.videoWidth=720;
     nodes.preview.videoHeight=1280;
     next(pointText(point,base));

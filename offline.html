@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f5f3ec">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Share a location by QR code or link. Use a pocket compass and distance to find the meeting point, even offline.">
-  <title>webFindMe</title>
+  <title>Meetup compass</title>
   <meta name="apple-mobile-web-app-title" content="Meetup compass">
   <meta name="application-name" content="Meetup compass">
   <meta name="robots" content="noindex">
@@ -364,7 +364,7 @@ THE SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v011';
+const RELEASE = 'v012';
 </script>
 <script>
 'use strict';
@@ -404,7 +404,7 @@ const messages = {
     "stop": "Stop",
     "unknown": "Time and accuracy unknown",
     "private": "Only share with people you trust.",
-    "portable": "Share this code with someone who has webFindMe.",
+    "portable": "Share this code with someone who has Meetup compass.",
     "near": "Within GPS uncertainty. Look around or check the signal.",
     "north": "North is up. Align the screen with north.",
     "flat": "Hold flat. Red points toward the saved point.",
@@ -421,10 +421,10 @@ const messages = {
     "camera": "Scan QR code",
     "opening": "Opening camera…",
     "aim": "Center the location QR code in the frame.",
-    "wrongQR": "This isn’t a location. Scan a webFindMe code.",
+    "wrongQR": "This isn’t a location. Scan a Meetup compass code.",
     "cameraBlocked": "Allow camera access in your browser or choose a photo.",
     "cameraError": "Camera unavailable. Try a QR photo or paste a code.",
-    "howScan": "To scan offline, open webFindMe on both devices before going offline. Tap Scan QR code and allow the camera. Frames stay on your device."
+    "howScan": "To scan offline, open Meetup compass on both devices before going offline. Tap Scan QR code and allow the camera. Frames stay on your device."
   },
   "zh-TW": {
     "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
@@ -460,7 +460,7 @@ const messages = {
     "stop": "停止尋找",
     "unknown": "時間與誤差未知",
     "private": "只傳給你信任的人",
-    "portable": "請把位置碼傳給有 webFindMe 的人",
+    "portable": "請把位置碼傳給有 集合指南針 的人",
     "near": "已在定位誤差範圍內，請環顧四周或確認訊號",
     "north": "北方朝上，請將螢幕上緣對準北方",
     "flat": "請平拿裝置，紅針指向對方報的位置",
@@ -477,10 +477,10 @@ const messages = {
     "camera": "掃描 QR Code",
     "opening": "正在開啟相機…",
     "aim": "將對方的位置 QR Code 對準框內",
-    "wrongQR": "這不是位置碼，請掃描 webFindMe 的位置 QR Code",
+    "wrongQR": "這不是位置碼，請掃描 集合指南針 的位置 QR Code",
     "cameraBlocked": "請在瀏覽器允許使用相機，或改選照片。",
     "cameraError": "相機無法使用，請改選照片或貼上位置碼。",
-    "howScan": "離線前，兩支手機都先開啟 webFindMe。按「掃描 QR Code」並允許使用相機，對準對方的螢幕即可。影像只在本機辨識。"
+    "howScan": "離線前，兩支手機都先開啟 集合指南針。按「掃描 QR Code」並允許使用相機，對準對方的螢幕即可。影像只在本機辨識。"
   },
   "zh-CN": {
     "browserUpdates": "浏览器每次打开时自动检查并更新。",
@@ -516,7 +516,7 @@ const messages = {
     "stop": "停止寻找",
     "unknown": "时间与误差未知",
     "private": "只发给你信任的人",
-    "portable": "请把位置码发给有 webFindMe 的人",
+    "portable": "请把位置码发给有 集合指南针 的人",
     "near": "已在定位误差范围内，请环顾四周或确认信号",
     "north": "北方朝上，请将屏幕上缘对准北方",
     "flat": "请平放设备，红针指向对方发的位置",
@@ -533,10 +533,10 @@ const messages = {
     "camera": "扫描二维码",
     "opening": "正在打开相机…",
     "aim": "将对方的位置二维码对准框内",
-    "wrongQR": "请扫描 webFindMe 的位置二维码",
+    "wrongQR": "请扫描 集合指南针 的位置二维码",
     "cameraBlocked": "请在浏览器中允许使用相机，或选择照片。",
     "cameraError": "相机不可用，请选择照片或粘贴位置码。",
-    "howScan": "离线前，两部手机都先打开 webFindMe。点“扫描二维码”并允许使用相机，对准对方的屏幕。图像仅在本机识别。"
+    "howScan": "离线前，两部手机都先打开 集合指南针。点“扫描二维码”并允许使用相机，对准对方的屏幕。图像仅在本机识别。"
   },
   "ja": {
     "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
@@ -572,7 +572,7 @@ const messages = {
     "stop": "停止",
     "unknown": "時刻と精度は不明",
     "private": "信頼できる人だけに送ってください",
-    "portable": "webFindMe を持つ人にコードを送ってください",
+    "portable": "待ち合わせコンパス を持つ人にコードを送ってください",
     "near": "測位誤差の範囲内です。周囲や電波を確認してください",
     "north": "上が北です。画面上部を北に向けてください",
     "flat": "水平に持つと赤い針が目的地を示します",
@@ -589,10 +589,10 @@ const messages = {
     "camera": "QRコードをスキャン",
     "opening": "カメラを起動中…",
     "aim": "位置情報のQRコードを枠内に入れてください",
-    "wrongQR": "webFindMe の位置情報のQRコードを読み取ってください",
+    "wrongQR": "待ち合わせコンパス の位置情報のQRコードを読み取ってください",
     "cameraBlocked": "カメラを許可するか、写真を選んでください。",
     "cameraError": "カメラを使えません。写真を選ぶかコードを貼り付けてください。",
-    "howScan": "オフラインになる前に両方の端末で webFindMe を開きます。QRコードのスキャンを押してカメラを許可します。映像は端末内で処理されます。"
+    "howScan": "オフラインになる前に両方の端末で 待ち合わせコンパス を開きます。QRコードのスキャンを押してカメラを許可します。映像は端末内で処理されます。"
   },
   "ko": {
     "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
@@ -628,7 +628,7 @@ const messages = {
     "stop": "중지",
     "unknown": "시간과 정확도 미상",
     "private": "신뢰하는 사람에게만 공유하세요",
-    "portable": "webFindMe 사용자에게 코드를 보내세요",
+    "portable": "만남 나침반 사용자에게 코드를 보내세요",
     "near": "위치 오차 범위입니다. 주위와 신호를 확인하세요",
     "north": "위가 북쪽입니다. 화면 위쪽을 북쪽으로 맞추세요",
     "flat": "기기를 수평으로 잡으세요. 빨간 바늘이 목적지를 가리킵니다",
@@ -645,10 +645,10 @@ const messages = {
     "camera": "QR 코드 스캔",
     "opening": "카메라 여는 중…",
     "aim": "위치 QR 코드를 테두리 안에 맞추세요",
-    "wrongQR": "webFindMe 위치 QR 코드를 스캔하세요",
+    "wrongQR": "만남 나침반 위치 QR 코드를 스캔하세요",
     "cameraBlocked": "브라우저에서 카메라를 허용하거나 사진을 선택하세요.",
     "cameraError": "카메라를 사용할 수 없습니다. 사진을 선택하거나 코드를 붙여넣으세요.",
-    "howScan": "오프라인이 되기 전에 두 기기에서 webFindMe를 여세요. QR 코드 스캔을 누르고 카메라를 허용하세요. 영상은 기기에서만 처리됩니다."
+    "howScan": "오프라인이 되기 전에 두 기기에서 만남 나침반를 여세요. QR 코드 스캔을 누르고 카메라를 허용하세요. 영상은 기기에서만 처리됩니다."
   },
   "es": {
     "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
@@ -684,7 +684,7 @@ const messages = {
     "stop": "Detener",
     "unknown": "Hora y precisión desconocidas",
     "private": "Comparte solo con personas de confianza.",
-    "portable": "Envía el código a quien tenga webFindMe.",
+    "portable": "Envía el código a quien tenga Brújula de encuentro.",
     "near": "Dentro del margen de error. Mira alrededor o revisa la señal.",
     "north": "Norte arriba. Orienta la pantalla al norte.",
     "flat": "Mantén el dispositivo horizontal. La aguja roja indica el destino.",
@@ -701,10 +701,10 @@ const messages = {
     "camera": "Escanear QR",
     "opening": "Abriendo cámara…",
     "aim": "Centra el QR de ubicación en el marco.",
-    "wrongQR": "Escanea un QR de ubicación de webFindMe.",
+    "wrongQR": "Escanea un QR de ubicación de Brújula de encuentro.",
     "cameraBlocked": "Permite la cámara en el navegador o elige una foto.",
     "cameraError": "Cámara no disponible. Elige una foto o pega el código.",
-    "howScan": "Abre webFindMe en ambos equipos antes de perder la conexión. Pulsa Escanear QR y permite la cámara. Las imágenes se procesan en tu dispositivo."
+    "howScan": "Abre Brújula de encuentro en ambos equipos antes de perder la conexión. Pulsa Escanear QR y permite la cámara. Las imágenes se procesan en tu dispositivo."
   },
   "pt": {
     "browserUpdates": "O navegador procura atualizações ao abrir a página.",
@@ -740,7 +740,7 @@ const messages = {
     "stop": "Parar",
     "unknown": "Hora e precisão desconhecidas",
     "private": "Partilhe apenas com quem confia.",
-    "portable": "Envie o código a quem tem webFindMe.",
+    "portable": "Envie o código a quem tem Bússola de encontro.",
     "near": "Dentro da margem de erro. Olhe em volta ou verifique o sinal.",
     "north": "Norte no topo. Alinhe a tela ao norte.",
     "flat": "Mantenha na horizontal. A agulha vermelha aponta para o destino.",
@@ -757,10 +757,10 @@ const messages = {
     "camera": "Ler código QR",
     "opening": "A abrir a câmara…",
     "aim": "Centre o QR do local no quadro.",
-    "wrongQR": "Leia um QR de localização do webFindMe.",
+    "wrongQR": "Leia um QR de localização do Bússola de encontro.",
     "cameraBlocked": "Permita a câmara no navegador ou escolha uma foto.",
     "cameraError": "Câmara indisponível. Escolha uma foto ou cole o código.",
-    "howScan": "Abra o webFindMe nos dois dispositivos antes de ficar sem rede. Toque em Ler código QR e permita a câmara. As imagens são processadas no dispositivo."
+    "howScan": "Abra o Bússola de encontro nos dois dispositivos antes de ficar sem rede. Toque em Ler código QR e permita a câmara. As imagens são processadas no dispositivo."
   },
   "fr": {
     "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
@@ -796,7 +796,7 @@ const messages = {
     "stop": "Arrêter",
     "unknown": "Heure et précision inconnues",
     "private": "Partagez seulement avec des proches de confiance.",
-    "portable": "Envoyez le code à une personne ayant webFindMe.",
+    "portable": "Envoyez le code à une personne ayant Boussole de rencontre.",
     "near": "Dans la marge d’erreur. Regardez autour de vous ou vérifiez le signal.",
     "north": "Nord en haut. Orientez l’écran vers le nord.",
     "flat": "Tenez à plat. L’aiguille rouge pointe vers la cible.",
@@ -813,10 +813,10 @@ const messages = {
     "camera": "Scanner un QR",
     "opening": "Ouverture de la caméra…",
     "aim": "Centrez le QR du lieu dans le cadre.",
-    "wrongQR": "Scannez un QR de position webFindMe.",
+    "wrongQR": "Scannez un QR de position Boussole de rencontre.",
     "cameraBlocked": "Autorisez la caméra dans le navigateur ou choisissez une photo.",
     "cameraError": "Caméra indisponible. Choisissez une photo ou collez un code.",
-    "howScan": "Ouvrez webFindMe sur les deux appareils avant de passer hors ligne. Appuyez sur Scanner un QR et autorisez la caméra. Les images restent sur votre appareil."
+    "howScan": "Ouvrez Boussole de rencontre sur les deux appareils avant de passer hors ligne. Appuyez sur Scanner un QR et autorisez la caméra. Les images restent sur votre appareil."
   },
   "de": {
     "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
@@ -852,7 +852,7 @@ const messages = {
     "stop": "Stopp",
     "unknown": "Zeit und Genauigkeit unbekannt",
     "private": "Nur mit vertrauten Personen teilen.",
-    "portable": "Code an jemanden mit webFindMe senden.",
+    "portable": "Code an jemanden mit Treffpunkt-Kompass senden.",
     "near": "Im Fehlerbereich. Umgebung und Signal prüfen.",
     "north": "Norden ist oben. Bildschirm nach Norden ausrichten.",
     "flat": "Gerät flach halten. Die rote Nadel zeigt zum Ziel.",
@@ -869,10 +869,10 @@ const messages = {
     "camera": "QR-Code scannen",
     "opening": "Kamera startet…",
     "aim": "Orts-QR-Code im Rahmen zentrieren.",
-    "wrongQR": "Bitte einen Orts-QR-Code von webFindMe scannen.",
+    "wrongQR": "Bitte einen Orts-QR-Code von Treffpunkt-Kompass scannen.",
     "cameraBlocked": "Kamera im Browser erlauben oder Foto wählen.",
     "cameraError": "Kamera nicht verfügbar. Foto wählen oder Code einfügen.",
-    "howScan": "Vor dem Offlinebetrieb webFindMe auf beiden Geräten öffnen. QR-Code scannen antippen und Kamera erlauben. Bilder bleiben auf dem Gerät."
+    "howScan": "Vor dem Offlinebetrieb Treffpunkt-Kompass auf beiden Geräten öffnen. QR-Code scannen antippen und Kamera erlauben. Bilder bleiben auf dem Gerät."
   },
   "it": {
     "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
@@ -908,7 +908,7 @@ const messages = {
     "stop": "Ferma",
     "unknown": "Ora e precisione sconosciute",
     "private": "Condividi solo con persone fidate.",
-    "portable": "Invia il codice a chi ha webFindMe.",
+    "portable": "Invia il codice a chi ha Bussola per incontri.",
     "near": "Entro il margine di errore. Guardati intorno o controlla il segnale.",
     "north": "Nord in alto. Orienta lo schermo a nord.",
     "flat": "Tieni in piano. L’ago rosso indica la meta.",
@@ -925,10 +925,10 @@ const messages = {
     "camera": "Scansiona QR",
     "opening": "Apertura fotocamera…",
     "aim": "Centra il QR della posizione nel riquadro.",
-    "wrongQR": "Scansiona un QR di posizione di webFindMe.",
+    "wrongQR": "Scansiona un QR di posizione di Bussola per incontri.",
     "cameraBlocked": "Consenti la fotocamera nel browser o scegli una foto.",
     "cameraError": "Fotocamera non disponibile. Scegli una foto o incolla il codice.",
-    "howScan": "Apri webFindMe su entrambi i dispositivi prima di andare offline. Tocca Scansiona QR e consenti la fotocamera. Le immagini restano sul dispositivo."
+    "howScan": "Apri Bussola per incontri su entrambi i dispositivi prima di andare offline. Tocca Scansiona QR e consenti la fotocamera. Le immagini restano sul dispositivo."
   },
   "ru": {
     "browserUpdates": "При каждом открытии браузер проверяет обновления.",
@@ -964,7 +964,7 @@ const messages = {
     "stop": "Стоп",
     "unknown": "Время и точность неизвестны",
     "private": "Делитесь только с теми, кому доверяете.",
-    "portable": "Отправьте код тому, у кого есть webFindMe.",
+    "portable": "Отправьте код тому, у кого есть Компас встречи.",
     "near": "В пределах погрешности. Осмотритесь или проверьте сигнал.",
     "north": "Север сверху. Направьте верх экрана на север.",
     "flat": "Держите горизонтально. Красная стрелка указывает на цель.",
@@ -981,10 +981,10 @@ const messages = {
     "camera": "Сканировать QR",
     "opening": "Запуск камеры…",
     "aim": "Поместите QR-код места в рамку.",
-    "wrongQR": "Нужен QR-код места из webFindMe.",
+    "wrongQR": "Нужен QR-код места из Компас встречи.",
     "cameraBlocked": "Разрешите камеру в браузере или выберите фото.",
     "cameraError": "Камера недоступна. Выберите фото или вставьте код.",
-    "howScan": "Заранее откройте webFindMe на обоих устройствах. Нажмите «Сканировать QR» и разрешите доступ к камере. Кадры обрабатываются на устройстве."
+    "howScan": "Заранее откройте Компас встречи на обоих устройствах. Нажмите «Сканировать QR» и разрешите доступ к камере. Кадры обрабатываются на устройстве."
   },
   "tr": {
     "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
@@ -1020,7 +1020,7 @@ const messages = {
     "stop": "Durdur",
     "unknown": "Zaman ve doğruluk bilinmiyor",
     "private": "Yalnızca güvendiğiniz kişilerle paylaşın.",
-    "portable": "Kodu webFindMe kullanan birine gönderin.",
+    "portable": "Kodu Buluşma pusulası kullanan birine gönderin.",
     "near": "Hata payı içindesiniz. Çevreye veya sinyale bakın.",
     "north": "Kuzey yukarıda. Ekranı kuzeye çevirin.",
     "flat": "Yatay tutun. Kırmızı ibre hedefi gösterir.",
@@ -1037,10 +1037,10 @@ const messages = {
     "camera": "QR kodunu tara",
     "opening": "Kamera açılıyor…",
     "aim": "Konum QR kodunu çerçeveye ortalayın.",
-    "wrongQR": "webFindMe konum QR kodunu tarayın.",
+    "wrongQR": "Buluşma pusulası konum QR kodunu tarayın.",
     "cameraBlocked": "Tarayıcıda kameraya izin verin veya fotoğraf seçin.",
     "cameraError": "Kamera kullanılamıyor. Fotoğraf seçin veya kod yapıştırın.",
-    "howScan": "Çevrimdışı olmadan önce iki cihazda da webFindMe’yi açın. QR kodunu tara düğmesine dokunup kameraya izin verin. Görüntüler cihazda işlenir."
+    "howScan": "Çevrimdışı olmadan önce iki cihazda da Buluşma pusulası’yi açın. QR kodunu tara düğmesine dokunup kameraya izin verin. Görüntüler cihazda işlenir."
   },
   "ar": {
     "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
@@ -1076,7 +1076,7 @@ const messages = {
     "stop": "إيقاف",
     "unknown": "الوقت والدقة غير معروفين",
     "private": "شارك فقط مع من تثق بهم.",
-    "portable": "أرسل الرمز لمن لديه webFindMe.",
+    "portable": "أرسل الرمز لمن لديه بوصلة اللقاء.",
     "near": "ضمن هامش الخطأ. انظر حولك أو تحقق من الإشارة.",
     "north": "الشمال في الأعلى. وجّه أعلى الشاشة شمالًا.",
     "flat": "أمسك الجهاز أفقيًا. تشير الإبرة الحمراء إلى الهدف.",
@@ -1093,10 +1093,10 @@ const messages = {
     "camera": "مسح رمز QR",
     "opening": "جارٍ فتح الكاميرا…",
     "aim": "ضع رمز الموقع في وسط الإطار.",
-    "wrongQR": "امسح رمز موقع من webFindMe.",
+    "wrongQR": "امسح رمز موقع من بوصلة اللقاء.",
     "cameraBlocked": "اسمح بالكاميرا في المتصفح أو اختر صورة.",
     "cameraError": "الكاميرا غير متاحة. اختر صورة أو الصق الرمز.",
-    "howScan": "افتح webFindMe على الجهازين قبل انقطاع الإنترنت. اضغط على مسح رمز QR واسمح بالكاميرا. تبقى الصور على جهازك."
+    "howScan": "افتح بوصلة اللقاء على الجهازين قبل انقطاع الإنترنت. اضغط على مسح رمز QR واسمح بالكاميرا. تبقى الصور على جهازك."
   },
   "hi": {
     "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
@@ -1132,7 +1132,7 @@ const messages = {
     "stop": "रोकें",
     "unknown": "समय और सटीकता अज्ञात",
     "private": "केवल विश्वसनीय लोगों से साझा करें।",
-    "portable": "कोड किसी webFindMe उपयोगकर्ता को भेजें।",
+    "portable": "कोड किसी मिलने का कंपास उपयोगकर्ता को भेजें।",
     "near": "स्थान की त्रुटि सीमा में हैं। आसपास देखें या सिग्नल जाँचें।",
     "north": "ऊपर उत्तर है। स्क्रीन को उत्तर की ओर रखें।",
     "flat": "उपकरण समतल रखें। लाल सुई लक्ष्य दिखाती है।",
@@ -1149,10 +1149,10 @@ const messages = {
     "camera": "QR कोड स्कैन करें",
     "opening": "कैमरा खोल रहे हैं…",
     "aim": "स्थान का QR कोड फ़्रेम के बीच में रखें।",
-    "wrongQR": "webFindMe का स्थान QR कोड स्कैन करें।",
+    "wrongQR": "मिलने का कंपास का स्थान QR कोड स्कैन करें।",
     "cameraBlocked": "ब्राउज़र में कैमरे की अनुमति दें या फ़ोटो चुनें।",
     "cameraError": "कैमरा उपलब्ध नहीं है। फ़ोटो चुनें या कोड पेस्ट करें।",
-    "howScan": "ऑफ़लाइन होने से पहले दोनों उपकरणों पर webFindMe खोलें। QR कोड स्कैन करें दबाएँ और कैमरे की अनुमति दें। चित्र उपकरण पर ही रहते हैं।"
+    "howScan": "ऑफ़लाइन होने से पहले दोनों उपकरणों पर मिलने का कंपास खोलें। QR कोड स्कैन करें दबाएँ और कैमरे की अनुमति दें। चित्र उपकरण पर ही रहते हैं।"
   },
   "bn": {
     "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
@@ -1188,7 +1188,7 @@ const messages = {
     "stop": "থামুন",
     "unknown": "সময় ও নির্ভুলতা অজানা",
     "private": "শুধু বিশ্বস্ত ব্যক্তিকে পাঠান।",
-    "portable": "webFindMe আছে এমন কাউকে কোড পাঠান।",
+    "portable": "মিলনের কম্পাস আছে এমন কাউকে কোড পাঠান।",
     "near": "ত্রুটির সীমার মধ্যে। চারপাশ দেখুন বা সিগন্যাল পরীক্ষা করুন।",
     "north": "উপরে উত্তর। পর্দার উপর দিক উত্তরমুখী করুন।",
     "flat": "সমতল রাখুন। লাল কাঁটা লক্ষ্য দেখায়।",
@@ -1205,10 +1205,10 @@ const messages = {
     "camera": "QR কোড স্ক্যান করুন",
     "opening": "ক্যামেরা চালু হচ্ছে…",
     "aim": "অবস্থানের QR কোডটি ফ্রেমের মাঝে রাখুন।",
-    "wrongQR": "webFindMe-এর অবস্থানের QR কোড স্ক্যান করুন।",
+    "wrongQR": "মিলনের কম্পাস-এর অবস্থানের QR কোড স্ক্যান করুন।",
     "cameraBlocked": "ব্রাউজারে ক্যামেরার অনুমতি দিন বা ছবি বেছে নিন।",
     "cameraError": "ক্যামেরা নেই। ছবি বেছে নিন বা কোড পেস্ট করুন।",
-    "howScan": "অফলাইনে যাওয়ার আগে দুই ডিভাইসে webFindMe খুলুন। QR কোড স্ক্যান করুন চেপে ক্যামেরার অনুমতি দিন। ছবি ডিভাইসেই থাকে।"
+    "howScan": "অফলাইনে যাওয়ার আগে দুই ডিভাইসে মিলনের কম্পাস খুলুন। QR কোড স্ক্যান করুন চেপে ক্যামেরার অনুমতি দিন। ছবি ডিভাইসেই থাকে।"
   },
   "id": {
     "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
@@ -1244,7 +1244,7 @@ const messages = {
     "stop": "Berhenti",
     "unknown": "Waktu dan akurasi tidak diketahui",
     "private": "Bagikan hanya kepada orang tepercaya.",
-    "portable": "Kirim kode ke pengguna webFindMe.",
+    "portable": "Kirim kode ke pengguna Kompas pertemuan.",
     "near": "Dalam batas galat. Lihat sekitar atau periksa sinyal.",
     "north": "Utara di atas. Arahkan bagian atas layar ke utara.",
     "flat": "Pegang mendatar. Jarum merah menunjuk tujuan.",
@@ -1261,10 +1261,10 @@ const messages = {
     "camera": "Pindai QR",
     "opening": "Membuka kamera…",
     "aim": "Posisikan QR lokasi di tengah bingkai.",
-    "wrongQR": "Pindai QR lokasi webFindMe.",
+    "wrongQR": "Pindai QR lokasi Kompas pertemuan.",
     "cameraBlocked": "Izinkan kamera di browser atau pilih foto.",
     "cameraError": "Kamera tidak tersedia. Pilih foto atau tempel kode.",
-    "howScan": "Buka webFindMe di kedua perangkat sebelum luring. Ketuk Pindai QR dan izinkan kamera. Gambar diproses di perangkat saja."
+    "howScan": "Buka Kompas pertemuan di kedua perangkat sebelum luring. Ketuk Pindai QR dan izinkan kamera. Gambar diproses di perangkat saja."
   },
   "vi": {
     "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
@@ -1300,7 +1300,7 @@ const messages = {
     "stop": "Dừng",
     "unknown": "Không rõ thời gian và độ chính xác",
     "private": "Chỉ chia sẻ với người đáng tin.",
-    "portable": "Gửi mã cho người có webFindMe.",
+    "portable": "Gửi mã cho người có La bàn hẹn gặp.",
     "near": "Trong phạm vi sai số. Nhìn quanh hoặc kiểm tra tín hiệu.",
     "north": "Bắc ở trên. Hướng đầu màn hình về phía bắc.",
     "flat": "Giữ nằm ngang. Kim đỏ chỉ đến đích.",
@@ -1317,10 +1317,10 @@ const messages = {
     "camera": "Quét mã QR",
     "opening": "Đang mở máy ảnh…",
     "aim": "Đặt mã QR vị trí vào giữa khung.",
-    "wrongQR": "Hãy quét mã QR vị trí của webFindMe.",
+    "wrongQR": "Hãy quét mã QR vị trí của La bàn hẹn gặp.",
     "cameraBlocked": "Cho phép máy ảnh trong trình duyệt hoặc chọn ảnh.",
     "cameraError": "Không dùng được máy ảnh. Chọn ảnh hoặc dán mã.",
-    "howScan": "Mở webFindMe trên cả hai thiết bị trước khi mất mạng. Nhấn Quét mã QR và cho phép máy ảnh. Hình ảnh chỉ được xử lý trên thiết bị."
+    "howScan": "Mở La bàn hẹn gặp trên cả hai thiết bị trước khi mất mạng. Nhấn Quét mã QR và cho phép máy ảnh. Hình ảnh chỉ được xử lý trên thiết bị."
   },
   "th": {
     "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
@@ -1356,7 +1356,7 @@ const messages = {
     "stop": "หยุด",
     "unknown": "ไม่ทราบเวลาและความแม่นยำ",
     "private": "แชร์กับคนที่ไว้ใจเท่านั้น",
-    "portable": "ส่งรหัสให้คนที่มี webFindMe",
+    "portable": "ส่งรหัสให้คนที่มี เข็มทิศนัดพบ",
     "near": "อยู่ในระยะคลาดเคลื่อน มองรอบตัวหรือตรวจสัญญาณ",
     "north": "ทิศเหนืออยู่ด้านบน หันด้านบนของหน้าจอไปทางเหนือ",
     "flat": "ถือเครื่องในแนวราบ เข็มแดงชี้ไปยังเป้าหมาย",
@@ -1373,10 +1373,10 @@ const messages = {
     "camera": "สแกน QR",
     "opening": "กำลังเปิดกล้อง…",
     "aim": "วาง QR ตำแหน่งไว้กลางกรอบ",
-    "wrongQR": "โปรดสแกน QR ตำแหน่งจาก webFindMe",
+    "wrongQR": "โปรดสแกน QR ตำแหน่งจาก เข็มทิศนัดพบ",
     "cameraBlocked": "อนุญาตกล้องในเบราว์เซอร์หรือเลือกรูปภาพ",
     "cameraError": "ใช้กล้องไม่ได้ โปรดเลือกรูปภาพหรือวางรหัส",
-    "howScan": "เปิด webFindMe บนอุปกรณ์ทั้งสองก่อนออฟไลน์ แตะสแกน QR แล้วอนุญาตกล้อง ภาพจะประมวลผลในเครื่องเท่านั้น"
+    "howScan": "เปิด เข็มทิศนัดพบ บนอุปกรณ์ทั้งสองก่อนออฟไลน์ แตะสแกน QR แล้วอนุญาตกล้อง ภาพจะประมวลผลในเครื่องเท่านั้น"
   }
 };
 

@@ -23,7 +23,7 @@ const cameraFixture = `
         ctx.fillRect(480-size/2,360-size/2,size,size);
         // Give testers a moment to inspect the viewfinder or cancel.
         if (elapsed<3000) return;
-        const payload=pointText(mockPoint,'https://peterkuo.github.io/webFindMe/');
+        const payload=pointText(mockPoint,'https://peterkuo.github.io/find-me/');
         const grid=QR.encode(payload,'raw',{border:4,scale:1});
         const pixel=Math.floor(size/grid.length);
         const origin=(size-grid.length*pixel)/2;

@@ -1,6 +1,6 @@
-# webFindMe
+# Meetup compass
 
-**[Open webFindMe](https://peterkuo.github.io/webFindMe/)** · [Standalone HTML](https://peterkuo.github.io/webFindMe/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
+**[Open Meetup compass](https://peterkuo.github.io/find-me/)** · [Standalone HTML](https://peterkuo.github.io/find-me/offline.html) · [Browse all apps](https://peterkuo.github.io/apps/)
 
 Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. The new version takes effect on the next launch. Clearing site data removes the installed copy. Save the offline HTML first to keep this version. Saved files never update themselves.
 
@@ -8,7 +8,7 @@ A pocket compass for meeting up on iPhone, iPad, Android phones and tablets. Sha
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webFindMe/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/find-me/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Meeting up
 
@@ -22,9 +22,9 @@ Only the finder's own position updates. The displayed distance is a straight lin
 
 Location is requested on an action. The scanner prefers the rear camera, requests no microphone access and processes video frames locally. It stops on recognition, Back, Help or switching away. The app processes photos and coordinates locally and stores only a manual language preference.  [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security. On hosted HTTPS pages the point, accuracy and time are in the URL fragment. Anyone with the link, code or image can read and forward the location. Copies in messages, clipboard and history may remain. The link has no expiry or revocation. Share privately.
 
-On localhost and in a standalone file the QR contains a webFindMe code. The recipient needs their own copy. The in-app scanner can read this code or a shared HTTPS location QR without opening the URL. The app cannot update someone else's location without a new point.
+On localhost and in a standalone file the QR contains a find-me code. The recipient needs their own copy. The in-app scanner can read this code or a shared HTTPS location QR without opening the URL. The app cannot update someone else's location without a new point.
 
-For offline scanning, load the updated app on both devices while online, in the browser or home screen app you intend to use. Verify that both reopen without a connection. Have one device display its location QR and scan it **inside webFindMe** on the other. No photo or network connection is needed for decoding. The devices still need location fixes. If camera access is blocked, choose a saved photo or type the coordinates.
+For offline scanning, load the updated app on both devices while online, in the browser or home screen app you intend to use. Verify that both reopen without a connection. Have one device display its location QR and scan it **inside find-me** on the other. No photo or network connection is needed for decoding. The devices still need location fixes. If camera access is blocked, choose a saved photo or type the coordinates.
 
 - **iPhone and iPad** — In Safari use Share → Add to Home Screen → Add.
 - **Android phones and tablets** — In Chrome use ⋮ → Install or Add to Home screen, then follow the prompts.
@@ -46,7 +46,7 @@ node tools/preview.mjs 4293
 
 Open the [local preview](http://127.0.0.1:4293/). Use a fresh port for uncached development. In another terminal run `node tools/demo.mjs` and open its printed URL to simulate walking toward Taipei 101 without using location services. To test the scanner without a real camera, run `node tools/demo.mjs 4292 --camera` and choose **Find location → Scan QR code** in the [local simulator](http://127.0.0.1:4292/?lang=en). A synthetic frame presents a test QR after three seconds. Both simulations run on loopback with the portable build and a visible label. To regenerate the home screen icons run `node tools/icons.mjs`.
 
-Rebuild and commit `offline.html` with source changes. After release authorization and confirmation of the remote, run `node tools/publish.mjs` on a clean main branch. Verify the deployed Pages site separately. GitHub Pages serves the root of `main` at [webFindMe](https://peterkuo.github.io/webFindMe/).
+Rebuild and commit `offline.html` with source changes. After release authorization and confirmation of the remote, run `node tools/publish.mjs` on a clean main branch. Verify the deployed Pages site separately. GitHub Pages serves the root of `main` at [find-me](https://peterkuo.github.io/find-me/).
 
 ## Author and license
 

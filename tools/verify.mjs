@@ -83,7 +83,7 @@ test('cache and home screen assets are local', () => {
 });
 
 test('public links, language alternates and sitemap use the confirmed Pages path', () => {
-  const base = 'https://peterkuo.github.io/webFindMe/';
+  const base = 'https://peterkuo.github.io/find-me/';
   const html = read('index.html');
   const langs = Object.keys(messages);
   const expected = [base,...langs.map(code=>base+'?lang='+code)];
@@ -187,7 +187,7 @@ test('browser launches advance independently from installed windows, including o
 });
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
-  const entry = 'https://peterkuo.github.io/webFindMe/';
+  const entry = 'https://peterkuo.github.io/find-me/';
   const code = read('site.js').split('// Count public page visits only.')[1].split('// End page count.')[0];
   function simulate(url, online = true, frame = false) {
     const hits = [], handlers = new Set();
@@ -212,13 +212,13 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     const [[u,options]] = hits;
     assert.equal(u.origin+u.pathname,'https://taione.goatcounter.com/count');
     assert.deepEqual([...u.searchParams.keys()],['p','t','rnd']);
-    assert.equal(u.searchParams.get('p'),'/webFindMe/');
-    assert.equal(u.searchParams.get('t'),'webFindMe');
+    assert.equal(u.searchParams.get('p'),'/find-me/');
+    assert.equal(u.searchParams.get('t'),'find-me');
     assert.equal(options.credentials,'omit');
     assert.equal(options.referrerPolicy,'origin');
   }
-  for (const addr of ['file:///webFindMe/index.html','http://localhost/webFindMe/',
-    'https://example.org/webFindMe/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
+  for (const addr of ['file:///find-me/index.html','http://localhost/find-me/',
+    'https://example.org/find-me/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
     assert.equal(simulate(addr).length,0);
   }
   assert.equal(simulate(entry,false).length,0);
