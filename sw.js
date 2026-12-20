@@ -29,7 +29,24 @@ function installFiles(cache) {
 // never updates an installed app, even in a browser that shares site storage.
 const browser = prefix + 'browser';
 self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+// The previous worker can install a new page using its shorter asset list.
+// Complete only the missing Help script, without advancing either release.
+async function completeHistoryMenu(name) {
+  try {
+    const cache = await caches.open(name);
+    if (await cache.match('./versions.js')) return;
+    const page = await cache.match('./index.html');
+    if (!page || !(await page.text()).includes('src="./versions.js"')) return;
+    await cache.add(new Request('./versions.js',{cache:'reload'}));
+  } catch { /* Offline. Keep the existing release and retry on launch. */ }
+}
+self.addEventListener('activate', event => event.waitUntil((async () => {
+  const keys = await caches.keys();
+  for (const key of [browser, installed]) {
+    if (keys.includes(key)) await completeHistoryMenu(key);
+  }
+  await self.clients.claim();
+})()));
 
 const pending = new Map();
 function refresh(name, check) {
@@ -39,6 +56,7 @@ function refresh(name, check) {
     const saved = await cache.match('./version.js');
     if (saved) {
       const current = await versionOf(saved);
+      await completeHistoryMenu(name);
       if (!check) return current;
       const latest = await versionOf(await fetch('./version.js', {cache:'no-store'}));
       if (latest <= current) return current;

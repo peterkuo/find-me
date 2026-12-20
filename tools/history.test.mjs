@@ -1,3 +1,4 @@
+import {runInNewContext} from 'node:vm';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -55,4 +56,21 @@ test('archive builder refuses networked, unlicensed or unsupported storage copie
   assert.throws(()=>fixedHTML(html+'fetch(url)',version,license));
   assert.throws(()=>fixedHTML(html,version,''));
   assert.throws(()=>fixedHTML(html+'localStorage.clear()',version,license));
+});
+
+test('an upgrade repairs only the missing chooser without advancing an installed copy', async () => {
+  const scope='https://example.test/tool/', events={}, added=[];
+  const self={registration:{scope},addEventListener(type,fn){events[type]=fn},clients:{claim(){}}};
+  const caches={keys:async()=>[prefix+'manual',prefix+'browser','other'],
+    open:async name=>({
+      match:async path=>path==='./index.html'?new Response(name.endsWith('manual')?'<head></head>':'<script defer src="./versions.js"></script>'):null,
+      add:async request=>added.push([name,request.url])
+    })};
+  const code=read('sw.js');
+  const context={self,caches,Response,URL,Request:class{constructor(url){this.url=url}}};
+  const prefix=runInNewContext(code+'\nprefix',context);
+  let pending;
+  events.activate({waitUntil(p){pending=p}});
+  await pending;
+  assert.deepEqual(added,[[prefix+'browser','./versions.js']]);
 });
