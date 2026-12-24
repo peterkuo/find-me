@@ -1,12 +1,25 @@
 # webFindMe 接手紀錄
 
-## v015 發布 · 遠端指定集合點、地圖網址解析與集合點名稱
+## 目前狀態（v015 · 2026-12-24 階段收尾）
 
-- 本次是使用者直接確認的產品修改與存檔發布（沿用預覽 `v015`）。正式網址 https://peterkuo.github.io/find-me/ ，由 `peterkuo/find-me` 的 `main` 根目錄發布。
-- **「報位置」改為先選再定位**：首頁維持極簡口袋羅盤與「報位置」「找位置」兩鍵。點「報位置」進入選擇頁，不先彈出 GPS 權限，提供「使用目前位置」與「指定集合點」兩條路徑。
-- **純本機離線解析地圖完整網址**：`finder.js` 新增支援 Google Maps（優先取精準圖釘 `!3d...!4d...`，其次 `q=`/`query=`/`ll=`/`daddr=`/`destination=`/`center=`，再其次 `/@lat,lng`；並自動帶出 `/maps/place/...` 地名）、Apple Maps（`ll=`/`sll=`/`q=`）、OpenStreetMap（`mlat`/`mlon`、`#map=`）、`geo:` URI 與全形逗號座標。偵測到 `maps.app.goo.gl`、`goo.gl/maps`、`g.co/kgs`、`maps.apple/p` 等短網址時，顯示專屬提示引導改複製經緯度或完整網址。「找位置 → 貼上」同步支援。
-- **選填集合點名稱與指定地點標示**：支援最長 40 字元集合點名稱，編碼於 URL `#p=lat,lng,acc,sec&n=...`（只留 fragment，不進 HTTP 請求與統計，未填名稱時與舊版格式完全相同）。遠端指定點以 `time=0`、`accuracy=0` 區分，畫面標示「指定集合點 · 非發起人即時位置」，產出頁可即時修改名稱並更新 QR Code，亦可按「變更地點」回到指定頁修改。收件人確認頁與「開始尋找」途中皆清楚顯示該地點名稱。
-- **驗證結果**：已重建 `offline.html`；`node --test tools/verify.mjs` 32/32 通過；9 支 JS 語法與 60 個唯一 DOM `id` 靜態檢查通過；無頭 Edge 驗證桌面（1280×800）與手機（390×844）首頁、報位置選擇頁、短網址提示、Google Maps 網址產生指定點、找位置與語言重載還原均無水平溢位、0 `console.error`、0 `pageerror`、0 失敗請求。實機 iPhone／Android 鍵盤、真實 GPS 與指南針仍待實測。
+- **目前做到哪**：已完成 `v015` 實作、驗證、本機提交（`de5ba3d`）與發布推送（`5c19ba8b0d150cb05ada949bd1e96930658b651f`，已自動封存 `v014` 至 `history/`）。GitHub Pages API 回報 `5c19ba8` 已建置完成（`status: built`），本機測試清單（`webapp-kit/webApps.html`）已刷新。
+- **本版核心變更**：
+  1. **「報位置」改為先選再定位**：首頁維持極簡口袋羅盤與「報位置」「找位置」兩鍵；點「報位置」進選擇頁（不立即要求 GPS 權限），可選「使用目前位置」或「指定集合點」。
+  2. **純本機離線解析地圖完整網址**：`finder.js` 支援 Google Maps（優先精準圖釘 `!3d...!4d...`，其次 `q=`/`query=`/`ll=`/`daddr=`/`destination=`/`center=`，再其次 `/@lat,lng`，並自動帶入 `/maps/place/...` 地名）、Apple Maps、OpenStreetMap、`geo:` URI 與全形逗號座標。偵測到 `maps.app.goo.gl`、`goo.gl/maps`、`g.co/kgs`、`maps.apple/p` 等短網址時顯示專屬引導提示。「找位置 → 貼上」同步支援。
+  3. **選填集合點名稱與指定地點標示**：最多 40 字元，編碼於 URL `#p=lat,lng,acc,sec&n=...`（只留 fragment、不進 HTTP 與統計、相容舊版無名連結）；指定點以 `time=0, accuracy=0` 區分，畫面標示「指定集合點 · 非發起人即時位置」，產出頁可即時編輯名稱更新 QR Code 或按「變更地點」返回修改；收件人確認頁與尋找途中皆顯示地點名稱。
+  4. **18 語系與文件**：`locales.js` 補齊 18 語系文案，`AGENTS.md`、`README.md`、`offline.html` 已同步。
+- **怎麼測試**：
+  - 重建離線檔與執行全套測試：`node tools/offline.mjs`、`node --test tools/verify.mjs`（目前 **32 / 32 PASS**）。
+  - 本機預覽：`node tools/preview.mjs 4387`；步行模擬：`node tools/demo.mjs 4386`；鏡頭模擬：`node tools/demo.mjs 4292 --camera`。
+  - 本次已通過靜態檢查（9 支 JS 語法、60 個唯一 DOM `id`）與無頭 Edge 檢查（桌面 `1280×800`、手機 `390×844` 無水平溢位、0 `console.error`、0 `pageerror`、0 失敗請求）。
+- **已知限制**：
+  1. 純前端離線架構無法展開 Google Maps / Apple Maps 短網址（`maps.app.goo.gl` 等受 CORS 限制），已改以明確提示引導長按複製經緯度或貼完整網址。
+  2. 本機終端直連 `peterkuo.github.io:443` 逾時，尚未由終端驗證線上 `version.js`／`offline.html` HTTP 回應。
+  3. 實機 iPhone / Android 的鍵盤動畫、真實 GPS、羅盤轉向與兩機交換仍待實測。
+- **下一步**：
+  1. 提交本次收尾更新的 `docs/HANDOFF.md` 與 `docs/KNOWLEDGE.md`（若使用者同意）。
+  2. 公開目錄 `webApps` 鎖現已釋放，執行 `node tools/publish-app.mjs find-me --sync`（在 `webapp-kit` 目錄）沿用已發布的 `v015` 補完公開目錄同步（不重發 App）。
+  3. 用手機開啟 https://peterkuo.github.io/find-me/ 實測 `v015` 的「指定集合點」、地點名稱與鍵盤顯示。
 
 ## v014 發布 · iPhone 鍵盤與指南針
 
