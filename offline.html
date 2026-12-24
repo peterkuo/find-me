@@ -37,7 +37,7 @@ button, input, select { font:inherit; color:inherit; touch-action:manipulation }
 button, select, summary { cursor:pointer }
 button { border:none; background:transparent; min-height:46px; min-width:46px; font-weight:630; padding:0; -webkit-tap-highlight-color:transparent }
 button:focus-visible, input:focus-visible, .language:focus-within, a:focus-visible { outline:3px solid #287477; outline-offset:4px }
-button svg,.language svg,.privacy svg,#scan { fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8 }
+button svg,.language svg,.privacy svg,#scan,#pinMark { fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8 }
 .language,#help { position:relative; width:46px; height:46px; display:grid; place-items:center }
 .language svg { width:25px; stroke-width:1.65 }
 select { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
@@ -92,7 +92,7 @@ main { flex:1; position:relative; margin:auto; width:min(100%,490px); display:fl
 .privacy svg { width:17px; flex:none }
 h1,h2,h3,p { margin:0 }
 h1 { font-size:clamp(24px,4svh,38px); letter-spacing:-.025em }
-#scan { width:min(28vw,17svh); color:var(--warm); stroke-width:4 }
+#scan,#pinMark { width:min(28vw,17svh); color:var(--warm); stroke-width:4 }
 body[data-screen="sent"] #instrument { width:min(90vw,50svh,452px) }
 body[data-screen="sent"] #scale { scale:1.11 }
 body[data-screen="sent"] #ticks { scale:1.02 }
@@ -103,10 +103,12 @@ body[data-screen="sent"] #point { gap:5px }
 body[data-screen="sent"] #actions { gap:6px }
 body[data-screen="sent"] #back { margin-top:0 }
 #qr { position:absolute; width:51%; height:auto; border-radius:5%; box-shadow:0 3px 10px #48351f1a; image-rendering:pixelated }
-#entry,#point { display:grid; gap:12px }
-#entry { gap:22px }
-#paste { display:grid; gap:12px }
-input { border:1px solid #aaa99f; border-radius:13px; padding:13px; width:100%; min-width:0; background:#fffefa }
+#entry,#chooseSend,#point { display:grid; gap:12px }
+#entry,#chooseSend { gap:22px }
+#paste,#pickForm { display:grid; gap:12px }
+input { border:1px solid #aaa99f; border-radius:13px; padding:13px; width:100%; min-width:0; background:#fffefa; font-size:16px }
+#placeName { font-size:clamp(17px,2.5svh,22px); font-weight:600; color:#303633 }
+#sentName { padding:10px 12px }
 #coords { font:16px monospace }
 #stamp,#details,label { color:var(--soft) }
 #actions { display:grid; gap:12px; margin-top:8px }
@@ -136,16 +138,16 @@ pre { white-space:pre-wrap; text-align:left }
   #instrument,body[data-screen="active"] #instrument { width:min(39vw,65svh,416px) }
   .panel { width:min(46vw,440px) }
   body[data-screen="sent"] #instrument { width:min(41vw,80svh,438px) }
-  #scan { width:44% }
+  #scan,#pinMark { width:44% }
   #home .key { font-size:clamp(16px,2.3vw,20px) }
 }
 @media(max-height:480px) {
   body { padding-block:max(4px,var(--clear-top)) max(6px,env(safe-area-inset-bottom)) }
   main { padding:6px 0 }
   .key { min-height:44px; font-size:16px; padding:6px }
-  #entry,#paste,#point,#actions { gap:6px }
-  #entry h1 { display:none }
-  #entry { gap:13px }
+  #entry,#chooseSend,#paste,#pickForm,#point,#actions { gap:6px }
+  #entry h1,#chooseSend h1 { display:none }
+  #entry,#chooseSend { gap:13px }
   #point,.panel { font-size:14px }
   #status { margin:6px auto }
   input { padding:9px }
@@ -160,22 +162,26 @@ pre { white-space:pre-wrap; text-align:left }
 @media(prefers-reduced-motion:no-preference) {
   #scale,#scale text,#ticks,#needle { transition:transform .12s linear }
 }
-#camera, #submitPoint { display:flex; align-items:center; justify-content:center; gap:10px }
-#camera svg, #submitPoint svg { width:25px; flex:none; stroke-width:1.9 }
+#camera,#useCurrent,#submitPoint { display:flex; align-items:center; justify-content:center; gap:10px }
+#camera svg,#useCurrent svg,#submitPoint svg { width:25px; flex:none; stroke-width:1.9 }
 .inputRow { display:grid; grid-template-columns:minmax(0,1fr) 54px; gap:10px; align-items:center }
-#input { font-size:16px }
 @media (pointer:coarse), (max-width:900px), (max-height:480px) {
   body[data-editing][data-screen="entry"] :is(#instrument,#entry h1,#camera,#photo) { display:none }
-  body[data-editing][data-screen="entry"] main {
+  body[data-editing][data-screen="chooseSend"] :is(#instrument,#chooseSend h1,#useCurrent) { display:none }
+  body[data-editing][data-screen="sent"] #instrument { display:none }
+  body[data-editing] :is([data-screen="entry"],[data-screen="chooseSend"],[data-screen="sent"]) main,
+  body[data-editing][data-screen="entry"] main,
+  body[data-editing][data-screen="chooseSend"] main,
+  body[data-editing][data-screen="sent"] main {
     flex-direction:column; justify-content:flex-start; padding-block:12px;
   }
   body[data-editing] .panel { width:min(100%,490px) }
-  body[data-editing] #paste { gap:6px }
-  body[data-editing] #paste label { min-height:0 }
+  body[data-editing] :is(#paste,#pickForm) { gap:6px }
+  body[data-editing] :is(#paste,#pickForm) label { min-height:0 }
 }
 #submitPoint { min-height:48px; border-radius:13px }
 [dir="rtl"] #submitPoint svg { transform:scaleX(-1) }
-#paste label { display:grid; align-items:center; min-height:2.9em }
+#paste label,#pickForm label { display:grid; align-items:center; min-height:2.9em }
 #cameraError:empty { display:none }
 #cameraError, #scan { grid-area:1 / 1 }
 #cameraError { color:#923a19; line-height:1.4 }
@@ -192,14 +198,14 @@ pre { white-space:pre-wrap; text-align:left }
 #guidance { font-size:18px; font-weight:550; min-height:3em; display:grid; place-items:center }
 body[data-screen="scanning"] #back { min-width:120px }
 @media(max-height:690px) {
-  #entry { gap:15px }
-  #paste { gap:8px }
+  #entry,#chooseSend { gap:15px }
+  #paste,#pickForm { gap:8px }
 }
 @media(max-height:480px) {
   #submitPoint { min-height:44px }
-  #entry { gap:12px }
-  #paste { gap:5px }
-  body[data-screen="entry"] #back { margin-top:2px }
+  #entry,#chooseSend { gap:12px }
+  #paste,#pickForm { gap:5px }
+  body[data-screen="entry"] #back, body[data-screen="chooseSend"] #back { margin-top:2px }
 }
 
 #update:not([hidden]) {
@@ -273,6 +279,11 @@ body[data-screen="scanning"] #back { min-width:120px }
       <svg id="scan" hidden viewBox="0 0 84 84" aria-hidden="true">
         <path d="M7 25V12q0-5 5-5h13m34 0h13q5 0 5 5v13m0 34v13q0 5-5 5H59m-34 0H12q-5 0-5-5V59M21 21h15v15H21zM48 21h15v15H48zM21 48h15v15H21zM48 48h7v7h8v8M48 63h1m14-15h1"/>
       </svg>
+      <svg id="pinMark" hidden viewBox="0 0 84 84" aria-hidden="true">
+        <path d="M42 70S18 46.5 18 31.5a24 24 0 1 1 48 0C66 46.5 42 70 42 70Z"/>
+        <circle cx="42" cy="31.5" r="8.5"/>
+        <path d="M21 63c-16 4.5-14 16 21 16s37-11.5 21-16"/>
+      </svg>
     </div>
     <div class="panel">
       <div id="home">
@@ -290,6 +301,19 @@ body[data-screen="scanning"] #back { min-width:120px }
         <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span data-text="privacy">One fixed point. No live tracking.</span></p>
       </div>
       <p id="guidance" hidden role="status"></p>
+      <section id="chooseSend" hidden>
+        <h1 data-text="send">Share location</h1>
+        <button id="useCurrent" class="key primary">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-6.5-6.2-6.5-10.2a6.5 6.5 0 1 1 13 0C18.5 13.8 12 20 12 20Z"/><circle cx="12" cy="9.8" r="2.3"/></svg>
+          <span data-text="useCurrent">Use current location</span>
+        </button>
+        <form id="pickForm">
+          <label for="pickInput" data-text="pickLabel">Or set a meeting point (coordinates or full map link)</label>
+          <input id="pickInput" maxlength="2048" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" dir="ltr" placeholder="25.0330, 121.5654">
+          <input id="pickName" maxlength="40" autocomplete="off" enterkeyhint="go" data-placeholder="namePlaceholder" placeholder="Place name (optional)">
+          <button id="createPoint" class="key" data-text="createPoint">Create meeting link</button>
+        </form>
+      </section>
       <section id="entry" hidden>
         <h1 data-text="find">Find location</h1>
         <button id="camera" class="key primary">
@@ -310,10 +334,12 @@ body[data-screen="scanning"] #back { min-width:120px }
       </section>
       <section id="point" hidden>
         <h1 id="title"></h1>
+        <p id="placeName" hidden></p>
         <bdi dir="ltr" id="coords"></bdi>
         <p id="stamp"></p>
         <p id="details"></p>
         <div id="actions" hidden>
+          <input id="sentName" maxlength="40" autocomplete="off" enterkeyhint="done" data-placeholder="namePlaceholder" placeholder="Place name (optional)">
           <div class="keys">
             <button class="key primary" id="share" data-text="share">Share</button>
             <button class="key" id="copy" data-text="copy">Copy</button>
@@ -387,7 +413,7 @@ THE SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v014';
+const RELEASE = 'v015';
 </script>
 <script>
 'use strict';
@@ -1638,6 +1664,226 @@ for (const [code, labels] of Object.entries({
     "pastLoading": "กำลังโหลด…",
     "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
+  }
+})) Object.assign(messages[code],labels);
+
+// Remote meeting point, map links, and optional place name.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "useCurrent": "Use current location",
+    "pickLabel": "Or set a meeting point (coordinates or full map link)",
+    "namePlaceholder": "Place name (optional)",
+    "createPoint": "Create meeting link",
+    "preset": "Meeting point",
+    "presetDetail": "Specified point · not live location",
+    "changePoint": "Change point",
+    "paste": "Or paste a link, code, map URL or coordinates",
+    "shortUrl": "Short map links can’t be read offline. Long-press the spot in Google Maps to copy coordinates, or paste the full link.",
+    "howSend": "Use your current location or set a meeting point with coordinates or a full map link. Add an optional place name, then share the link or QR code privately."
+  },
+  "zh-TW": {
+    "useCurrent": "使用目前位置",
+    "pickLabel": "或指定集合點（貼上經緯度或地圖完整網址）",
+    "namePlaceholder": "集合點名稱（選填）",
+    "createPoint": "產生集合碼",
+    "preset": "指定集合點",
+    "presetDetail": "指定集合點 · 非發起人即時位置",
+    "changePoint": "變更地點",
+    "paste": "或貼上連結、位置碼、地圖網址或經緯度",
+    "shortUrl": "短網址無法離線讀取。請在 Google Maps 長按該地點複製經緯度，或貼上完整網址。",
+    "howSend": "可選擇「使用目前位置」或「指定集合點」（貼上經緯度或地圖完整網址），並可選填集合點名稱，再私下傳送連結或 QR Code。"
+  },
+  "zh-CN": {
+    "useCurrent": "使用当前位置",
+    "pickLabel": "或指定集合点（粘贴经纬度或地图完整网址）",
+    "namePlaceholder": "集合点名称（选填）",
+    "createPoint": "生成集合码",
+    "preset": "指定集合点",
+    "presetDetail": "指定集合点 · 非发起人实时位置",
+    "changePoint": "更改地点",
+    "paste": "或粘贴链接、位置码、地图网址或经纬度",
+    "shortUrl": "短链接无法离线读取。请在 Google Maps 长按该地点复制经纬度，或粘贴完整网址。",
+    "howSend": "可选择“使用当前位置”或“指定集合点”（粘贴经纬度或地图完整网址），并可选填集合点名称，再私下发送链接或二维码。"
+  },
+  "ja": {
+    "useCurrent": "現在地を使う",
+    "pickLabel": "または集合場所を指定（座標・地図の完全なURL）",
+    "namePlaceholder": "場所の名前（任意）",
+    "createPoint": "集合リンクを作成",
+    "preset": "指定した集合場所",
+    "presetDetail": "指定場所 · 送信者の現在地ではありません",
+    "changePoint": "場所を変更",
+    "paste": "またはリンク・コード・地図URL・座標を貼り付け",
+    "shortUrl": "短縮URLはオフラインで読み取れません。Googleマップで長押しして座標をコピーするか、完全なURLを貼り付けてください。",
+    "howSend": "現在地を使うか、座標や地図の完全なURLで集合場所を指定します。場所の名前を任意で付けて、リンクやQRコードを共有してください。"
+  },
+  "ko": {
+    "useCurrent": "현재 위치 사용",
+    "pickLabel": "또는 만날 장소 지정 (좌표 또는 전체 지도 링크)",
+    "namePlaceholder": "장소 이름 (선택)",
+    "createPoint": "모임 링크 만들기",
+    "preset": "지정한 만날 장소",
+    "presetDetail": "지정 장소 · 보낸 사람의 현재 위치 아님",
+    "changePoint": "장소 변경",
+    "paste": "또는 링크, 코드, 지도 URL, 좌표 붙여넣기",
+    "shortUrl": "단축 지도 링크는 오프라인에서 읽을 수 없습니다. Google 지도에서 장소를 길게 눌러 좌표를 복사하거나 전체 링크를 붙여넣으세요.",
+    "howSend": "현재 위치를 사용하거나 좌표·전체 지도 링크로 만날 장소를 지정하세요. 장소 이름을 선택 입력한 뒤 링크나 QR 코드를 공유할 수 있습니다."
+  },
+  "es": {
+    "useCurrent": "Usar ubicación actual",
+    "pickLabel": "O definir un punto de encuentro (coordenadas o enlace completo del mapa)",
+    "namePlaceholder": "Nombre del lugar (opcional)",
+    "createPoint": "Crear enlace de encuentro",
+    "preset": "Punto de encuentro",
+    "presetDetail": "Punto indicado · no es ubicación en vivo",
+    "changePoint": "Cambiar punto",
+    "paste": "O pega un enlace, código, URL de mapa o coordenadas",
+    "shortUrl": "Los enlaces cortos de mapas no se pueden leer sin conexión. Mantén pulsado el lugar en Google Maps para copiar las coordenadas o pega el enlace completo.",
+    "howSend": "Usa tu ubicación actual o define un punto de encuentro con coordenadas o un enlace completo de mapa. Puedes añadir un nombre opcional y compartir el enlace o QR en privado."
+  },
+  "pt": {
+    "useCurrent": "Usar localização atual",
+    "pickLabel": "Ou definir um ponto de encontro (coordenadas ou link completo do mapa)",
+    "namePlaceholder": "Nome do local (opcional)",
+    "createPoint": "Criar link de encontro",
+    "preset": "Ponto de encontro",
+    "presetDetail": "Ponto indicado · não é localização ao vivo",
+    "changePoint": "Alterar ponto",
+    "paste": "Ou cole um link, código, URL de mapa ou coordenadas",
+    "shortUrl": "Links curtos de mapas não podem ser lidos offline. Pressione e segure o local no Google Maps para copiar as coordenadas ou cole o link completo.",
+    "howSend": "Use sua localização atual ou defina um ponto de encontro com coordenadas ou link completo de mapa. Adicione um nome opcional e compartilhe o link ou QR em privado."
+  },
+  "fr": {
+    "useCurrent": "Utiliser la position actuelle",
+    "pickLabel": "Ou définir un point de rendez-vous (coordonnées ou lien complet de carte)",
+    "namePlaceholder": "Nom du lieu (facultatif)",
+    "createPoint": "Créer le lien de rendez-vous",
+    "preset": "Point de rendez-vous",
+    "presetDetail": "Point défini · pas la position en direct",
+    "changePoint": "Modifier le point",
+    "paste": "Ou collez un lien, code, URL de carte ou coordonnées",
+    "shortUrl": "Les liens courts de carte ne sont pas lisibles hors ligne. Appuyez longuement sur le lieu dans Google Maps pour copier les coordonnées, ou collez le lien complet.",
+    "howSend": "Utilisez votre position actuelle ou définissez un point de rendez-vous avec des coordonnées ou un lien de carte complet. Ajoutez un nom facultatif puis partagez le lien ou le QR en privé."
+  },
+  "de": {
+    "useCurrent": "Aktuellen Standort verwenden",
+    "pickLabel": "Oder Treffpunkt festlegen (Koordinaten oder vollständiger Kartenlink)",
+    "namePlaceholder": "Ortsname (optional)",
+    "createPoint": "Treffpunkt-Link erstellen",
+    "preset": "Treffpunkt",
+    "presetDetail": "Festgelegter Punkt · kein Live-Standort",
+    "changePoint": "Punkt ändern",
+    "paste": "Oder Link, Code, Karten-URL oder Koordinaten einfügen",
+    "shortUrl": "Kurze Kartenlinks lassen sich offline nicht auslesen. Tippe in Google Maps lange auf den Ort, um die Koordinaten zu kopieren, oder füge den vollständigen Link ein.",
+    "howSend": "Nutze deinen aktuellen Standort oder lege einen Treffpunkt per Koordinaten oder vollständigem Kartenlink fest. Füge optional einen Namen hinzu und teile Link oder QR-Code privat."
+  },
+  "it": {
+    "useCurrent": "Usa posizione attuale",
+    "pickLabel": "Oppure imposta un punto d’incontro (coordinate o link completo della mappa)",
+    "namePlaceholder": "Nome del luogo (facoltativo)",
+    "createPoint": "Crea link d’incontro",
+    "preset": "Punto d’incontro",
+    "presetDetail": "Punto indicato · non posizione in tempo reale",
+    "changePoint": "Cambia punto",
+    "paste": "Oppure incolla un link, codice, URL mappa o coordinate",
+    "shortUrl": "I link brevi delle mappe non si leggono offline. Tieni premuto sul punto in Google Maps per copiare le coordinate, oppure incolla il link completo.",
+    "howSend": "Usa la posizione attuale o imposta un punto d’incontro con coordinate o un link completo di mappa. Aggiungi un nome facoltativo e condividi link o QR in privato."
+  },
+  "ru": {
+    "useCurrent": "Текущее местоположение",
+    "pickLabel": "Или укажите точку встречи (координаты или полная ссылка карты)",
+    "namePlaceholder": "Название места (необязательно)",
+    "createPoint": "Создать ссылку встречи",
+    "preset": "Точка встречи",
+    "presetDetail": "Заданная точка · не текущая позиция",
+    "changePoint": "Изменить точку",
+    "paste": "Или вставьте ссылку, код, URL карты или координаты",
+    "shortUrl": "Короткие ссылки карт не читаются офлайн. Нажмите и удерживайте точку в Google Картах, чтобы скопировать координаты, или вставьте полную ссылку.",
+    "howSend": "Используйте текущее местоположение или укажите точку встречи по координатам либо полной ссылке карты. При желании добавьте название и отправьте ссылку или QR-код."
+  },
+  "tr": {
+    "useCurrent": "Mevcut konumu kullan",
+    "pickLabel": "Veya buluşma noktası belirle (koordinat veya tam harita bağlantısı)",
+    "namePlaceholder": "Yer adı (isteğe bağlı)",
+    "createPoint": "Buluşma bağlantısı oluştur",
+    "preset": "Buluşma noktası",
+    "presetDetail": "Belirlenen nokta · canlı konum değil",
+    "changePoint": "Noktayı değiştir",
+    "paste": "Veya bağlantı, kod, harita URL’si ya da koordinat yapıştırın",
+    "shortUrl": "Kısa harita bağlantıları çevrimdışı okunamaz. Koordinatları kopyalamak için Google Haritalar’da noktaya uzun basın veya tam bağlantıyı yapıştırın.",
+    "howSend": "Mevcut konumunuzu kullanın ya da koordinat veya tam harita bağlantısıyla bir buluşma noktası belirleyin. İsteğe bağlı yer adı ekleyip bağlantıyı veya QR kodu özel olarak paylaşın."
+  },
+  "ar": {
+    "useCurrent": "استخدام الموقع الحالي",
+    "pickLabel": "أو حدد نقطة التقاء (إحداثيات أو رابط خريطة كامل)",
+    "namePlaceholder": "اسم المكان (اختياري)",
+    "createPoint": "إنشاء رابط الالتقاء",
+    "preset": "نقطة الالتقاء",
+    "presetDetail": "نقطة محددة · ليست موقعاً مباشراً",
+    "changePoint": "تغيير النقطة",
+    "paste": "أو الصق رابطاً أو رمزاً أو رابط خريطة أو إحداثيات",
+    "shortUrl": "لا يمكن قراءة روابط الخرائط المختصرة دون اتصال. اضغط مطولاً على المكان في خرائط Google لنسخ الإحداثيات، أو الصق الرابط الكامل.",
+    "howSend": "استخدم موقعك الحالي أو حدد نقطة التقاء عبر الإحداثيات أو رابط خريطة كامل. أضف اسماً اختيارياً ثم شارك الرابط أو رمز QR بشكل خاص."
+  },
+  "hi": {
+    "useCurrent": "वर्तमान स्थान उपयोग करें",
+    "pickLabel": "या मिलने का स्थान तय करें (निर्देशांक या पूरा मैप लिंक)",
+    "namePlaceholder": "जगह का नाम (वैकल्पिक)",
+    "createPoint": "मिलने का लिंक बनाएं",
+    "preset": "मिलने का स्थान",
+    "presetDetail": "निर्धारित स्थान · लाइव लोकेशन नहीं",
+    "changePoint": "स्थान बदलें",
+    "paste": "या लिंक, कोड, मैप URL या निर्देशांक पेस्ट करें",
+    "shortUrl": "छोटे मैप लिंक ऑफ़लाइन नहीं पढ़े जा सकते। निर्देशांक कॉपी करने के लिए Google Maps में उस जगह को देर तक दबाएं, या पूरा लिंक पेस्ट करें।",
+    "howSend": "अपना वर्तमान स्थान उपयोग करें या निर्देशांक अथवा पूरे मैप लिंक से मिलने का स्थान तय करें। चाहें तो जगह का नाम जोड़ें और लिंक या QR कोड निजी रूप से साझा करें।"
+  },
+  "bn": {
+    "useCurrent": "বর্তমান অবস্থান ব্যবহার করুন",
+    "pickLabel": "অথবা দেখা করার জায়গা ঠিক করুন (স্থানাঙ্ক বা পূর্ণ ম্যাপ লিংক)",
+    "namePlaceholder": "জায়গার নাম (ঐচ্ছিক)",
+    "createPoint": "দেখা করার লিংক তৈরি করুন",
+    "preset": "দেখা করার জায়গা",
+    "presetDetail": "নির্ধারিত জায়গা · লাইভ অবস্থান নয়",
+    "changePoint": "জায়গা পরিবর্তন করুন",
+    "paste": "অথবা লিংক, কোড, ম্যাপ URL বা স্থানাঙ্ক পেস্ট করুন",
+    "shortUrl": "সংক্ষিপ্ত ম্যাপ লিংক অফলাইনে পড়া যায় না। Google Maps-এ জায়গাটি চেপে ধরে স্থানাঙ্ক কপি করুন অথবা পূর্ণ লিংক পেস্ট করুন।",
+    "howSend": "বর্তমান অবস্থান ব্যবহার করুন অথবা স্থানাঙ্ক বা পূর্ণ ম্যাপ লিংক দিয়ে দেখা করার জায়গা ঠিক করুন। ঐচ্ছিক নাম যোগ করে লিংক বা QR কোড ব্যক্তিগতভাবে শেয়ার করুন।"
+  },
+  "id": {
+    "useCurrent": "Gunakan lokasi saat ini",
+    "pickLabel": "Atau tentukan titik kumpul (koordinat atau tautan peta lengkap)",
+    "namePlaceholder": "Nama tempat (opsional)",
+    "createPoint": "Buat tautan titik kumpul",
+    "preset": "Titik kumpul",
+    "presetDetail": "Titik yang ditentukan · bukan lokasi langsung",
+    "changePoint": "Ubah titik",
+    "paste": "Atau tempel tautan, kode, URL peta, atau koordinat",
+    "shortUrl": "Tautan peta singkat tidak dapat dibaca offline. Tekan lama lokasi di Google Maps untuk menyalin koordinat, atau tempel tautan lengkapnya.",
+    "howSend": "Gunakan lokasi saat ini atau tentukan titik kumpul dengan koordinat atau tautan peta lengkap. Tambahkan nama tempat opsional, lalu bagikan tautan atau kode QR secara pribadi."
+  },
+  "vi": {
+    "useCurrent": "Dùng vị trí hiện tại",
+    "pickLabel": "Hoặc đặt điểm hẹn (tọa độ hoặc liên kết bản đồ đầy đủ)",
+    "namePlaceholder": "Tên địa điểm (tùy chọn)",
+    "createPoint": "Tạo liên kết điểm hẹn",
+    "preset": "Điểm hẹn",
+    "presetDetail": "Điểm đã chỉ định · không phải vị trí trực tiếp",
+    "changePoint": "Đổi địa điểm",
+    "paste": "Hoặc dán liên kết, mã, URL bản đồ hoặc tọa độ",
+    "shortUrl": "Không thể đọc liên kết bản đồ rút gọn khi ngoại tuyến. Hãy nhấn giữ vị trí trên Google Maps để sao chép tọa độ, hoặc dán liên kết đầy đủ.",
+    "howSend": "Dùng vị trí hiện tại hoặc đặt điểm hẹn bằng tọa độ hay liên kết bản đồ đầy đủ. Có thể thêm tên địa điểm rồi chia sẻ riêng tư liên kết hoặc mã QR."
+  },
+  "th": {
+    "useCurrent": "ใช้ตำแหน่งปัจจุบัน",
+    "pickLabel": "หรือกำหนดจุดนัดพบ (พิกัดหรือลิงก์แผนที่ฉบับเต็ม)",
+    "namePlaceholder": "ชื่อสถานที่ (ไม่บังคับ)",
+    "createPoint": "สร้างลิงก์จุดนัดพบ",
+    "preset": "จุดนัดพบ",
+    "presetDetail": "จุดที่กำหนดไว้ · ไม่ใช่ตำแหน่งสด",
+    "changePoint": "เปลี่ยนจุด",
+    "paste": "หรือวางลิงก์ รหัส URL แผนที่ หรือพิกัด",
+    "shortUrl": "ไม่สามารถอ่านลิงก์แผนที่แบบย่อขณะออฟไลน์ได้ กดค้างที่ตำแหน่งใน Google Maps เพื่อคัดลอกพิกัด หรือวางลิงก์ฉบับเต็ม",
+    "howSend": "ใช้ตำแหน่งปัจจุบันหรือกำหนดจุดนัดพบด้วยพิกัดหรือลิงก์แผนที่ฉบับเต็ม เพิ่มชื่อสถานที่ได้ตามต้องการ แล้วแชร์ลิงก์หรือ QR โค้ดแบบส่วนตัว"
   }
 })) Object.assign(messages[code],labels);
 </script>
@@ -3716,11 +3962,20 @@ exports._tests = {
 <script>
 'use strict';
 
+function cleanName(text) {
+  if (typeof text !== 'string') return '';
+  const collapsed = text.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return [...collapsed].slice(0, 40).join('').trim();
+}
+
 // Keep the point in the fragment, out of ordinary HTTP requests. A portable
 // file or loopback URL has no address another device can open.
 function pointText(point, page) {
-  const { latitude, longitude, accuracy, time } = point;
-  const hash = '#p=' + [latitude.toFixed(6), longitude.toFixed(6), Math.ceil(accuracy), Math.floor(time / 1000)].join(',');
+  const { latitude, longitude, accuracy = 0, time = 0, name = '' } = point;
+  const sec = time ? Math.floor(time / 1000) : 0;
+  const label = cleanName(name);
+  let hash = '#p=' + [latitude.toFixed(6), longitude.toFixed(6), Math.ceil(accuracy), sec].join(',');
+  if (label) hash += '&n=' + encodeURIComponent(label);
   const url = new URL(page);
   if (url.protocol !== 'https:' || /^(localhost|127\..*|\[::1\])$/.test(url.hostname))
     return 'webFindMe ' + hash;
@@ -3734,11 +3989,112 @@ function validPoint(p) {
     Number.isFinite(p.time) && p.time > 0 && p.time < 1e13;
 }
 
+function parsePair(text) {
+  const match = /^\s*(?:loc:)?(-?\d{1,3}(?:\.\d{1,12})?)[,\uFF0C]\s*(-?\d{1,3}(?:\.\d{1,12})?)(?:\s*\(.*\))?\s*$/.exec(text || '');
+  if (!match) return null;
+  const latitude = +match[1], longitude = +match[2];
+  return validPoint({ latitude, longitude, accuracy: 0, time: 1 }) ? { latitude, longitude } : null;
+}
+
+function mapPlaceName(raw) {
+  if (!raw) return '';
+  let decoded;
+  try { decoded = decodeURIComponent(raw.replaceAll('+', ' ')); } catch { return ''; }
+  const label = cleanName(decoded);
+  if (!label || parsePair(label) || /^\d+°/.test(label)) return '';
+  return label;
+}
+
+function readMapUrl(text) {
+  const trimmed = text.trim();
+  if (/^geo:/i.test(trimmed)) {
+    const body = trimmed.slice(4);
+    const [coords, query = ''] = body.split('?');
+    const pair = parsePair(coords.split(';')[0]) || parsePair(new URLSearchParams(query).get('q'));
+    if (!pair) return null;
+    const q = new URLSearchParams(query).get('q') || '';
+    const paren = /\(([^)]+)\)\s*$/.exec(q);
+    const label = paren ? mapPlaceName(paren[1]) : '';
+    return label ? { ...pair, accuracy: 0, time: null, name: label } : { ...pair, accuracy: 0, time: null };
+  }
+  const urlMatch = /https?:\/\/[^\s<>"]+/.exec(trimmed);
+  if (!urlMatch) return null;
+  let url;
+  try { url = new URL(urlMatch[0]); } catch { return null; }
+  const host = url.hostname.toLowerCase();
+  const isGoogle = /(?:^|\.)google\.[a-z.]+$/.test(host) && (/^\/maps(?:\/|$)/.test(url.pathname) || host.startsWith('maps.'));
+  const isApple = host === 'maps.apple.com';
+  const isOsm = host === 'openstreetmap.org' || host === 'www.openstreetmap.org' || host === 'osm.org';
+  if (!isGoogle && !isApple && !isOsm) return null;
+
+  let pair = null;
+  let label = '';
+
+  if (isGoogle) {
+    // Prefer exact pin coordinates (!3d<lat>!4d<lng>) over viewport center (@lat,lng).
+    const pins = [...url.href.matchAll(/!3d(-?\d{1,3}(?:\.\d{1,12})?)!4d(-?\d{1,3}(?:\.\d{1,12})?)/g)];
+    if (pins.length) {
+      const last = pins.at(-1);
+      pair = parsePair(last[1] + ',' + last[2]);
+    }
+    if (!pair) {
+      for (const key of ['q', 'query', 'll', 'daddr', 'destination', 'center']) {
+        pair = parsePair(url.searchParams.get(key));
+        if (pair) break;
+      }
+    }
+    if (!pair) {
+      const at = /@(-?\d{1,3}(?:\.\d{1,12})?),(-?\d{1,3}(?:\.\d{1,12})?)/.exec(url.pathname + url.hash);
+      if (at) pair = parsePair(at[1] + ',' + at[2]);
+    }
+    const place = /\/maps\/place\/([^/@]+)/.exec(url.pathname);
+    if (place) label = mapPlaceName(place[1]);
+  } else if (isApple) {
+    for (const key of ['ll', 'sll', 'q', 'daddr']) {
+      pair = parsePair(url.searchParams.get(key));
+      if (pair) break;
+    }
+    if (pair) label = mapPlaceName(url.searchParams.get('q') || url.searchParams.get('name') || '');
+  } else if (isOsm) {
+    const mlat = url.searchParams.get('mlat'), mlon = url.searchParams.get('mlon');
+    if (mlat && mlon) pair = parsePair(mlat + ',' + mlon);
+    if (!pair) {
+      const hashMap = /#map=\d+(?:\.\d+)?\/(-?\d{1,3}(?:\.\d{1,12})?)\/(-?\d{1,3}(?:\.\d{1,12})?)/.exec(url.hash);
+      if (hashMap) pair = parsePair(hashMap[1] + ',' + hashMap[2]);
+    }
+  }
+
+  if (!pair) return null;
+  return label ? { ...pair, accuracy: 0, time: null, name: label } : { ...pair, accuracy: 0, time: null };
+}
+
+function isShortMapUrl(text) {
+  if (typeof text !== 'string') return false;
+  if (readPoint(text)) return false;
+  return /https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs|maps\.apple\/p)\//i.test(text);
+}
+
 function readPoint(text) {
-  const match = /^(?:(?:https?:\/\/[^\s#]+|webFindMe )?#p=)?(-?\d{1,3}(?:\.\d{1,12})?),\s*(-?\d{1,3}(?:\.\d{1,12})?)(?:,(\d{1,8}),(\d{10}))?$/.exec(text.trim());
-  if (!match || (text.includes('#p=') && !match[4])) return null;
-  const p = {latitude:+match[1], longitude:+match[2], accuracy:+match[3] || 0, time:match[4] ? +match[4]*1000 : null};
-  return validPoint({...p,time:p.time ?? 1}) ? p : null;
+  if (typeof text !== 'string') return null;
+  const trimmed = text.trim();
+  const match = /^(?:(?:https?:\/\/[^\s#]+|webFindMe )?#p=)?(-?\d{1,3}(?:\.\d{1,12})?)[,\uFF0C]\s*(-?\d{1,3}(?:\.\d{1,12})?)(?:,(\d{1,8}),(0|\d{10}))?(?:&n=([^&#\s]+))?$/.exec(trimmed);
+  if (match) {
+    if (trimmed.includes('#p=') && !match[4]) return null;
+    let label = '';
+    if (match[5] !== undefined) {
+      try { label = cleanName(decodeURIComponent(match[5])); } catch { return null; }
+    }
+    const sec = match[4];
+    const p = {
+      latitude: +match[1],
+      longitude: +match[2],
+      accuracy: +match[3] || 0,
+      time: sec === '0' ? 0 : sec ? +sec * 1000 : null
+    };
+    if (label) p.name = label;
+    return validPoint({ ...p, time: p.time || 1 }) ? p : null;
+  }
+  return readMapUrl(trimmed);
 }
 
 const wrap = angle => (angle % 360 + 360) % 360;
@@ -3777,7 +4133,7 @@ function compassHeading(event, angle) {
   return wrap(azimuth - tilt + angle);
 }
 
-if (typeof module !== 'undefined') module.exports = {pointText, readPoint, validPoint, course, compassHeading};
+if (typeof module !== 'undefined') module.exports = {cleanName, pointText, readPoint, isShortMapUrl, validPoint, course, compassHeading};
 </script>
 <script>
 'use strict';
@@ -3791,43 +4147,48 @@ const language = el('language');
 // document scrolling alone and refit only when the visible frame changes.
 if (window.visualViewport) {
   const view = window.visualViewport;
-  const field = el('input');
+  const fields = [...new Set([el('input'), el('pickInput'), el('pickName'), el('sentName')].filter(Boolean))];
   let frame, offset = view.offsetTop;
   function fitInput() {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      const editing = document.activeElement === field;
+      const active = fields.includes(document.activeElement) ? document.activeElement : null;
+      const editing = Boolean(active);
       document.body.toggleAttribute('data-editing',editing);
       const covered = editing ? innerHeight - view.height : 0;
       document.documentElement.style.paddingBottom = covered > 1 ? covered + 'px' : '';
       document.body.style.minHeight = covered > 1 ? view.height + 'px' : '';
       // A keyboard can also resize both viewports. No spacer is needed
       // then, but the focused field can still be outside the visible area.
-      if (!editing) return;
-      const row = el('paste').getBoundingClientRect();
+      if (!active) return;
+      const box = (active.closest?.('form') || active).getBoundingClientRect();
       const error = el('status');
-      const end = error.textContent ? error.getBoundingClientRect().bottom : row.bottom;
-      const area = end-row.top+16 <= view.height ? {top:row.top,bottom:end}
-        : row.height + 16 <= view.height ? row : field.getBoundingClientRect();
+      const end = error.textContent ? error.getBoundingClientRect().bottom : box.bottom;
+      const area = end-box.top+16 <= view.height ? {top:box.top,bottom:end}
+        : box.height + 16 <= view.height ? box : active.getBoundingClientRect();
       const top = view.offsetTop + 8, bottom = view.offsetTop + view.height - 8;
       if (area.bottom > bottom) window.scrollBy(0, area.bottom - bottom);
       else if (area.top < top) window.scrollBy(0, area.top - top);
     });
   }
-  field.addEventListener('focus', fitInput);
-  field.addEventListener('blur', fitInput);
-  field.addEventListener('input', fitInput);
+  for (const field of fields) {
+    field.addEventListener('focus', fitInput);
+    field.addEventListener('blur', fitInput);
+    field.addEventListener('input', fitInput);
+  }
   // Keep the keyboard and button in place until the tap becomes a click.
-  for (const button of [el('submitPoint'),el('back')]) {
+  for (const button of [...new Set([el('submitPoint'),el('createPoint'),el('back')].filter(Boolean))]) {
     button.addEventListener('pointerdown',event=>{
-      if (document.activeElement === field) event.preventDefault();
+      if (fields.includes(document.activeElement)) event.preventDefault();
     });
   }
-  el('paste').addEventListener('submit',fitInput);
+  for (const form of [...new Set([el('paste'),el('pickForm')].filter(Boolean))]) {
+    form.addEventListener('submit',fitInput);
+  }
   window.addEventListener('resize', fitInput);
   view.addEventListener('resize', fitInput);
   view.addEventListener('scroll',()=>{
-    if (offset !== view.offsetTop && document.activeElement === field) fitInput();
+    if (offset !== view.offsetTop && fields.includes(document.activeElement)) fitInput();
     offset = view.offsetTop;
   });
 }
@@ -3858,7 +4219,10 @@ function translate() {
   el('submitPoint').setAttribute('aria-label',t.start);
   el('submitPoint').title = t.start;
   el('manual').setAttribute('aria-label',t.copy);
+  el('pickName').setAttribute('aria-label',t.namePlaceholder);
+  el('sentName').setAttribute('aria-label',t.namePlaceholder);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-placeholder]')) node.placeholder = t[node.dataset.placeholder];
   render();
 }
 language.onchange = () => {
@@ -3929,10 +4293,13 @@ function aim() {
 
 function render() {
   const sending = mode === 'sent';
+  const choosing = mode === 'chooseSend';
   const active = mode === 'active';
   const p = sending ? fix : target;
   document.body.dataset.screen = mode;
   show('home',mode==='home');
+  show('chooseSend',choosing);
+  show('pinMark',choosing);
   show('entry',mode==='entry');
   show('scan',mode==='entry');
   show('viewfinder',mode==='scanning');
@@ -3942,9 +4309,9 @@ function render() {
   el('enableCompass').textContent = compassState==='idle' ? t.enableCompass
     : compassState==='pending' ? '…' : t.noHeading;
   el('enableCompass').disabled = compassState==='pending';
-  show('dial',mode!=='entry' && mode!=='scanning');
+  show('dial',mode!=='entry' && mode!=='scanning' && !choosing);
   show('qr',sending);
-  show('point',mode!=='home' && mode!=='entry' && mode!=='scanning');
+  show('point',mode!=='home' && mode!=='entry' && mode!=='scanning' && !choosing);
   show('actions',sending);
   show('share',typeof navigator.share === 'function');
   show('start',mode==='target');
@@ -3955,10 +4322,17 @@ function render() {
   el('guidance').textContent = mode === 'scanning' ? t[note] : '';
   el('cameraError').textContent = cameraError ? t[note] : '';
   el('status').textContent = mode === 'scanning' || cameraError ? '' : t[note] || '';
-  el('title').textContent = mode==='waiting' ? t.wait : target ? t.find : t.send;
+  el('title').textContent = mode==='waiting' ? t.wait
+    : target ? (target.name || t.find)
+    : sending ? (fix?.name || (fix?.time ? t.send : t.preset))
+    : t.send;
+  show('placeName', Boolean(active && fix && target?.name));
+  el('placeName').textContent = active && fix && target?.name ? target.name : '';
   el('coords').textContent = p ? [p.latitude,p.longitude].map(n=>n.toFixed(6)).join(', ') : '';
-  el('stamp').textContent = p ? (p.time ? new Date(p.time).toLocaleString(document.documentElement.lang,{dateStyle:'short',timeStyle:'short'})+' · ±'+Math.ceil(p.accuracy)+' m' : t.unknown) : '';
+  el('stamp').textContent = p ? (p.time ? new Date(p.time).toLocaleString(document.documentElement.lang,{dateStyle:'short',timeStyle:'short'})+' · ±'+Math.ceil(p.accuracy)+' m' : p.time === 0 ? t.presetDetail : t.unknown) : '';
   el('details').textContent = sending ? (payload.startsWith('https:') ? t.private : t.portable) : target ? t.privacy : '';
+  el('refresh').textContent = sending && fix && !fix.time ? t.changePoint : t.refresh;
+  if (sending && document.activeElement !== el('sentName')) el('sentName').value = fix?.name || '';
   if (active && fix) {
     const route = course(fix,target);
     const distance = route.distance < 1000 ? Math.round(route.distance)+' m' : (route.distance/1000).toFixed(2)+' km';
@@ -3984,7 +4358,7 @@ function stop() {
   clearTimeout(timer);
   stopCompass();
   fix = null;
-  payload = el('manual').value = '';
+  payload = el('manual').value = el('sentName').value = '';
   show('manual',false);
   el('qr').width = 1;
 }
@@ -3997,6 +4371,8 @@ function home() {
   stop();
   target = null;
   el('input').value = '';
+  el('pickInput').value = '';
+  el('pickName').value = '';
   enter('home');
   listen(false);
 }
@@ -4005,7 +4381,7 @@ function loadPoint(text) {
   target = readPoint(text);
   el('input').value = '';
   if (target) enter('target');
-  else enter('entry','invalid');
+  else enter('entry', isShortMapUrl(text) ? 'shortUrl' : 'invalid');
 }
 function handleLink() {
   if (!location.hash) return home();
@@ -4017,12 +4393,61 @@ window.addEventListener('hashchange',handleLink);
 window.addEventListener('pagehide',()=>{ home(); stopCompass(); });
 window.addEventListener('pageshow',event=>{ if (event.persisted) listen(false); });
 el('back').onclick = () => mode === 'scanning' ? closeScanner() : home();
-el('send').onclick = el('retry').onclick = el('refresh').onclick = el('start').onclick = locate;
+el('send').onclick = () => {
+  target = null;
+  el('pickInput').value = '';
+  el('pickName').value = '';
+  enter('chooseSend');
+};
+el('useCurrent').onclick = () => { target = null; locate(); };
+el('retry').onclick = el('start').onclick = locate;
+el('refresh').onclick = () => {
+  if (mode === 'sent' && fix && !fix.time) {
+    const prevCoords = [fix.latitude, fix.longitude].map(n => n.toFixed(6)).join(', ');
+    const prevName = fix.name || '';
+    stop();
+    el('pickInput').value = prevCoords;
+    el('pickName').value = prevName;
+    enter('chooseSend');
+  } else locate();
+};
+el('pickForm').onsubmit = event => {
+  event.preventDefault();
+  const raw = el('pickInput').value;
+  const parsed = readPoint(raw);
+  if (!parsed) return enter('chooseSend', isShortMapUrl(raw) ? 'shortUrl' : 'invalid');
+  el('pickInput').blur();
+  el('pickName').blur();
+  const label = cleanName(el('pickName').value) || parsed.name || '';
+  stop();
+  target = null;
+  fix = { latitude: parsed.latitude, longitude: parsed.longitude, accuracy: 0, time: 0 };
+  if (label) fix.name = label;
+  payload = pointText(fix, location.href);
+  drawQR(payload);
+  el('sentName').value = label;
+  enter('sent');
+  listen(false);
+};
+el('sentName').oninput = () => {
+  if (mode !== 'sent' || !fix) return;
+  const label = cleanName(el('sentName').value);
+  if (label) fix.name = label;
+  else delete fix.name;
+  payload = pointText(fix, location.href);
+  drawQR(payload);
+  if (!el('manual').hidden) el('manual').value = payload;
+  el('title').textContent = fix.name || (fix.time ? t.send : t.preset);
+  if (note === 'copied') {
+    note = '';
+    el('status').textContent = '';
+  }
+};
 el('find').onclick = () => { stopCompass(); enter('entry'); };
 el('paste').onsubmit = event => {
   event.preventDefault();
   const value = el('input').value;
-  if (!readPoint(value)) return enter('entry','invalid');
+  if (!readPoint(value)) return enter('entry', isShortMapUrl(value) ? 'shortUrl' : 'invalid');
   el('input').blur();
   loadPoint(value);
   locate();

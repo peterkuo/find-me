@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { createRequire } from 'node:module';
 
-const { pointText, readPoint, course, compassHeading } = createRequire(import.meta.url)('../finder.js');
+const { cleanName, pointText, readPoint, isShortMapUrl, course, compassHeading } = createRequire(import.meta.url)('../finder.js');
 const point = {latitude:25.033, longitude:121.5654, accuracy:5, time:1797582157000};
 
 test('point fragments exclude private query strings and local paths',()=>{
@@ -15,8 +15,51 @@ test('point fragments exclude private query strings and local paths',()=>{
     assert.deepEqual(readPoint(text.slice(text.indexOf('#'))),point);
   }
   assert.equal(readPoint('-90, 180').latitude,-90);
-  for (const bad of ['','x','12,','90.1,0','-99,0','9,181','0,Infinity','0,0,5,1','#p=25,121','javascript:alert(1)','https://x/#p=12,30,2,1234567890&extra=1'])
+  assert.equal(readPoint('25.0330，121.5654').longitude,121.5654);
+  for (const bad of ['','x','12,','90.1,0','-99,0','9,181','0,Infinity','0,0,5,1','#p=25,121','javascript:alert(1)','https://x/#p=12,30,2,1234567890&extra=1','https://maps.app.goo.gl/abc123'])
     assert.equal(readPoint(bad),null,bad);
+});
+
+test('map URLs, pin priority, short link detection, and optional place names',()=>{
+  const gmapsPin = 'https://www.google.com/maps/place/Taipei+101/@25.0300000,121.5600000,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d25.0339639!4d121.5644722';
+  const pin = readPoint(gmapsPin);
+  assert.equal(pin.latitude, 25.0339639);
+  assert.equal(pin.longitude, 121.5644722);
+  assert.equal(pin.name, 'Taipei 101');
+
+  const gmapsAt = readPoint('https://www.google.com/maps/@25.0478,121.5170,18z');
+  assert.deepEqual(gmapsAt, {latitude:25.0478, longitude:121.517, accuracy:0, time:null});
+
+  const gmapsQ = readPoint('https://maps.google.com/?q=25.033,121.5654');
+  assert.equal(gmapsQ.latitude, 25.033);
+
+  const apple = readPoint('https://maps.apple.com/?ll=25.033,121.5654&q=Exit+4');
+  assert.equal(apple.latitude, 25.033);
+  assert.equal(apple.name, 'Exit 4');
+
+  const osmPin = readPoint('https://www.openstreetmap.org/?mlat=25.033&mlon=121.5654#map=17/25.030/121.560');
+  assert.equal(osmPin.latitude, 25.033);
+  assert.equal(osmPin.longitude, 121.5654);
+
+  const osmHash = readPoint('https://www.openstreetmap.org/#map=16/25.0478/121.5170');
+  assert.equal(osmHash.latitude, 25.0478);
+
+  const geoUri = readPoint('geo:25.033,121.5654?q=25.033,121.5654(Main+Gate)');
+  assert.equal(geoUri.latitude, 25.033);
+  assert.equal(geoUri.name, 'Main Gate');
+
+  assert.equal(isShortMapUrl('https://maps.app.goo.gl/xyz123'), true);
+  assert.equal(isShortMapUrl('台北101 https://goo.gl/maps/abc'), true);
+  assert.equal(isShortMapUrl('https://maps.apple/p/xyz'), true);
+  assert.equal(isShortMapUrl(gmapsPin), false);
+
+  assert.equal(cleanName('  A\n\tB  '), 'A B');
+  assert.equal([...cleanName('一'.repeat(50))].length, 40);
+
+  const preset = {latitude:25.033, longitude:121.5654, accuracy:0, time:0, name:'台北 101 四號出口'};
+  const link = pointText(preset, 'https://peterkuo.github.io/find-me/');
+  assert.match(link, /#p=25\.033000,121\.565400,0,0&n=/);
+  assert.deepEqual(readPoint(link), preset);
 });
 
 test('great-circle distance, bearing, antimeridian and overlapping fixes',()=>{
@@ -99,24 +142,69 @@ function launch(hash='') {
 }
 const position = () => ({coords:point,timestamp:Date.now()});
 
-test('portable sender starts on tap and clears the code, ignores late responses',async()=>{
+test('portable sender chooses current or preset point, supports live name editing, ignores late responses',async()=>{
   const {nodes,geo,mode,doc}=launch();
   assert.equal(mode(),'home');
   assert.equal(doc.documentElement.lang,'en');
   assert.equal(geo.get,undefined);
   nodes.send.onclick();
+  assert.equal(mode(),'chooseSend');
+  assert.equal(geo.get,undefined);
+  nodes.useCurrent.onclick();
   nodes.back.onclick();
   geo.get(position());
   assert.equal(mode(),'home');
   nodes.send.onclick();
+  nodes.useCurrent.onclick();
   geo.get(position());
   assert.equal(mode(),'sent');
   assert.ok(nodes.qr.width>100);
+  nodes.sentName.value='East Gate';
+  nodes.sentName.oninput();
+  assert.equal(nodes.title.textContent,'East Gate');
   await nodes.copy.onclick();
   assert.equal(readPoint(nodes.manual.value).latitude,25.033);
+  assert.equal(readPoint(nodes.manual.value).name,'East Gate');
   nodes.back.onclick();
   assert.equal(nodes.manual.value,'');
   assert.equal(nodes.qr.width,1);
+});
+
+test('remote meeting point works offline without GPS and displays name to finder',async()=>{
+  const {nodes,geo,mode}=launch();
+  nodes.send.onclick();
+  assert.equal(mode(),'chooseSend');
+  nodes.pickInput.value='https://maps.app.goo.gl/short123';
+  nodes.pickForm.onsubmit({preventDefault(){}});
+  assert.equal(mode(),'chooseSend');
+  assert.match(nodes.status.textContent,/Short map links/);
+
+  nodes.pickInput.value='https://www.google.com/maps/place/Taipei+101/@25.030,121.560,17z/data=!8m2!3d25.033964!4d121.564472';
+  nodes.pickName.value='Exit 4';
+  nodes.pickForm.onsubmit({preventDefault(){}});
+  assert.equal(mode(),'sent');
+  assert.equal(geo.get,undefined);
+  assert.equal(nodes.title.textContent,'Exit 4');
+  assert.match(nodes.stamp.textContent,/Specified point/);
+  await nodes.copy.onclick();
+  const code = nodes.manual.value;
+  const parsed = readPoint(code);
+  assert.equal(parsed.time,0);
+  assert.equal(parsed.name,'Exit 4');
+
+  nodes.refresh.onclick();
+  assert.equal(mode(),'chooseSend');
+  assert.equal(nodes.pickName.value,'Exit 4');
+
+  const finder = launch(code.slice(code.indexOf('#')));
+  assert.equal(finder.mode(),'target');
+  assert.equal(finder.nodes.title.textContent,'Exit 4');
+  assert.match(finder.nodes.stamp.textContent,/Specified point/);
+  finder.nodes.start.onclick();
+  finder.geo.update({coords:{latitude:25.032,longitude:121.564472,accuracy:5},timestamp:Date.now()});
+  assert.equal(finder.mode(),'active');
+  assert.equal(finder.nodes.placeName.hidden,false);
+  assert.equal(finder.nodes.placeName.textContent,'Exit 4');
 });
 
 test('link waits for consent, live distance changes, near hides needle, stop releases GPS',()=>{
@@ -160,6 +248,7 @@ test('home can receive authorized headings, requests on tap without GPS, sharing
   assert.equal(nodes.enableCompass.hidden,true);
   assert.equal(nodes.needle.style.visibility,'hidden');
   nodes.send.onclick();
+  nodes.useCurrent.onclick();
   assert.equal(requests,1);
   geo.get(position());
   listeners.deviceorientation({webkitCompassHeading:120});

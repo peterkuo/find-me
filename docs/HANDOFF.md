@@ -1,5 +1,13 @@
 # webFindMe 接手紀錄
 
+## v015 發布 · 遠端指定集合點、地圖網址解析與集合點名稱
+
+- 本次是使用者直接確認的產品修改與存檔發布（沿用預覽 `v015`）。正式網址 https://peterkuo.github.io/find-me/ ，由 `peterkuo/find-me` 的 `main` 根目錄發布。
+- **「報位置」改為先選再定位**：首頁維持極簡口袋羅盤與「報位置」「找位置」兩鍵。點「報位置」進入選擇頁，不先彈出 GPS 權限，提供「使用目前位置」與「指定集合點」兩條路徑。
+- **純本機離線解析地圖完整網址**：`finder.js` 新增支援 Google Maps（優先取精準圖釘 `!3d...!4d...`，其次 `q=`/`query=`/`ll=`/`daddr=`/`destination=`/`center=`，再其次 `/@lat,lng`；並自動帶出 `/maps/place/...` 地名）、Apple Maps（`ll=`/`sll=`/`q=`）、OpenStreetMap（`mlat`/`mlon`、`#map=`）、`geo:` URI 與全形逗號座標。偵測到 `maps.app.goo.gl`、`goo.gl/maps`、`g.co/kgs`、`maps.apple/p` 等短網址時，顯示專屬提示引導改複製經緯度或完整網址。「找位置 → 貼上」同步支援。
+- **選填集合點名稱與指定地點標示**：支援最長 40 字元集合點名稱，編碼於 URL `#p=lat,lng,acc,sec&n=...`（只留 fragment，不進 HTTP 請求與統計，未填名稱時與舊版格式完全相同）。遠端指定點以 `time=0`、`accuracy=0` 區分，畫面標示「指定集合點 · 非發起人即時位置」，產出頁可即時修改名稱並更新 QR Code，亦可按「變更地點」回到指定頁修改。收件人確認頁與「開始尋找」途中皆清楚顯示該地點名稱。
+- **驗證結果**：已重建 `offline.html`；`node --test tools/verify.mjs` 32/32 通過；9 支 JS 語法與 60 個唯一 DOM `id` 靜態檢查通過；無頭 Edge 驗證桌面（1280×800）與手機（390×844）首頁、報位置選擇頁、短網址提示、Google Maps 網址產生指定點、找位置與語言重載還原均無水平溢位、0 `console.error`、0 `pageerror`、0 失敗請求。實機 iPhone／Android 鍵盤、真實 GPS 與指南針仍待實測。
+
 ## v014 發布 · iPhone 鍵盤與指南針
 
 - 本次是使用者直接確認的產品修改。已確認存檔並發布，沿用預覽 v014。前版 1f0f6b2（v013）已核對 GitHub 與 Pages 部署，依發布流程封存。正式網址 https://peterkuo.github.io/find-me/ ，由 peterkuo/find-me 的 main 根目錄發布。先前歷史紀錄的北向備援與平拿指示已取消。

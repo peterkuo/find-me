@@ -23,7 +23,7 @@ button, input, select { font:inherit; color:inherit; touch-action:manipulation }
 button, select, summary { cursor:pointer }
 button { border:none; background:transparent; min-height:46px; min-width:46px; font-weight:630; padding:0; -webkit-tap-highlight-color:transparent }
 button:focus-visible, input:focus-visible, .language:focus-within, a:focus-visible { outline:3px solid #287477; outline-offset:4px }
-button svg,.language svg,.privacy svg,#scan { fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8 }
+button svg,.language svg,.privacy svg,#scan,#pinMark { fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8 }
 .language,#help { position:relative; width:46px; height:46px; display:grid; place-items:center }
 .language svg { width:25px; stroke-width:1.65 }
 select { position:absolute; inset:0; width:100%; height:100%; opacity:0 }
@@ -78,7 +78,7 @@ main { flex:1; position:relative; margin:auto; width:min(100%,490px); display:fl
 .privacy svg { width:17px; flex:none }
 h1,h2,h3,p { margin:0 }
 h1 { font-size:clamp(24px,4svh,38px); letter-spacing:-.025em }
-#scan { width:min(28vw,17svh); color:var(--warm); stroke-width:4 }
+#scan,#pinMark { width:min(28vw,17svh); color:var(--warm); stroke-width:4 }
 body[data-screen="sent"] #instrument { width:min(90vw,50svh,452px) }
 body[data-screen="sent"] #scale { scale:1.11 }
 body[data-screen="sent"] #ticks { scale:1.02 }
@@ -89,10 +89,12 @@ body[data-screen="sent"] #point { gap:5px }
 body[data-screen="sent"] #actions { gap:6px }
 body[data-screen="sent"] #back { margin-top:0 }
 #qr { position:absolute; width:51%; height:auto; border-radius:5%; box-shadow:0 3px 10px #48351f1a; image-rendering:pixelated }
-#entry,#point { display:grid; gap:12px }
-#entry { gap:22px }
-#paste { display:grid; gap:12px }
-input { border:1px solid #aaa99f; border-radius:13px; padding:13px; width:100%; min-width:0; background:#fffefa }
+#entry,#chooseSend,#point { display:grid; gap:12px }
+#entry,#chooseSend { gap:22px }
+#paste,#pickForm { display:grid; gap:12px }
+input { border:1px solid #aaa99f; border-radius:13px; padding:13px; width:100%; min-width:0; background:#fffefa; font-size:16px }
+#placeName { font-size:clamp(17px,2.5svh,22px); font-weight:600; color:#303633 }
+#sentName { padding:10px 12px }
 #coords { font:16px monospace }
 #stamp,#details,label { color:var(--soft) }
 #actions { display:grid; gap:12px; margin-top:8px }
@@ -122,16 +124,16 @@ pre { white-space:pre-wrap; text-align:left }
   #instrument,body[data-screen="active"] #instrument { width:min(39vw,65svh,416px) }
   .panel { width:min(46vw,440px) }
   body[data-screen="sent"] #instrument { width:min(41vw,80svh,438px) }
-  #scan { width:44% }
+  #scan,#pinMark { width:44% }
   #home .key { font-size:clamp(16px,2.3vw,20px) }
 }
 @media(max-height:480px) {
   body { padding-block:max(4px,var(--clear-top)) max(6px,env(safe-area-inset-bottom)) }
   main { padding:6px 0 }
   .key { min-height:44px; font-size:16px; padding:6px }
-  #entry,#paste,#point,#actions { gap:6px }
-  #entry h1 { display:none }
-  #entry { gap:13px }
+  #entry,#chooseSend,#paste,#pickForm,#point,#actions { gap:6px }
+  #entry h1,#chooseSend h1 { display:none }
+  #entry,#chooseSend { gap:13px }
   #point,.panel { font-size:14px }
   #status { margin:6px auto }
   input { padding:9px }
@@ -146,22 +148,26 @@ pre { white-space:pre-wrap; text-align:left }
 @media(prefers-reduced-motion:no-preference) {
   #scale,#scale text,#ticks,#needle { transition:transform .12s linear }
 }
-#camera, #submitPoint { display:flex; align-items:center; justify-content:center; gap:10px }
-#camera svg, #submitPoint svg { width:25px; flex:none; stroke-width:1.9 }
+#camera,#useCurrent,#submitPoint { display:flex; align-items:center; justify-content:center; gap:10px }
+#camera svg,#useCurrent svg,#submitPoint svg { width:25px; flex:none; stroke-width:1.9 }
 .inputRow { display:grid; grid-template-columns:minmax(0,1fr) 54px; gap:10px; align-items:center }
-#input { font-size:16px }
 @media (pointer:coarse), (max-width:900px), (max-height:480px) {
   body[data-editing][data-screen="entry"] :is(#instrument,#entry h1,#camera,#photo) { display:none }
-  body[data-editing][data-screen="entry"] main {
+  body[data-editing][data-screen="chooseSend"] :is(#instrument,#chooseSend h1,#useCurrent) { display:none }
+  body[data-editing][data-screen="sent"] #instrument { display:none }
+  body[data-editing] :is([data-screen="entry"],[data-screen="chooseSend"],[data-screen="sent"]) main,
+  body[data-editing][data-screen="entry"] main,
+  body[data-editing][data-screen="chooseSend"] main,
+  body[data-editing][data-screen="sent"] main {
     flex-direction:column; justify-content:flex-start; padding-block:12px;
   }
   body[data-editing] .panel { width:min(100%,490px) }
-  body[data-editing] #paste { gap:6px }
-  body[data-editing] #paste label { min-height:0 }
+  body[data-editing] :is(#paste,#pickForm) { gap:6px }
+  body[data-editing] :is(#paste,#pickForm) label { min-height:0 }
 }
 #submitPoint { min-height:48px; border-radius:13px }
 [dir="rtl"] #submitPoint svg { transform:scaleX(-1) }
-#paste label { display:grid; align-items:center; min-height:2.9em }
+#paste label,#pickForm label { display:grid; align-items:center; min-height:2.9em }
 #cameraError:empty { display:none }
 #cameraError, #scan { grid-area:1 / 1 }
 #cameraError { color:#923a19; line-height:1.4 }
@@ -178,14 +184,14 @@ pre { white-space:pre-wrap; text-align:left }
 #guidance { font-size:18px; font-weight:550; min-height:3em; display:grid; place-items:center }
 body[data-screen="scanning"] #back { min-width:120px }
 @media(max-height:690px) {
-  #entry { gap:15px }
-  #paste { gap:8px }
+  #entry,#chooseSend { gap:15px }
+  #paste,#pickForm { gap:8px }
 }
 @media(max-height:480px) {
   #submitPoint { min-height:44px }
-  #entry { gap:12px }
-  #paste { gap:5px }
-  body[data-screen="entry"] #back { margin-top:2px }
+  #entry,#chooseSend { gap:12px }
+  #paste,#pickForm { gap:5px }
+  body[data-screen="entry"] #back, body[data-screen="chooseSend"] #back { margin-top:2px }
 }
 
 #update:not([hidden]) {

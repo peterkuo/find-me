@@ -1248,3 +1248,223 @@ for (const [code, labels] of Object.entries({
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
 })) Object.assign(messages[code],labels);
+
+// Remote meeting point, map links, and optional place name.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "useCurrent": "Use current location",
+    "pickLabel": "Or set a meeting point (coordinates or full map link)",
+    "namePlaceholder": "Place name (optional)",
+    "createPoint": "Create meeting link",
+    "preset": "Meeting point",
+    "presetDetail": "Specified point · not live location",
+    "changePoint": "Change point",
+    "paste": "Or paste a link, code, map URL or coordinates",
+    "shortUrl": "Short map links can’t be read offline. Long-press the spot in Google Maps to copy coordinates, or paste the full link.",
+    "howSend": "Use your current location or set a meeting point with coordinates or a full map link. Add an optional place name, then share the link or QR code privately."
+  },
+  "zh-TW": {
+    "useCurrent": "使用目前位置",
+    "pickLabel": "或指定集合點（貼上經緯度或地圖完整網址）",
+    "namePlaceholder": "集合點名稱（選填）",
+    "createPoint": "產生集合碼",
+    "preset": "指定集合點",
+    "presetDetail": "指定集合點 · 非發起人即時位置",
+    "changePoint": "變更地點",
+    "paste": "或貼上連結、位置碼、地圖網址或經緯度",
+    "shortUrl": "短網址無法離線讀取。請在 Google Maps 長按該地點複製經緯度，或貼上完整網址。",
+    "howSend": "可選擇「使用目前位置」或「指定集合點」（貼上經緯度或地圖完整網址），並可選填集合點名稱，再私下傳送連結或 QR Code。"
+  },
+  "zh-CN": {
+    "useCurrent": "使用当前位置",
+    "pickLabel": "或指定集合点（粘贴经纬度或地图完整网址）",
+    "namePlaceholder": "集合点名称（选填）",
+    "createPoint": "生成集合码",
+    "preset": "指定集合点",
+    "presetDetail": "指定集合点 · 非发起人实时位置",
+    "changePoint": "更改地点",
+    "paste": "或粘贴链接、位置码、地图网址或经纬度",
+    "shortUrl": "短链接无法离线读取。请在 Google Maps 长按该地点复制经纬度，或粘贴完整网址。",
+    "howSend": "可选择“使用当前位置”或“指定集合点”（粘贴经纬度或地图完整网址），并可选填集合点名称，再私下发送链接或二维码。"
+  },
+  "ja": {
+    "useCurrent": "現在地を使う",
+    "pickLabel": "または集合場所を指定（座標・地図の完全なURL）",
+    "namePlaceholder": "場所の名前（任意）",
+    "createPoint": "集合リンクを作成",
+    "preset": "指定した集合場所",
+    "presetDetail": "指定場所 · 送信者の現在地ではありません",
+    "changePoint": "場所を変更",
+    "paste": "またはリンク・コード・地図URL・座標を貼り付け",
+    "shortUrl": "短縮URLはオフラインで読み取れません。Googleマップで長押しして座標をコピーするか、完全なURLを貼り付けてください。",
+    "howSend": "現在地を使うか、座標や地図の完全なURLで集合場所を指定します。場所の名前を任意で付けて、リンクやQRコードを共有してください。"
+  },
+  "ko": {
+    "useCurrent": "현재 위치 사용",
+    "pickLabel": "또는 만날 장소 지정 (좌표 또는 전체 지도 링크)",
+    "namePlaceholder": "장소 이름 (선택)",
+    "createPoint": "모임 링크 만들기",
+    "preset": "지정한 만날 장소",
+    "presetDetail": "지정 장소 · 보낸 사람의 현재 위치 아님",
+    "changePoint": "장소 변경",
+    "paste": "또는 링크, 코드, 지도 URL, 좌표 붙여넣기",
+    "shortUrl": "단축 지도 링크는 오프라인에서 읽을 수 없습니다. Google 지도에서 장소를 길게 눌러 좌표를 복사하거나 전체 링크를 붙여넣으세요.",
+    "howSend": "현재 위치를 사용하거나 좌표·전체 지도 링크로 만날 장소를 지정하세요. 장소 이름을 선택 입력한 뒤 링크나 QR 코드를 공유할 수 있습니다."
+  },
+  "es": {
+    "useCurrent": "Usar ubicación actual",
+    "pickLabel": "O definir un punto de encuentro (coordenadas o enlace completo del mapa)",
+    "namePlaceholder": "Nombre del lugar (opcional)",
+    "createPoint": "Crear enlace de encuentro",
+    "preset": "Punto de encuentro",
+    "presetDetail": "Punto indicado · no es ubicación en vivo",
+    "changePoint": "Cambiar punto",
+    "paste": "O pega un enlace, código, URL de mapa o coordenadas",
+    "shortUrl": "Los enlaces cortos de mapas no se pueden leer sin conexión. Mantén pulsado el lugar en Google Maps para copiar las coordenadas o pega el enlace completo.",
+    "howSend": "Usa tu ubicación actual o define un punto de encuentro con coordenadas o un enlace completo de mapa. Puedes añadir un nombre opcional y compartir el enlace o QR en privado."
+  },
+  "pt": {
+    "useCurrent": "Usar localização atual",
+    "pickLabel": "Ou definir um ponto de encontro (coordenadas ou link completo do mapa)",
+    "namePlaceholder": "Nome do local (opcional)",
+    "createPoint": "Criar link de encontro",
+    "preset": "Ponto de encontro",
+    "presetDetail": "Ponto indicado · não é localização ao vivo",
+    "changePoint": "Alterar ponto",
+    "paste": "Ou cole um link, código, URL de mapa ou coordenadas",
+    "shortUrl": "Links curtos de mapas não podem ser lidos offline. Pressione e segure o local no Google Maps para copiar as coordenadas ou cole o link completo.",
+    "howSend": "Use sua localização atual ou defina um ponto de encontro com coordenadas ou link completo de mapa. Adicione um nome opcional e compartilhe o link ou QR em privado."
+  },
+  "fr": {
+    "useCurrent": "Utiliser la position actuelle",
+    "pickLabel": "Ou définir un point de rendez-vous (coordonnées ou lien complet de carte)",
+    "namePlaceholder": "Nom du lieu (facultatif)",
+    "createPoint": "Créer le lien de rendez-vous",
+    "preset": "Point de rendez-vous",
+    "presetDetail": "Point défini · pas la position en direct",
+    "changePoint": "Modifier le point",
+    "paste": "Ou collez un lien, code, URL de carte ou coordonnées",
+    "shortUrl": "Les liens courts de carte ne sont pas lisibles hors ligne. Appuyez longuement sur le lieu dans Google Maps pour copier les coordonnées, ou collez le lien complet.",
+    "howSend": "Utilisez votre position actuelle ou définissez un point de rendez-vous avec des coordonnées ou un lien de carte complet. Ajoutez un nom facultatif puis partagez le lien ou le QR en privé."
+  },
+  "de": {
+    "useCurrent": "Aktuellen Standort verwenden",
+    "pickLabel": "Oder Treffpunkt festlegen (Koordinaten oder vollständiger Kartenlink)",
+    "namePlaceholder": "Ortsname (optional)",
+    "createPoint": "Treffpunkt-Link erstellen",
+    "preset": "Treffpunkt",
+    "presetDetail": "Festgelegter Punkt · kein Live-Standort",
+    "changePoint": "Punkt ändern",
+    "paste": "Oder Link, Code, Karten-URL oder Koordinaten einfügen",
+    "shortUrl": "Kurze Kartenlinks lassen sich offline nicht auslesen. Tippe in Google Maps lange auf den Ort, um die Koordinaten zu kopieren, oder füge den vollständigen Link ein.",
+    "howSend": "Nutze deinen aktuellen Standort oder lege einen Treffpunkt per Koordinaten oder vollständigem Kartenlink fest. Füge optional einen Namen hinzu und teile Link oder QR-Code privat."
+  },
+  "it": {
+    "useCurrent": "Usa posizione attuale",
+    "pickLabel": "Oppure imposta un punto d’incontro (coordinate o link completo della mappa)",
+    "namePlaceholder": "Nome del luogo (facoltativo)",
+    "createPoint": "Crea link d’incontro",
+    "preset": "Punto d’incontro",
+    "presetDetail": "Punto indicato · non posizione in tempo reale",
+    "changePoint": "Cambia punto",
+    "paste": "Oppure incolla un link, codice, URL mappa o coordinate",
+    "shortUrl": "I link brevi delle mappe non si leggono offline. Tieni premuto sul punto in Google Maps per copiare le coordinate, oppure incolla il link completo.",
+    "howSend": "Usa la posizione attuale o imposta un punto d’incontro con coordinate o un link completo di mappa. Aggiungi un nome facoltativo e condividi link o QR in privato."
+  },
+  "ru": {
+    "useCurrent": "Текущее местоположение",
+    "pickLabel": "Или укажите точку встречи (координаты или полная ссылка карты)",
+    "namePlaceholder": "Название места (необязательно)",
+    "createPoint": "Создать ссылку встречи",
+    "preset": "Точка встречи",
+    "presetDetail": "Заданная точка · не текущая позиция",
+    "changePoint": "Изменить точку",
+    "paste": "Или вставьте ссылку, код, URL карты или координаты",
+    "shortUrl": "Короткие ссылки карт не читаются офлайн. Нажмите и удерживайте точку в Google Картах, чтобы скопировать координаты, или вставьте полную ссылку.",
+    "howSend": "Используйте текущее местоположение или укажите точку встречи по координатам либо полной ссылке карты. При желании добавьте название и отправьте ссылку или QR-код."
+  },
+  "tr": {
+    "useCurrent": "Mevcut konumu kullan",
+    "pickLabel": "Veya buluşma noktası belirle (koordinat veya tam harita bağlantısı)",
+    "namePlaceholder": "Yer adı (isteğe bağlı)",
+    "createPoint": "Buluşma bağlantısı oluştur",
+    "preset": "Buluşma noktası",
+    "presetDetail": "Belirlenen nokta · canlı konum değil",
+    "changePoint": "Noktayı değiştir",
+    "paste": "Veya bağlantı, kod, harita URL’si ya da koordinat yapıştırın",
+    "shortUrl": "Kısa harita bağlantıları çevrimdışı okunamaz. Koordinatları kopyalamak için Google Haritalar’da noktaya uzun basın veya tam bağlantıyı yapıştırın.",
+    "howSend": "Mevcut konumunuzu kullanın ya da koordinat veya tam harita bağlantısıyla bir buluşma noktası belirleyin. İsteğe bağlı yer adı ekleyip bağlantıyı veya QR kodu özel olarak paylaşın."
+  },
+  "ar": {
+    "useCurrent": "استخدام الموقع الحالي",
+    "pickLabel": "أو حدد نقطة التقاء (إحداثيات أو رابط خريطة كامل)",
+    "namePlaceholder": "اسم المكان (اختياري)",
+    "createPoint": "إنشاء رابط الالتقاء",
+    "preset": "نقطة الالتقاء",
+    "presetDetail": "نقطة محددة · ليست موقعاً مباشراً",
+    "changePoint": "تغيير النقطة",
+    "paste": "أو الصق رابطاً أو رمزاً أو رابط خريطة أو إحداثيات",
+    "shortUrl": "لا يمكن قراءة روابط الخرائط المختصرة دون اتصال. اضغط مطولاً على المكان في خرائط Google لنسخ الإحداثيات، أو الصق الرابط الكامل.",
+    "howSend": "استخدم موقعك الحالي أو حدد نقطة التقاء عبر الإحداثيات أو رابط خريطة كامل. أضف اسماً اختيارياً ثم شارك الرابط أو رمز QR بشكل خاص."
+  },
+  "hi": {
+    "useCurrent": "वर्तमान स्थान उपयोग करें",
+    "pickLabel": "या मिलने का स्थान तय करें (निर्देशांक या पूरा मैप लिंक)",
+    "namePlaceholder": "जगह का नाम (वैकल्पिक)",
+    "createPoint": "मिलने का लिंक बनाएं",
+    "preset": "मिलने का स्थान",
+    "presetDetail": "निर्धारित स्थान · लाइव लोकेशन नहीं",
+    "changePoint": "स्थान बदलें",
+    "paste": "या लिंक, कोड, मैप URL या निर्देशांक पेस्ट करें",
+    "shortUrl": "छोटे मैप लिंक ऑफ़लाइन नहीं पढ़े जा सकते। निर्देशांक कॉपी करने के लिए Google Maps में उस जगह को देर तक दबाएं, या पूरा लिंक पेस्ट करें।",
+    "howSend": "अपना वर्तमान स्थान उपयोग करें या निर्देशांक अथवा पूरे मैप लिंक से मिलने का स्थान तय करें। चाहें तो जगह का नाम जोड़ें और लिंक या QR कोड निजी रूप से साझा करें।"
+  },
+  "bn": {
+    "useCurrent": "বর্তমান অবস্থান ব্যবহার করুন",
+    "pickLabel": "অথবা দেখা করার জায়গা ঠিক করুন (স্থানাঙ্ক বা পূর্ণ ম্যাপ লিংক)",
+    "namePlaceholder": "জায়গার নাম (ঐচ্ছিক)",
+    "createPoint": "দেখা করার লিংক তৈরি করুন",
+    "preset": "দেখা করার জায়গা",
+    "presetDetail": "নির্ধারিত জায়গা · লাইভ অবস্থান নয়",
+    "changePoint": "জায়গা পরিবর্তন করুন",
+    "paste": "অথবা লিংক, কোড, ম্যাপ URL বা স্থানাঙ্ক পেস্ট করুন",
+    "shortUrl": "সংক্ষিপ্ত ম্যাপ লিংক অফলাইনে পড়া যায় না। Google Maps-এ জায়গাটি চেপে ধরে স্থানাঙ্ক কপি করুন অথবা পূর্ণ লিংক পেস্ট করুন।",
+    "howSend": "বর্তমান অবস্থান ব্যবহার করুন অথবা স্থানাঙ্ক বা পূর্ণ ম্যাপ লিংক দিয়ে দেখা করার জায়গা ঠিক করুন। ঐচ্ছিক নাম যোগ করে লিংক বা QR কোড ব্যক্তিগতভাবে শেয়ার করুন।"
+  },
+  "id": {
+    "useCurrent": "Gunakan lokasi saat ini",
+    "pickLabel": "Atau tentukan titik kumpul (koordinat atau tautan peta lengkap)",
+    "namePlaceholder": "Nama tempat (opsional)",
+    "createPoint": "Buat tautan titik kumpul",
+    "preset": "Titik kumpul",
+    "presetDetail": "Titik yang ditentukan · bukan lokasi langsung",
+    "changePoint": "Ubah titik",
+    "paste": "Atau tempel tautan, kode, URL peta, atau koordinat",
+    "shortUrl": "Tautan peta singkat tidak dapat dibaca offline. Tekan lama lokasi di Google Maps untuk menyalin koordinat, atau tempel tautan lengkapnya.",
+    "howSend": "Gunakan lokasi saat ini atau tentukan titik kumpul dengan koordinat atau tautan peta lengkap. Tambahkan nama tempat opsional, lalu bagikan tautan atau kode QR secara pribadi."
+  },
+  "vi": {
+    "useCurrent": "Dùng vị trí hiện tại",
+    "pickLabel": "Hoặc đặt điểm hẹn (tọa độ hoặc liên kết bản đồ đầy đủ)",
+    "namePlaceholder": "Tên địa điểm (tùy chọn)",
+    "createPoint": "Tạo liên kết điểm hẹn",
+    "preset": "Điểm hẹn",
+    "presetDetail": "Điểm đã chỉ định · không phải vị trí trực tiếp",
+    "changePoint": "Đổi địa điểm",
+    "paste": "Hoặc dán liên kết, mã, URL bản đồ hoặc tọa độ",
+    "shortUrl": "Không thể đọc liên kết bản đồ rút gọn khi ngoại tuyến. Hãy nhấn giữ vị trí trên Google Maps để sao chép tọa độ, hoặc dán liên kết đầy đủ.",
+    "howSend": "Dùng vị trí hiện tại hoặc đặt điểm hẹn bằng tọa độ hay liên kết bản đồ đầy đủ. Có thể thêm tên địa điểm rồi chia sẻ riêng tư liên kết hoặc mã QR."
+  },
+  "th": {
+    "useCurrent": "ใช้ตำแหน่งปัจจุบัน",
+    "pickLabel": "หรือกำหนดจุดนัดพบ (พิกัดหรือลิงก์แผนที่ฉบับเต็ม)",
+    "namePlaceholder": "ชื่อสถานที่ (ไม่บังคับ)",
+    "createPoint": "สร้างลิงก์จุดนัดพบ",
+    "preset": "จุดนัดพบ",
+    "presetDetail": "จุดที่กำหนดไว้ · ไม่ใช่ตำแหน่งสด",
+    "changePoint": "เปลี่ยนจุด",
+    "paste": "หรือวางลิงก์ รหัส URL แผนที่ หรือพิกัด",
+    "shortUrl": "ไม่สามารถอ่านลิงก์แผนที่แบบย่อขณะออฟไลน์ได้ กดค้างที่ตำแหน่งใน Google Maps เพื่อคัดลอกพิกัด หรือวางลิงก์ฉบับเต็ม",
+    "howSend": "ใช้ตำแหน่งปัจจุบันหรือกำหนดจุดนัดพบด้วยพิกัดหรือลิงก์แผนที่ฉบับเต็ม เพิ่มชื่อสถานที่ได้ตามต้องการ แล้วแชร์ลิงก์หรือ QR โค้ดแบบส่วนตัว"
+  }
+})) Object.assign(messages[code],labels);

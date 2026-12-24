@@ -9,43 +9,48 @@ const language = el('language');
 // document scrolling alone and refit only when the visible frame changes.
 if (window.visualViewport) {
   const view = window.visualViewport;
-  const field = el('input');
+  const fields = [...new Set([el('input'), el('pickInput'), el('pickName'), el('sentName')].filter(Boolean))];
   let frame, offset = view.offsetTop;
   function fitInput() {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      const editing = document.activeElement === field;
+      const active = fields.includes(document.activeElement) ? document.activeElement : null;
+      const editing = Boolean(active);
       document.body.toggleAttribute('data-editing',editing);
       const covered = editing ? innerHeight - view.height : 0;
       document.documentElement.style.paddingBottom = covered > 1 ? covered + 'px' : '';
       document.body.style.minHeight = covered > 1 ? view.height + 'px' : '';
       // A keyboard can also resize both viewports. No spacer is needed
       // then, but the focused field can still be outside the visible area.
-      if (!editing) return;
-      const row = el('paste').getBoundingClientRect();
+      if (!active) return;
+      const box = (active.closest?.('form') || active).getBoundingClientRect();
       const error = el('status');
-      const end = error.textContent ? error.getBoundingClientRect().bottom : row.bottom;
-      const area = end-row.top+16 <= view.height ? {top:row.top,bottom:end}
-        : row.height + 16 <= view.height ? row : field.getBoundingClientRect();
+      const end = error.textContent ? error.getBoundingClientRect().bottom : box.bottom;
+      const area = end-box.top+16 <= view.height ? {top:box.top,bottom:end}
+        : box.height + 16 <= view.height ? box : active.getBoundingClientRect();
       const top = view.offsetTop + 8, bottom = view.offsetTop + view.height - 8;
       if (area.bottom > bottom) window.scrollBy(0, area.bottom - bottom);
       else if (area.top < top) window.scrollBy(0, area.top - top);
     });
   }
-  field.addEventListener('focus', fitInput);
-  field.addEventListener('blur', fitInput);
-  field.addEventListener('input', fitInput);
+  for (const field of fields) {
+    field.addEventListener('focus', fitInput);
+    field.addEventListener('blur', fitInput);
+    field.addEventListener('input', fitInput);
+  }
   // Keep the keyboard and button in place until the tap becomes a click.
-  for (const button of [el('submitPoint'),el('back')]) {
+  for (const button of [...new Set([el('submitPoint'),el('createPoint'),el('back')].filter(Boolean))]) {
     button.addEventListener('pointerdown',event=>{
-      if (document.activeElement === field) event.preventDefault();
+      if (fields.includes(document.activeElement)) event.preventDefault();
     });
   }
-  el('paste').addEventListener('submit',fitInput);
+  for (const form of [...new Set([el('paste'),el('pickForm')].filter(Boolean))]) {
+    form.addEventListener('submit',fitInput);
+  }
   window.addEventListener('resize', fitInput);
   view.addEventListener('resize', fitInput);
   view.addEventListener('scroll',()=>{
-    if (offset !== view.offsetTop && document.activeElement === field) fitInput();
+    if (offset !== view.offsetTop && fields.includes(document.activeElement)) fitInput();
     offset = view.offsetTop;
   });
 }
@@ -76,7 +81,10 @@ function translate() {
   el('submitPoint').setAttribute('aria-label',t.start);
   el('submitPoint').title = t.start;
   el('manual').setAttribute('aria-label',t.copy);
+  el('pickName').setAttribute('aria-label',t.namePlaceholder);
+  el('sentName').setAttribute('aria-label',t.namePlaceholder);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-placeholder]')) node.placeholder = t[node.dataset.placeholder];
   render();
 }
 language.onchange = () => {
@@ -147,10 +155,13 @@ function aim() {
 
 function render() {
   const sending = mode === 'sent';
+  const choosing = mode === 'chooseSend';
   const active = mode === 'active';
   const p = sending ? fix : target;
   document.body.dataset.screen = mode;
   show('home',mode==='home');
+  show('chooseSend',choosing);
+  show('pinMark',choosing);
   show('entry',mode==='entry');
   show('scan',mode==='entry');
   show('viewfinder',mode==='scanning');
@@ -160,9 +171,9 @@ function render() {
   el('enableCompass').textContent = compassState==='idle' ? t.enableCompass
     : compassState==='pending' ? '…' : t.noHeading;
   el('enableCompass').disabled = compassState==='pending';
-  show('dial',mode!=='entry' && mode!=='scanning');
+  show('dial',mode!=='entry' && mode!=='scanning' && !choosing);
   show('qr',sending);
-  show('point',mode!=='home' && mode!=='entry' && mode!=='scanning');
+  show('point',mode!=='home' && mode!=='entry' && mode!=='scanning' && !choosing);
   show('actions',sending);
   show('share',typeof navigator.share === 'function');
   show('start',mode==='target');
@@ -173,10 +184,17 @@ function render() {
   el('guidance').textContent = mode === 'scanning' ? t[note] : '';
   el('cameraError').textContent = cameraError ? t[note] : '';
   el('status').textContent = mode === 'scanning' || cameraError ? '' : t[note] || '';
-  el('title').textContent = mode==='waiting' ? t.wait : target ? t.find : t.send;
+  el('title').textContent = mode==='waiting' ? t.wait
+    : target ? (target.name || t.find)
+    : sending ? (fix?.name || (fix?.time ? t.send : t.preset))
+    : t.send;
+  show('placeName', Boolean(active && fix && target?.name));
+  el('placeName').textContent = active && fix && target?.name ? target.name : '';
   el('coords').textContent = p ? [p.latitude,p.longitude].map(n=>n.toFixed(6)).join(', ') : '';
-  el('stamp').textContent = p ? (p.time ? new Date(p.time).toLocaleString(document.documentElement.lang,{dateStyle:'short',timeStyle:'short'})+' · ±'+Math.ceil(p.accuracy)+' m' : t.unknown) : '';
+  el('stamp').textContent = p ? (p.time ? new Date(p.time).toLocaleString(document.documentElement.lang,{dateStyle:'short',timeStyle:'short'})+' · ±'+Math.ceil(p.accuracy)+' m' : p.time === 0 ? t.presetDetail : t.unknown) : '';
   el('details').textContent = sending ? (payload.startsWith('https:') ? t.private : t.portable) : target ? t.privacy : '';
+  el('refresh').textContent = sending && fix && !fix.time ? t.changePoint : t.refresh;
+  if (sending && document.activeElement !== el('sentName')) el('sentName').value = fix?.name || '';
   if (active && fix) {
     const route = course(fix,target);
     const distance = route.distance < 1000 ? Math.round(route.distance)+' m' : (route.distance/1000).toFixed(2)+' km';
@@ -202,7 +220,7 @@ function stop() {
   clearTimeout(timer);
   stopCompass();
   fix = null;
-  payload = el('manual').value = '';
+  payload = el('manual').value = el('sentName').value = '';
   show('manual',false);
   el('qr').width = 1;
 }
@@ -215,6 +233,8 @@ function home() {
   stop();
   target = null;
   el('input').value = '';
+  el('pickInput').value = '';
+  el('pickName').value = '';
   enter('home');
   listen(false);
 }
@@ -223,7 +243,7 @@ function loadPoint(text) {
   target = readPoint(text);
   el('input').value = '';
   if (target) enter('target');
-  else enter('entry','invalid');
+  else enter('entry', isShortMapUrl(text) ? 'shortUrl' : 'invalid');
 }
 function handleLink() {
   if (!location.hash) return home();
@@ -235,12 +255,61 @@ window.addEventListener('hashchange',handleLink);
 window.addEventListener('pagehide',()=>{ home(); stopCompass(); });
 window.addEventListener('pageshow',event=>{ if (event.persisted) listen(false); });
 el('back').onclick = () => mode === 'scanning' ? closeScanner() : home();
-el('send').onclick = el('retry').onclick = el('refresh').onclick = el('start').onclick = locate;
+el('send').onclick = () => {
+  target = null;
+  el('pickInput').value = '';
+  el('pickName').value = '';
+  enter('chooseSend');
+};
+el('useCurrent').onclick = () => { target = null; locate(); };
+el('retry').onclick = el('start').onclick = locate;
+el('refresh').onclick = () => {
+  if (mode === 'sent' && fix && !fix.time) {
+    const prevCoords = [fix.latitude, fix.longitude].map(n => n.toFixed(6)).join(', ');
+    const prevName = fix.name || '';
+    stop();
+    el('pickInput').value = prevCoords;
+    el('pickName').value = prevName;
+    enter('chooseSend');
+  } else locate();
+};
+el('pickForm').onsubmit = event => {
+  event.preventDefault();
+  const raw = el('pickInput').value;
+  const parsed = readPoint(raw);
+  if (!parsed) return enter('chooseSend', isShortMapUrl(raw) ? 'shortUrl' : 'invalid');
+  el('pickInput').blur();
+  el('pickName').blur();
+  const label = cleanName(el('pickName').value) || parsed.name || '';
+  stop();
+  target = null;
+  fix = { latitude: parsed.latitude, longitude: parsed.longitude, accuracy: 0, time: 0 };
+  if (label) fix.name = label;
+  payload = pointText(fix, location.href);
+  drawQR(payload);
+  el('sentName').value = label;
+  enter('sent');
+  listen(false);
+};
+el('sentName').oninput = () => {
+  if (mode !== 'sent' || !fix) return;
+  const label = cleanName(el('sentName').value);
+  if (label) fix.name = label;
+  else delete fix.name;
+  payload = pointText(fix, location.href);
+  drawQR(payload);
+  if (!el('manual').hidden) el('manual').value = payload;
+  el('title').textContent = fix.name || (fix.time ? t.send : t.preset);
+  if (note === 'copied') {
+    note = '';
+    el('status').textContent = '';
+  }
+};
 el('find').onclick = () => { stopCompass(); enter('entry'); };
 el('paste').onsubmit = event => {
   event.preventDefault();
   const value = el('input').value;
-  if (!readPoint(value)) return enter('entry','invalid');
+  if (!readPoint(value)) return enter('entry', isShortMapUrl(value) ? 'shortUrl' : 'invalid');
   el('input').blur();
   loadPoint(value);
   locate();
