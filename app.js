@@ -3,7 +3,66 @@
 const el = id => document.getElementById(id);
 const show = (id, visible) => { el(id).toggleAttribute('hidden',!visible); };
 const storageKey = 'webFindMe.language';
+const storageSchemaVersion = 1;
+const appShareUrl = 'https://peterkuo.github.io/find-me/';
 const language = el('language');
+
+function readStoredLanguage() {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return;
+    if (raw.trim().startsWith('{')) {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return;
+      if (parsed.schemaVersion === storageSchemaVersion && typeof parsed.language === 'string') {
+        return matchLanguage(parsed.language);
+      }
+      if (typeof parsed.language === 'string') return matchLanguage(parsed.language);
+      return;
+    }
+    const legacy = matchLanguage(raw);
+    if (legacy) {
+      try { localStorage.setItem(storageKey, JSON.stringify({ schemaVersion: storageSchemaVersion, language: legacy })); } catch {}
+    }
+    return legacy;
+  } catch {
+    return;
+  }
+}
+
+function writeStoredLanguage(code) {
+  try {
+    if (code) localStorage.setItem(storageKey, JSON.stringify({ schemaVersion: storageSchemaVersion, language: code }));
+    else localStorage.removeItem(storageKey);
+  } catch {}
+}
+
+let toastTimer, helpToastTimer;
+function showToast(text, inHelp = false) {
+  const id = inHelp ? 'helpToast' : 'toast';
+  const node = el(id);
+  if (!node) return;
+  const activeTimer = inHelp ? helpToastTimer : toastTimer;
+  clearTimeout(activeTimer);
+  node.textContent = text;
+  show(id, true);
+  node.dataset.open = '';
+  const handle = setTimeout(() => {
+    delete node.dataset.open;
+    show(id, false);
+  }, 1800);
+  if (inHelp) helpToastTimer = handle;
+  else toastTimer = handle;
+}
+
+function showCrashGuard() {
+  try { show('crashGuard', true); } catch {}
+}
+window.addEventListener('error', () => showCrashGuard());
+window.addEventListener('unhandledrejection', event => {
+  if (event?.reason?.name === 'AbortError') return;
+  showCrashGuard();
+});
 
 // Safari can pan the visual viewport after its keyboard resize. Leave manual
 // document scrolling alone and refit only when the visible frame changes.
@@ -57,7 +116,7 @@ if (window.visualViewport) {
 
 const dialog = document.querySelector('dialog');
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+choice ||= readStoredLanguage();
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
@@ -83,16 +142,15 @@ function translate() {
   el('manual').setAttribute('aria-label',t.copy);
   el('pickName').setAttribute('aria-label',t.namePlaceholder);
   el('sentName').setAttribute('aria-label',t.namePlaceholder);
+  el('crashClose').setAttribute('aria-label',t.close);
+  el('shareAppFallback').setAttribute('aria-label',t.shareApp);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   for (const node of document.querySelectorAll('[data-placeholder]')) node.placeholder = t[node.dataset.placeholder];
   render();
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  writeStoredLanguage(choice);
   const url = new URL(location.href);
   url.searchParams.delete('lang');
   try { history.replaceState(null,'',url); } catch {}
@@ -101,8 +159,37 @@ language.onchange = () => {
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => {
   if (mode === 'scanning') closeScanner();
+  show('shareAppFallback', false);
   dialog.showModal();
 };
+el('shareApp').onclick = async () => {
+  show('shareAppFallback', false);
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: document.title, url: appShareUrl });
+      return;
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(appShareUrl);
+    showToast(t.shareAppCopied, true);
+  } catch {
+    const fallback = el('shareAppFallback');
+    fallback.value = appShareUrl;
+    show('shareAppFallback', true);
+    fallback.select();
+    showToast(t.shareAppManual, true);
+  }
+};
+el('crashReset').onclick = () => {
+  writeStoredLanguage(null);
+  show('crashGuard', false);
+  location.reload();
+};
+el('crashReload').onclick = () => location.reload();
+el('crashClose').onclick = () => show('crashGuard', false);
 
 function engrave() {
   const ns = 'http://www.w3.org/2000/svg';
@@ -445,7 +532,21 @@ document.addEventListener('visibilitychange', () => {
   } else if (['home','active','waiting','sent'].includes(mode)) listen(false);
 });
 document.addEventListener('keydown', event => {
-  if (mode === 'scanning' && event.key === 'Escape') closeScanner();
+  if (mode === 'scanning' && event.key === 'Escape') {
+    closeScanner();
+    return;
+  }
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const active = document.activeElement;
+    const tag = active?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active?.isContentEditable) return;
+    if (mode === 'scanning') closeScanner();
+    if (!dialog.open) {
+      event.preventDefault();
+      show('shareAppFallback', false);
+      dialog.showModal();
+    }
+  }
 });
 
 el('camera').onclick = async () => {
@@ -542,7 +643,13 @@ el('copy').onclick = async () => {
   const id = session;
   try {
     await navigator.clipboard.writeText(payload);
-    if (id===session) enter('sent','copied');
+    if (id===session) {
+      if (note === 'manual') {
+        show('manual', false);
+        enter('sent');
+      }
+      showToast(t.copied, false);
+    }
   } catch { if (id===session) manual(); }
 };
 el('share').onclick = async () => {

@@ -7,10 +7,15 @@
   <meta name="theme-color" content="#f5f3ec">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Share a location by QR code or link. Use a pocket compass and distance to find the meeting point, even offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Meetup compass">
+  <meta property="og:description" content="Share a location by QR code or link. Use a pocket compass and distance to find the meeting point, even offline.">
   <title>Meetup compass</title>
   <meta name="apple-mobile-web-app-title" content="Meetup compass">
   <meta name="application-name" content="Meetup compass">
   <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/find-me/">
+  <meta property="og:image" content="https://peterkuo.github.io/find-me/icons/app-512.png">
   <link rel="canonical" href="https://peterkuo.github.io/find-me/">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/find-me/">
   <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/find-me/?lang=en">
@@ -169,6 +174,14 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <div class="help-share">
+      <button id="shareApp" type="button" class="share-app-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0-12-4 4m4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+        <span data-text="shareApp">Share this app</span>
+      </button>
+      <input id="shareAppFallback" type="text" readonly dir="ltr" value="https://peterkuo.github.io/find-me/" hidden>
+    </div>
+    <div id="helpToast" class="toast" role="status" aria-live="polite" hidden></div>
     <h3 data-text="send"></h3><p data-text="howSend"></p>
     <h3 data-text="find"></h3><p data-text="howScan"></p><p data-text="howFind"></p>
     <p data-text="limits"></p>
@@ -198,5 +211,14 @@
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
     </footer>
   </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="crashGuard" role="alert" hidden>
+    <p data-text="crashTitle">Something went wrong.</p>
+    <div class="crash-actions">
+      <button id="crashReset" type="button" data-text="resetSettings">Reset settings</button>
+      <button id="crashReload" type="button" class="crash-primary" data-text="reloadPage">Reload</button>
+      <button id="crashClose" type="button" aria-label="Close">×</button>
+    </div>
+  </div>
 </body>
 </html>

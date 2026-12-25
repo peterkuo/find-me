@@ -1468,3 +1468,151 @@ for (const [code, labels] of Object.entries({
     "howSend": "ใช้ตำแหน่งปัจจุบันหรือกำหนดจุดนัดพบด้วยพิกัดหรือลิงก์แผนที่ฉบับเต็ม เพิ่มชื่อสถานที่ได้ตามต้องการ แล้วแชร์ลิงก์หรือ QR โค้ดแบบส่วนตัว"
   }
 })) Object.assign(messages[code],labels);
+
+// R053 app share in Help & defensive error escape hatch (v016).
+for (const [code, labels] of Object.entries({
+  "en": {
+    "shareApp": "Share Meetup compass",
+    "shareAppCopied": "Link copied",
+    "shareAppManual": "Copy the link below.",
+    "crashTitle": "Something went wrong.",
+    "resetSettings": "Reset settings",
+    "reloadPage": "Reload"
+  },
+  "zh-TW": {
+    "shareApp": "分享集合指南針",
+    "shareAppCopied": "已複製網址",
+    "shareAppManual": "請複製下方網址。",
+    "crashTitle": "畫面發生意外錯誤。",
+    "resetSettings": "重設設定",
+    "reloadPage": "重新載入"
+  },
+  "zh-CN": {
+    "shareApp": "分享集合指南针",
+    "shareAppCopied": "已复制链接",
+    "shareAppManual": "请复制下方链接。",
+    "crashTitle": "页面发生意外错误。",
+    "resetSettings": "重置设置",
+    "reloadPage": "重新加载"
+  },
+  "ja": {
+    "shareApp": "待ち合わせコンパスを共有",
+    "shareAppCopied": "リンクをコピーしました",
+    "shareAppManual": "下のリンクをコピーしてください。",
+    "crashTitle": "予期しないエラーが発生しました。",
+    "resetSettings": "設定をリセット",
+    "reloadPage": "再読み込み"
+  },
+  "ko": {
+    "shareApp": "만남 나침반 공유하기",
+    "shareAppCopied": "링크를 복사했습니다",
+    "shareAppManual": "아래 링크를 복사하세요.",
+    "crashTitle": "예기치 않은 오류가 발생했습니다.",
+    "resetSettings": "설정 초기화",
+    "reloadPage": "새로고침"
+  },
+  "es": {
+    "shareApp": "Compartir Brújula de encuentro",
+    "shareAppCopied": "Enlace copiado",
+    "shareAppManual": "Copia el enlace de abajo.",
+    "crashTitle": "Ocurrió un error inesperado.",
+    "resetSettings": "Restablecer ajustes",
+    "reloadPage": "Recargar"
+  },
+  "pt": {
+    "shareApp": "Compartilhar Bússola de encontro",
+    "shareAppCopied": "Link copiado",
+    "shareAppManual": "Copie o link abaixo.",
+    "crashTitle": "Ocorreu um erro inesperado.",
+    "resetSettings": "Redefinir configurações",
+    "reloadPage": "Recarregar"
+  },
+  "fr": {
+    "shareApp": "Partager Boussole de rencontre",
+    "shareAppCopied": "Lien copié",
+    "shareAppManual": "Copiez le lien ci-dessous.",
+    "crashTitle": "Une erreur inattendue s’est produite.",
+    "resetSettings": "Réinitialiser les réglages",
+    "reloadPage": "Recharger"
+  },
+  "de": {
+    "shareApp": "Treffpunkt-Kompass teilen",
+    "shareAppCopied": "Link kopiert",
+    "shareAppManual": "Link unten kopieren.",
+    "crashTitle": "Ein unerwarteter Fehler ist aufgetreten.",
+    "resetSettings": "Einstellungen zurücksetzen",
+    "reloadPage": "Neu laden"
+  },
+  "it": {
+    "shareApp": "Condividi Bussola per incontri",
+    "shareAppCopied": "Link copiato",
+    "shareAppManual": "Copia il link qui sotto.",
+    "crashTitle": "Si è verificato un errore imprevisto.",
+    "resetSettings": "Ripristina impostazioni",
+    "reloadPage": "Ricarica"
+  },
+  "ru": {
+    "shareApp": "Поделиться Компасом встречи",
+    "shareAppCopied": "Ссылка скопирована",
+    "shareAppManual": "Скопируйте ссылку ниже.",
+    "crashTitle": "Произошла непредвиденная ошибка.",
+    "resetSettings": "Сбросить настройки",
+    "reloadPage": "Перезагрузить"
+  },
+  "tr": {
+    "shareApp": "Buluşma pusulasını paylaş",
+    "shareAppCopied": "Bağlantı kopyalandı",
+    "shareAppManual": "Aşağıdaki bağlantıyı kopyalayın.",
+    "crashTitle": "Beklenmeyen bir hata oluştu.",
+    "resetSettings": "Ayarları sıfırla",
+    "reloadPage": "Yeniden yükle"
+  },
+  "ar": {
+    "shareApp": "مشاركة بوصلة اللقاء",
+    "shareAppCopied": "تم نسخ الرابط",
+    "shareAppManual": "انسخ الرابط أدناه.",
+    "crashTitle": "حدث خطأ غير متوقع.",
+    "resetSettings": "إعادة ضبط الإعدادات",
+    "reloadPage": "إعادة التحميل"
+  },
+  "hi": {
+    "shareApp": "मिलने का कंपास साझा करें",
+    "shareAppCopied": "लिंक कॉपी हो गया",
+    "shareAppManual": "नीचे दिया लिंक कॉपी करें।",
+    "crashTitle": "कुछ अप्रत्याशित गड़बड़ हुई।",
+    "resetSettings": "सेटिंग रीसेट करें",
+    "reloadPage": "पुनः लोड करें"
+  },
+  "bn": {
+    "shareApp": "মিলনের কম্পাস শেয়ার করুন",
+    "shareAppCopied": "লিংক কপি হয়েছে",
+    "shareAppManual": "নিচের লিংকটি কপি করুন।",
+    "crashTitle": "অপ্রত্যাশিত একটি সমস্যা হয়েছে।",
+    "resetSettings": "সেটিংস রিসেট করুন",
+    "reloadPage": "রিলোড করুন"
+  },
+  "id": {
+    "shareApp": "Bagikan Kompas pertemuan",
+    "shareAppCopied": "Tautan disalin",
+    "shareAppManual": "Salin tautan di bawah ini.",
+    "crashTitle": "Terjadi kesalahan tak terduga.",
+    "resetSettings": "Atur ulang setelan",
+    "reloadPage": "Muat ulang"
+  },
+  "vi": {
+    "shareApp": "Chia sẻ La bàn hẹn gặp",
+    "shareAppCopied": "Đã sao chép liên kết",
+    "shareAppManual": "Hãy sao chép liên kết bên dưới.",
+    "crashTitle": "Đã xảy ra lỗi không mong muốn.",
+    "resetSettings": "Đặt lại cài đặt",
+    "reloadPage": "Tải lại"
+  },
+  "th": {
+    "shareApp": "แชร์เข็มทิศนัดพบ",
+    "shareAppCopied": "คัดลอกลิงก์แล้ว",
+    "shareAppManual": "คัดลอกลิงก์ด้านล่าง",
+    "crashTitle": "เกิดข้อผิดพลาดที่ไม่คาดคิด",
+    "resetSettings": "รีเซ็ตการตั้งค่า",
+    "reloadPage": "โหลดใหม่"
+  }
+})) Object.assign(messages[code],labels);

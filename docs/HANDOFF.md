@@ -1,6 +1,26 @@
 # webFindMe 接手紀錄
 
-## 目前狀態（v015 · 2026-12-24 階段收尾）
+## 目前狀態（v016 · 2026-12-25 R2 規範升級、R053 分享、UI 打磨與 CI）
+
+- **目前做到哪**：已完成 `v016` 實作與驗證、封存 `v015` 至 `history/v015.html`（`5c19ba8`）、重建 `offline.html`、補齊 `.github/workflows/verify.yml` 與 `tools/smoke.mjs`，並準備單筆提交推送 `origin/main`（發布 GitHub Pages）。
+- **本版核心變更**：
+  1. **四層知識庫**：`docs/KNOWLEDGE.md` 對齊 `webapp-kit` `d6540e5` 四層結構（保留既有願景、憲法、原話與踩坑，精簡於 150 行內）。
+  2. **穩健性底線**：`webFindMe.language` 讀寫包 `try/catch`、帶 `storageSchemaVersion = 1`、支援舊版純字串遷移與損毀 JSON 安全降級；維持 `tools/history.mjs` 要求的 `localStorage.getItem/setItem/removeItem` 字面呼叫。新增全域 `error`/`unhandledrejection` 低調逃生出口 `#crashGuard`（重設設定／重新載入／關閉）。確保零外部執行期 CDN 依賴。
+  3. **系列一致性與 UI/UX 打磨**：`style.css` 補齊共用 CSS Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`）、統一 `:focus-visible`、`@media (prefers-reduced-motion: reduce)`；修正 `#version`（`#5f625a`）與 `.primary` 頂部（`#d14d22 → #be3d14`）達 WCAG AA 對比；新增 header 間距、圓形 hover 底色、input 內凹微陰影、`#coords` `tabular-nums`、`#qr` 柔邊框與 `#offline` 快捷鍵 badge 對齊。
+  4. **微互動與 R053 分享鍵**：複製位置碼與分享網址改採不擠動版面的 1.8 秒自動淡出 `#toast` / `#helpToast`（`<dialog>` top-layer 專屬）；R053 `#shareApp` 置於「？」說明頁頂端（守住首頁極簡雙鍵），優先呼叫 `navigator.share`，否則複製乾淨正式網址 `https://peterkuo.github.io/find-me/`（不洩漏片段或本機路徑），附 18 語系完整翻譯。補上 `?` 快捷鍵開說明（輸入欄內略過），保留 `Esc` 與 `Ctrl/⌘+S`。
+  5. **Open Graph 與 CI**：`index.html` 補齊 `og:type`、`og:title`、`og:description`（`og:url` / `og:image` 置於 `<!-- web:head -->` 以保持 `offline.html` 無外部 URL）。新增 `.github/workflows/verify.yml`、`tools/smoke.mjs` 並匯出 `tools/preview.mjs` 的 `isAllowedPreviewFile`。
+- **怎麼測試**：
+  - `node tools/offline.mjs`、`node --test tools/verify.mjs`（**33 / 33 PASS**，含新增 R2 基線、DOM 唯一 ID、Design Tokens、Open Graph、R053、錯誤逃生出口與 `schemaVersion` 儲存測試）。
+  - 本機預覽：`node tools/preview.mjs 4387`；CI 煙霧測試：`node tools/smoke.mjs`（需 Playwright，GitHub Actions 自動安裝）。
+  - 本輪已用系統無頭 Edge CDP 驗證（測完已移除暫存腳本）：`1280×800`、`390×844`、`320×568` 全數 0 `console.error`、0 `pageerror`、0 失敗請求、0 水平溢位；`?` 開說明、`#shareApp`（share 與 clipboard 雙路徑）、`#helpToast` 1.8s 自動淡出不擠動版面、指定集合點產 QR、`#copy` 零偏移 Toast、損毀 JSON 還原、`schemaVersion: 1` 語系持久化、`#crashGuard` 觸發與 `offline.html`（`file://`）皆 PASS。
+- **已知限制**：
+  1. 本機未安裝 Playwright，故本機以 Edge CDP 煙霧驗證；Playwright 腳本將在 GitHub Actions CI 執行。
+  2. 短網址展開限制、本機環境直連 `peterkuo.github.io:443` 逾時及實機 iPhone／Android 權限／鍵盤／GPS／兩機交換仍待後續實測。
+- **下一步**：
+  1. 確認 GitHub Actions CI 首跑與 Pages 部署完成後，以手機開啟 https://peterkuo.github.io/find-me/ 實測 `v016`（R053 分享、Toast、`?` 快捷鍵與指定集合點）。
+  2. 由協調者批次同步 `webApps` 公開清單版號至 `v016`（本輪依指示不直接改 `webApps`）。
+
+## 舊版狀態（v015 · 2026-12-24 階段收尾）
 
 - **目前做到哪**：已完成 `v015` 實作、驗證、本機提交（`de5ba3d`）與發布推送（`5c19ba8b0d150cb05ada949bd1e96930658b651f`，已自動封存 `v014` 至 `history/`）。GitHub Pages API 回報 `5c19ba8` 已建置完成（`status: built`），本機測試清單（`webapp-kit/webApps.html`）已刷新。
 - **本版核心變更**：

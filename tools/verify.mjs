@@ -239,3 +239,48 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
   assert.equal(simulate(entry,false).length,0);
   assert.equal(simulate(entry,true,true).length,0);
 });
+
+test('R2 baseline: unique DOM ids, design tokens, Open Graph, R053 share, crash guard and safe storage', () => {
+  const html = read('index.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(ids.length, new Set(ids).size, 'Duplicate DOM id detected');
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:']) {
+    assert.ok(css.includes(token), 'Missing CSS token ' + token);
+  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(html, /property="og:type"\s+content="website"/);
+  assert.match(html, /property="og:title"/);
+  assert.match(html, /property="og:description"/);
+  assert.match(html, /<dialog\b[^>]*aria-labelledby="guide"[\s\S]*?id="shareApp"[\s\S]*?<\/dialog>/);
+  assert.match(html, /id="crashGuard"/);
+  assert.match(read('offline.html'), /id="shareApp"/);
+  assert.match(app, /addEventListener\('error'/);
+  assert.match(app, /addEventListener\('unhandledrejection'/);
+  assert.match(app, /storageSchemaVersion\s*=\s*1/);
+
+  // Verify storage wrapper migrates legacy strings and degrades safely on broken JSON.
+  const store = new Map();
+  const storageApi = {
+    getItem: k => store.has(k) ? store.get(k) : null,
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: k => store.delete(k)
+  };
+  const helperCode = app.slice(app.indexOf('const storageKey ='), app.indexOf('let toastTimer'));
+  const { readStoredLanguage, writeStoredLanguage } = runInNewContext(
+    helperCode + '\n({ readStoredLanguage, writeStoredLanguage })',
+    { localStorage: storageApi, el: () => ({}), document: { getElementById: () => ({}) }, matchLanguage: createRequire(import.meta.url)('../locales.js').matchLanguage }
+  );
+  store.set('webFindMe.language', '{broken-json');
+  assert.equal(readStoredLanguage(), undefined);
+  store.set('webFindMe.language', JSON.stringify({ schemaVersion: 1, language: 123 }));
+  assert.equal(readStoredLanguage(), undefined);
+  store.set('webFindMe.language', 'zh-TW');
+  assert.equal(readStoredLanguage(), 'zh-TW');
+  assert.deepEqual(JSON.parse(store.get('webFindMe.language')), { schemaVersion: 1, language: 'zh-TW' });
+  writeStoredLanguage('ja');
+  assert.deepEqual(JSON.parse(store.get('webFindMe.language')), { schemaVersion: 1, language: 'ja' });
+  writeStoredLanguage(undefined);
+  assert.equal(store.has('webFindMe.language'), false);
+});
