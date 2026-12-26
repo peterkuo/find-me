@@ -267,7 +267,7 @@ test('home can receive authorized headings, requests on tap without GPS, sharing
 });
 
 test('denied or delayed consent cannot invent a direction or start a cancelled session',async()=>{
-  const {ctx,nodes,listeners,geo}=launch();
+  const {ctx,nodes,listeners,geo,mode}=launch();
   ctx.DeviceOrientationEvent={requestPermission:async()=>'denied'};
   await nodes.enableCompass.onclick();
   assert.equal(nodes.scale.style.visibility,'hidden');
@@ -282,6 +282,8 @@ test('denied or delayed consent cannot invent a direction or start a cancelled s
   ctx.DeviceOrientationEvent.requestPermission=async()=>'denied';
   nodes.input.value='25,121';
   nodes.paste.onsubmit({preventDefault(){}});
+  assert.equal(mode(),'target');
+  nodes.start.onclick();
   await new Promise(setImmediate);
   geo.update(position());
   assert.match(nodes.enableCompass.textContent,/retry/);
@@ -316,6 +318,8 @@ test('blocked, stale and malformed input paths allow retry',()=>{
   assert.equal(mode(),'entry');
   nodes.input.value='25,121';
   nodes.paste.onsubmit({preventDefault(){}});
+  assert.equal(mode(),'target');
+  nodes.start.onclick();
   geo.fail({code:1});
   assert.match(nodes.status.textContent,/Allow location/);
   nodes.retry.onclick();
@@ -429,6 +433,57 @@ test('missing camera, denied permission or playback failure leaves photo and pas
     assert.equal(track.stops,failure==='play'?1:0);
     nodes.input.value='25.033,121.5654';
     nodes.paste.onsubmit({preventDefault(){}});
+    assert.equal(mode(),'target');
+    nodes.start.onclick();
     assert.equal(mode(),'waiting');
   }
+});
+
+test('v017: stop undo restores last target from memory, live input preview, waiting keeps placeName, collapsible sentName',()=>{
+  const {ctx,nodes,geo,mode}=launch('#p=25.033000,121.565400,0,0&n=Taipei%20101');
+  let toastCb;
+  ctx.setTimeout=(fn,ms)=>{ if(ms>=5000) toastCb=fn; return 1; };
+  assert.equal(mode(),'target');
+  nodes.start.onclick();
+  assert.equal(mode(),'waiting');
+  assert.equal(nodes.placeName.hidden,false);
+  assert.equal(nodes.placeName.textContent,'Taipei 101');
+  geo.update(position());
+  assert.equal(mode(),'active');
+  // Stop triggers memory-only undo toast
+  nodes.back.onclick();
+  assert.equal(mode(),'home');
+  assert.equal(nodes.toast.hidden,false);
+  assert.equal(nodes.toastAction.hidden,false);
+  assert.match(nodes.toastText.textContent,/Stopped/);
+  assert.match(nodes.toastAction.textContent,/Undo/);
+  // Clicking Undo restores locating the previous target
+  nodes.toastAction.onclick();
+  assert.equal(mode(),'waiting');
+  assert.equal(nodes.placeName.textContent,'Taipei 101');
+  assert.equal(nodes.toast.hidden,true);
+  // Stop again and let toast expire -> clears memory
+  nodes.back.onclick();
+  assert.equal(typeof toastCb,'function');
+  toastCb();
+  assert.equal(nodes.toast.hidden,true);
+
+  // Live input preview & short URL immediate warning & auto-fill place name
+  nodes.send.onclick();
+  nodes.pickInput.value='https://maps.app.goo.gl/xyz';
+  nodes.pickInput.oninput();
+  assert.equal(nodes.pickHint.hidden,false);
+  assert.equal(nodes.pickHint.dataset.state,'warn');
+  nodes.pickInput.value='https://www.google.com/maps/place/Taipei+101/@25.030,121.560,17z/data=!8m2!3d25.033964!4d121.564472';
+  nodes.pickInput.oninput();
+  assert.equal(nodes.pickHint.dataset.state,'ok');
+  assert.match(nodes.pickHint.textContent,/Taipei 101/);
+  assert.equal(nodes.pickName.value,'Taipei 101');
+  nodes.pickForm.onsubmit({preventDefault(){}});
+  assert.equal(mode(),'sent');
+  assert.equal(nodes.sentName.hidden,true);
+  assert.equal(nodes.editSentName.hidden,false);
+  nodes.editSentName.onclick();
+  assert.equal(nodes.sentName.hidden,false);
+  assert.equal(nodes.editSentName.hidden,true);
 });

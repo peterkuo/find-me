@@ -1616,3 +1616,133 @@ for (const [code, labels] of Object.entries({
     "reloadPage": "โหลดใหม่"
   }
 })) Object.assign(messages[code],labels);
+
+// Stop undo, collapsible place name editor, and plain-language offline file label (v017).
+for (const [code, labels] of Object.entries({
+  "en": {
+    "stopped": "Stopped finding",
+    "undo": "Undo",
+    "addPlaceName": "+ Add place name",
+    "editPlaceName": "Edit place name",
+    "download": "Save offline file"
+  },
+  "zh-TW": {
+    "stopped": "已停止尋找",
+    "undo": "復原",
+    "addPlaceName": "＋ 加上地點名稱",
+    "editPlaceName": "編輯地點名稱",
+    "download": "下載離線單檔"
+  },
+  "zh-CN": {
+    "stopped": "已停止寻找",
+    "undo": "撤销",
+    "addPlaceName": "＋ 添加地点名称",
+    "editPlaceName": "编辑地点名称",
+    "download": "下载离线单档"
+  },
+  "ja": {
+    "stopped": "探索を停止しました",
+    "undo": "元に戻す",
+    "addPlaceName": "＋ 場所名を追加",
+    "editPlaceName": "場所名を編集",
+    "download": "オフライン版を保存"
+  },
+  "ko": {
+    "stopped": "찾기를 중지했습니다",
+    "undo": "실행 취소",
+    "addPlaceName": "＋ 장소 이름 추가",
+    "editPlaceName": "장소 이름 편집",
+    "download": "오프라인 파일 저장"
+  },
+  "es": {
+    "stopped": "Búsqueda detenida",
+    "undo": "Deshacer",
+    "addPlaceName": "+ Añadir nombre del lugar",
+    "editPlaceName": "Editar nombre del lugar",
+    "download": "Guardar archivo sin conexión"
+  },
+  "pt": {
+    "stopped": "Busca interrompida",
+    "undo": "Desfazer",
+    "addPlaceName": "+ Adicionar nome do local",
+    "editPlaceName": "Editar nome do local",
+    "download": "Salvar arquivo offline"
+  },
+  "fr": {
+    "stopped": "Recherche arrêtée",
+    "undo": "Annuler",
+    "addPlaceName": "+ Ajouter un nom de lieu",
+    "editPlaceName": "Modifier le nom du lieu",
+    "download": "Enregistrer le fichier hors ligne"
+  },
+  "de": {
+    "stopped": "Suche gestoppt",
+    "undo": "Rückgängig",
+    "addPlaceName": "+ Ortsnamen hinzufügen",
+    "editPlaceName": "Ortsnamen bearbeiten",
+    "download": "Offline-Datei speichern"
+  },
+  "it": {
+    "stopped": "Ricerca interrotta",
+    "undo": "Annulla",
+    "addPlaceName": "+ Aggiungi nome del luogo",
+    "editPlaceName": "Modifica nome del luogo",
+    "download": "Salva file offline"
+  },
+  "ru": {
+    "stopped": "Поиск остановлен",
+    "undo": "Отменить",
+    "addPlaceName": "+ Добавить название места",
+    "editPlaceName": "Изменить название места",
+    "download": "Сохранить офлайн-файл"
+  },
+  "tr": {
+    "stopped": "Arama durduruldu",
+    "undo": "Geri al",
+    "addPlaceName": "+ Yer adı ekle",
+    "editPlaceName": "Yer adını düzenle",
+    "download": "Çevrimdışı dosyayı kaydet"
+  },
+  "ar": {
+    "stopped": "تم إيقاف البحث",
+    "undo": "تراجع",
+    "addPlaceName": "+ إضافة اسم المكان",
+    "editPlaceName": "تعديل اسم المكان",
+    "download": "حفظ ملف بلا إنترنت"
+  },
+  "hi": {
+    "stopped": "खोज रोकी गई",
+    "undo": "पूर्ववत करें",
+    "addPlaceName": "+ जगह का नाम जोड़ें",
+    "editPlaceName": "जगह का नाम बदलें",
+    "download": "ऑफ़लाइन फ़ाइल सहेजें"
+  },
+  "bn": {
+    "stopped": "খোঁজা বন্ধ হয়েছে",
+    "undo": "ফিরে যান",
+    "addPlaceName": "+ জায়গার নাম যোগ করুন",
+    "editPlaceName": "জায়গার নাম সম্পাদনা করুন",
+    "download": "অফলাইন ফাইল সংরক্ষণ করুন"
+  },
+  "id": {
+    "stopped": "Pencarian dihentikan",
+    "undo": "Urungkan",
+    "addPlaceName": "+ Tambah nama tempat",
+    "editPlaceName": "Ubah nama tempat",
+    "download": "Simpan file offline"
+  },
+  "vi": {
+    "stopped": "Đã dừng tìm kiếm",
+    "undo": "Hoàn tác",
+    "addPlaceName": "+ Thêm tên địa điểm",
+    "editPlaceName": "Sửa tên địa điểm",
+    "download": "Lưu tệp ngoại tuyến"
+  },
+  "th": {
+    "stopped": "หยุดการค้นหาแล้ว",
+    "undo": "เลิกทำ",
+    "addPlaceName": "+ เพิ่มชื่อสถานที่",
+    "editPlaceName": "แก้ไขชื่อสถานที่",
+    "download": "บันทึกไฟล์ออฟไลน์"
+  }
+})) Object.assign(messages[code],labels);

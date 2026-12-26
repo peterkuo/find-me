@@ -43,9 +43,11 @@ body {
 #terrain { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; fill:none; stroke:#968965; opacity:.14 }
 #terrain path { vector-effect:non-scaling-stroke }
 header { display:flex; align-items:center; gap:4px; width:min(100%,1080px); margin:0 auto; position:relative }
-.brand { display:flex; align-items:center; gap:7px; font-size:clamp(18px,2.4vw,22px); font-weight:680; letter-spacing:-.65px; margin-inline-end:auto }
-.brand svg { width:1.28em }
-#version { font:500 12px/1 ui-monospace,monospace; letter-spacing:.02em; color:#5f625a; padding-top:3px }
+.brand { display:flex; align-items:baseline; flex-wrap:wrap; column-gap:7px; row-gap:0; font-size:clamp(16px,2.4vw,22px); font-weight:680; letter-spacing:-.5px; margin-inline-end:auto; min-width:0 }
+.brand svg { width:1.22em; align-self:center; flex:none }
+.brand-meta { display:inline-flex; align-items:baseline; gap:6px; white-space:nowrap }
+#version, .brand-by { font:500 12px/1 ui-monospace,monospace; letter-spacing:.02em; color:#5f625a; padding-top:2px }
+.brand-by { font-family:system-ui,sans-serif; font-weight:520 }
 button, input, select { font:inherit; color:inherit; touch-action:manipulation }
 button, select, summary { cursor:pointer }
 button { border:none; background:transparent; min-height:max(var(--tap-min),46px); min-width:max(var(--tap-min),46px); font-weight:630; padding:0; -webkit-tap-highlight-color:transparent }
@@ -76,9 +78,18 @@ main { flex:1; position:relative; margin:auto; width:min(100%,490px); display:fl
 .hand { filter:drop-shadow(1px 4px 3px #35260942) }
 #needle,#scale,#ticks { transform-origin:0 0 }
 #enableCompass {
-  position:absolute; inset:0; width:100%; border-radius:50%; padding:0 19%;
-  background:radial-gradient(circle,#fcfbf5 39%,transparent 43%); color:#286565;
-  font:600 clamp(14px,2svh,17px)/1.4 system-ui,sans-serif; overflow-wrap:anywhere;
+  position:absolute; left:50%; bottom:12%; transform:translateX(-50%);
+  max-width:74%; min-height:var(--tap-min); padding:8px 16px; border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--accent-teal) 32%,transparent);
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  box-shadow:0 4px 14px #3036331c; color:#1f585a;
+  font:600 clamp(13px,1.8svh,15px)/1.3 system-ui,sans-serif; overflow-wrap:anywhere;
+}
+#enableCompass[data-state="unavailable"] {
+  bottom:6%; padding:6px 12px; font-size:12.5px;
+  border-color:color-mix(in srgb,var(--ink) 18%,transparent);
+  background:color-mix(in srgb,var(--surface) 82%,transparent);
+  color:var(--soft); box-shadow:0 2px 8px #30363312;
 }
 #enableCompass:active { color:#184445 }
 #enableCompass:disabled { cursor:wait }
@@ -126,6 +137,22 @@ input { border:1px solid #9d9c92; border-radius:13px; padding:13px; width:100%; 
 input:focus { border-color:var(--accent-teal) }
 #placeName { font-size:clamp(17px,2.5svh,22px); font-weight:600; color:var(--ink) }
 #sentName { padding:10px 12px }
+.sent-name-toggle {
+  min-height:var(--tap-min); margin-top:0; font-size:14.5px; font-weight:580;
+  color:var(--accent-teal); text-decoration:none; padding:4px 12px;
+}
+.input-hint {
+  margin:-4px 2px 0; font-size:13.5px; line-height:1.4; text-align:start;
+  padding:6px 10px; border-radius:10px;
+}
+.input-hint[data-state="ok"] {
+  color:#1e5643; background:color-mix(in srgb,var(--accent-teal) 10%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--accent-teal) 25%,transparent);
+}
+.input-hint[data-state="warn"] {
+  color:#923a19; background:color-mix(in srgb,var(--accent) 9%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);
+}
 #coords { font:16px ui-monospace,monospace; font-variant-numeric:tabular-nums }
 #stamp,#details,label { color:var(--soft) }
 #actions { display:grid; gap:12px; margin-top:8px }
@@ -151,11 +178,18 @@ dialog form { display:flex; align-items:center; justify-content:space-between; g
 .toast {
   position:fixed; left:50%; bottom:max(22px,calc(env(safe-area-inset-bottom,0px) + 16px));
   z-index:20; transform:translate(-50%,10px); opacity:0; pointer-events:none;
-  max-width:min(360px,calc(100vw - 32px)); padding:10px 18px; border-radius:999px;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  max-width:min(380px,calc(100vw - 32px)); padding:10px 18px; border-radius:999px;
   background:#232926; color:#faf9f4; font-size:15px; font-weight:580; text-align:center;
   box-shadow:0 8px 24px #1d211d38; transition:opacity .18s ease,transform .18s ease;
 }
 .toast[data-open] { opacity:1; transform:translate(-50%,0) }
+.toast[data-interactive] { pointer-events:auto; padding:6px 8px 6px 16px }
+.toast-action {
+  min-height:36px; min-width:auto; padding:4px 12px; border-radius:999px;
+  background:#faf9f4; color:#232926; font-size:14px; font-weight:650; flex:none;
+}
+.toast-action:active { transform:scale(.97) }
 dialog .toast { bottom:max(18px,calc(env(safe-area-inset-bottom,0px) + 14px)) }
 #crashGuard {
   position:fixed; left:16px; right:16px; bottom:max(16px,env(safe-area-inset-bottom,0px));
@@ -290,9 +324,10 @@ body[data-screen="scanning"] #back { min-width:120px }
 <body>
   <svg id="terrain" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 800"></svg>
   <header>
-    <div class="brand" dir="ltr">
+    <div class="brand">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#d9552e" d="M16 31C13 27 4 19 4 13a12 12 0 1 1 24 0c0 6-9 14-12 18Z"/><circle cx="16" cy="13" r="5" fill="#fffaf1"/></svg>
-      webFindMe <small id="version"></small>
+      <span id="brandName" dir="auto">Meetup compass</span>
+      <span class="brand-meta" dir="ltr"><small id="version"></small><small class="brand-by">by TaiOne</small></span>
     </div>
     <div class="language">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/></svg>
@@ -361,6 +396,7 @@ body[data-screen="scanning"] #back { min-width:120px }
         <form id="pickForm">
           <label for="pickInput" data-text="pickLabel">Or set a meeting point (coordinates or full map link)</label>
           <input id="pickInput" maxlength="2048" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" dir="ltr" placeholder="25.0330, 121.5654">
+          <p id="pickHint" class="input-hint" role="status" aria-live="polite" hidden></p>
           <input id="pickName" maxlength="40" autocomplete="off" enterkeyhint="go" data-placeholder="namePlaceholder" placeholder="Place name (optional)">
           <button id="createPoint" class="key" data-text="createPoint">Create meeting link</button>
         </form>
@@ -381,6 +417,7 @@ body[data-screen="scanning"] #back { min-width:120px }
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
             </button>
           </div>
+          <p id="pasteHint" class="input-hint" role="status" aria-live="polite" hidden></p>
         </form>
       </section>
       <section id="point" hidden>
@@ -390,7 +427,8 @@ body[data-screen="scanning"] #back { min-width:120px }
         <p id="stamp"></p>
         <p id="details"></p>
         <div id="actions" hidden>
-          <input id="sentName" maxlength="40" autocomplete="off" enterkeyhint="done" data-placeholder="namePlaceholder" placeholder="Place name (optional)">
+          <button type="button" class="plain sent-name-toggle" id="editSentName" data-text="addPlaceName">+ Add place name</button>
+          <input id="sentName" maxlength="40" autocomplete="off" enterkeyhint="done" data-placeholder="namePlaceholder" placeholder="Place name (optional)" hidden>
           <div class="keys">
             <button class="key primary" id="share" data-text="share">Share</button>
             <button class="key" id="copy" data-text="copy">Copy</button>
@@ -471,7 +509,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.</pre></details>
     </footer>
   </dialog>
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastAction" type="button" class="toast-action" hidden></button>
+  </div>
   <div id="crashGuard" role="alert" hidden>
     <p data-text="crashTitle">Something went wrong.</p>
     <div class="crash-actions">
@@ -481,7 +522,7 @@ THE SOFTWARE.</pre></details>
     </div>
   </div>
 <script>
-const RELEASE = 'v016';
+const RELEASE = 'v017';
 </script>
 <script>
 'use strict';
@@ -2100,6 +2141,136 @@ for (const [code, labels] of Object.entries({
     "crashTitle": "เกิดข้อผิดพลาดที่ไม่คาดคิด",
     "resetSettings": "รีเซ็ตการตั้งค่า",
     "reloadPage": "โหลดใหม่"
+  }
+})) Object.assign(messages[code],labels);
+
+// Stop undo, collapsible place name editor, and plain-language offline file label (v017).
+for (const [code, labels] of Object.entries({
+  "en": {
+    "stopped": "Stopped finding",
+    "undo": "Undo",
+    "addPlaceName": "+ Add place name",
+    "editPlaceName": "Edit place name",
+    "download": "Save offline file"
+  },
+  "zh-TW": {
+    "stopped": "已停止尋找",
+    "undo": "復原",
+    "addPlaceName": "＋ 加上地點名稱",
+    "editPlaceName": "編輯地點名稱",
+    "download": "下載離線單檔"
+  },
+  "zh-CN": {
+    "stopped": "已停止寻找",
+    "undo": "撤销",
+    "addPlaceName": "＋ 添加地点名称",
+    "editPlaceName": "编辑地点名称",
+    "download": "下载离线单档"
+  },
+  "ja": {
+    "stopped": "探索を停止しました",
+    "undo": "元に戻す",
+    "addPlaceName": "＋ 場所名を追加",
+    "editPlaceName": "場所名を編集",
+    "download": "オフライン版を保存"
+  },
+  "ko": {
+    "stopped": "찾기를 중지했습니다",
+    "undo": "실행 취소",
+    "addPlaceName": "＋ 장소 이름 추가",
+    "editPlaceName": "장소 이름 편집",
+    "download": "오프라인 파일 저장"
+  },
+  "es": {
+    "stopped": "Búsqueda detenida",
+    "undo": "Deshacer",
+    "addPlaceName": "+ Añadir nombre del lugar",
+    "editPlaceName": "Editar nombre del lugar",
+    "download": "Guardar archivo sin conexión"
+  },
+  "pt": {
+    "stopped": "Busca interrompida",
+    "undo": "Desfazer",
+    "addPlaceName": "+ Adicionar nome do local",
+    "editPlaceName": "Editar nome do local",
+    "download": "Salvar arquivo offline"
+  },
+  "fr": {
+    "stopped": "Recherche arrêtée",
+    "undo": "Annuler",
+    "addPlaceName": "+ Ajouter un nom de lieu",
+    "editPlaceName": "Modifier le nom du lieu",
+    "download": "Enregistrer le fichier hors ligne"
+  },
+  "de": {
+    "stopped": "Suche gestoppt",
+    "undo": "Rückgängig",
+    "addPlaceName": "+ Ortsnamen hinzufügen",
+    "editPlaceName": "Ortsnamen bearbeiten",
+    "download": "Offline-Datei speichern"
+  },
+  "it": {
+    "stopped": "Ricerca interrotta",
+    "undo": "Annulla",
+    "addPlaceName": "+ Aggiungi nome del luogo",
+    "editPlaceName": "Modifica nome del luogo",
+    "download": "Salva file offline"
+  },
+  "ru": {
+    "stopped": "Поиск остановлен",
+    "undo": "Отменить",
+    "addPlaceName": "+ Добавить название места",
+    "editPlaceName": "Изменить название места",
+    "download": "Сохранить офлайн-файл"
+  },
+  "tr": {
+    "stopped": "Arama durduruldu",
+    "undo": "Geri al",
+    "addPlaceName": "+ Yer adı ekle",
+    "editPlaceName": "Yer adını düzenle",
+    "download": "Çevrimdışı dosyayı kaydet"
+  },
+  "ar": {
+    "stopped": "تم إيقاف البحث",
+    "undo": "تراجع",
+    "addPlaceName": "+ إضافة اسم المكان",
+    "editPlaceName": "تعديل اسم المكان",
+    "download": "حفظ ملف بلا إنترنت"
+  },
+  "hi": {
+    "stopped": "खोज रोकी गई",
+    "undo": "पूर्ववत करें",
+    "addPlaceName": "+ जगह का नाम जोड़ें",
+    "editPlaceName": "जगह का नाम बदलें",
+    "download": "ऑफ़लाइन फ़ाइल सहेजें"
+  },
+  "bn": {
+    "stopped": "খোঁজা বন্ধ হয়েছে",
+    "undo": "ফিরে যান",
+    "addPlaceName": "+ জায়গার নাম যোগ করুন",
+    "editPlaceName": "জায়গার নাম সম্পাদনা করুন",
+    "download": "অফলাইন ফাইল সংরক্ষণ করুন"
+  },
+  "id": {
+    "stopped": "Pencarian dihentikan",
+    "undo": "Urungkan",
+    "addPlaceName": "+ Tambah nama tempat",
+    "editPlaceName": "Ubah nama tempat",
+    "download": "Simpan file offline"
+  },
+  "vi": {
+    "stopped": "Đã dừng tìm kiếm",
+    "undo": "Hoàn tác",
+    "addPlaceName": "+ Thêm tên địa điểm",
+    "editPlaceName": "Sửa tên địa điểm",
+    "download": "Lưu tệp ngoại tuyến"
+  },
+  "th": {
+    "stopped": "หยุดการค้นหาแล้ว",
+    "undo": "เลิกทำ",
+    "addPlaceName": "+ เพิ่มชื่อสถานที่",
+    "editPlaceName": "แก้ไขชื่อสถานที่",
+    "download": "บันทึกไฟล์ออฟไลน์"
   }
 })) Object.assign(messages[code],labels);
 </script>
@@ -4391,22 +4562,71 @@ function writeStoredLanguage(code) {
   } catch {}
 }
 
-let toastTimer, helpToastTimer;
-function showToast(text, inHelp = false) {
-  const id = inHelp ? 'helpToast' : 'toast';
-  const node = el(id);
+let toastTimer, helpToastTimer, toastExpire;
+function hideToast() {
+  clearTimeout(toastTimer);
+  toastExpire = null;
+  const node = el('toast');
   if (!node) return;
-  const activeTimer = inHelp ? helpToastTimer : toastTimer;
-  clearTimeout(activeTimer);
-  node.textContent = text;
-  show(id, true);
+  delete node.dataset.open;
+  delete node.dataset.interactive;
+  show('toastAction', false);
+  el('toastAction').onclick = null;
+  show('toast', false);
+}
+function showToast(text, inHelp = false, options = null) {
+  if (inHelp) {
+    const node = el('helpToast');
+    if (!node) return;
+    clearTimeout(helpToastTimer);
+    node.textContent = text;
+    show('helpToast', true);
+    node.dataset.open = '';
+    helpToastTimer = setTimeout(() => {
+      delete node.dataset.open;
+      show('helpToast', false);
+    }, 1800);
+    return;
+  }
+  const node = el('toast');
+  if (!node) return;
+  clearTimeout(toastTimer);
+  if (toastExpire) {
+    const prevExpire = toastExpire;
+    toastExpire = null;
+    prevExpire();
+  }
+  const textNode = el('toastText');
+  if (textNode) textNode.textContent = text;
+  else node.textContent = text;
+  const actionBtn = el('toastAction');
+  const hasAction = Boolean(options?.actionLabel && options?.onAction && actionBtn);
+  if (hasAction) {
+    actionBtn.textContent = options.actionLabel;
+    actionBtn.onclick = () => {
+      const fn = options.onAction;
+      toastExpire = null;
+      hideToast();
+      fn();
+    };
+    show('toastAction', true);
+    node.dataset.interactive = '';
+    toastExpire = options.onExpire || null;
+  } else {
+    if (actionBtn) {
+      actionBtn.onclick = null;
+      show('toastAction', false);
+    }
+    delete node.dataset.interactive;
+    toastExpire = null;
+  }
+  show('toast', true);
   node.dataset.open = '';
-  const handle = setTimeout(() => {
-    delete node.dataset.open;
-    show(id, false);
-  }, 1800);
-  if (inHelp) helpToastTimer = handle;
-  else toastTimer = handle;
+  toastTimer = setTimeout(() => {
+    const expire = toastExpire;
+    hideToast();
+    if (expire) expire();
+  }, options?.duration || 1800);
 }
 
 function showCrashGuard() {
@@ -4477,15 +4697,75 @@ for (const [code, text] of Object.entries(messages)) language.add(new Option(tex
 
 const video = el('preview');
 let stream, frameTimer, startupTimer;
-let t, mode = 'home', note = '', target, fix, payload = '', watch, timer, heading = null;
+let t, mode = 'home', note = '', target, lastTarget = null, fix, payload = '', watch, timer, heading = null;
 let session = 0, rotation = 0, pointer = 0;
 let compassState = 'idle', compassTimer, compassRun = 0;
+let editingSentName = false, autoFilledPickName = '';
+
+function clearInputHints() {
+  for (const id of ['pickHint', 'pasteHint']) {
+    const hint = el(id);
+    if (!hint) continue;
+    hint.textContent = '';
+    delete hint.dataset.state;
+    show(id, false);
+  }
+  autoFilledPickName = '';
+}
+
+function updateInputHint(inputId, hintId, autoFillName = false) {
+  const input = el(inputId);
+  const hint = el(hintId);
+  if (!input || !hint) return;
+  const raw = input.value.trim();
+  if (!raw) {
+    hint.textContent = '';
+    delete hint.dataset.state;
+    show(hintId, false);
+    if (autoFillName && autoFilledPickName && el('pickName')?.value === autoFilledPickName) {
+      el('pickName').value = '';
+      autoFilledPickName = '';
+    }
+    return;
+  }
+  const parsed = readPoint(raw);
+  if (parsed) {
+    const coordsText = [parsed.latitude, parsed.longitude].map(n => n.toFixed(6)).join(', ');
+    hint.textContent = '✓ ' + (parsed.name ? parsed.name + ' (' + coordsText + ')' : coordsText);
+    hint.dataset.state = 'ok';
+    show(hintId, true);
+    if (autoFillName && parsed.name) {
+      const nameInput = el('pickName');
+      if (nameInput && (!nameInput.value.trim() || nameInput.value === autoFilledPickName)) {
+        nameInput.value = parsed.name;
+        autoFilledPickName = parsed.name;
+      }
+    }
+    if (note === 'invalid' || note === 'shortUrl') {
+      note = '';
+      el('status').textContent = '';
+    }
+  } else if (isShortMapUrl(raw)) {
+    hint.textContent = t.shortUrl;
+    hint.dataset.state = 'warn';
+    show(hintId, true);
+    if (note === 'invalid' || note === 'shortUrl') {
+      note = '';
+      el('status').textContent = '';
+    }
+  } else {
+    hint.textContent = '';
+    delete hint.dataset.state;
+    show(hintId, false);
+  }
+}
 
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   t = messages[code];
   document.documentElement.lang = code;
   updateInstallName(code);
+  if (el('brandName')) el('brandName').textContent = (typeof homeNames !== 'undefined' && homeNames[code]) || 'Meetup compass';
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
@@ -4500,6 +4780,8 @@ function translate() {
   el('shareAppFallback').setAttribute('aria-label',t.shareApp);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   for (const node of document.querySelectorAll('[data-placeholder]')) node.placeholder = t[node.dataset.placeholder];
+  updateInputHint('pickInput', 'pickHint', false);
+  updateInputHint('input', 'pasteHint', false);
   render();
 }
 language.onchange = () => {
@@ -4609,6 +4891,7 @@ function render() {
   show('guidance',mode==='scanning');
   const compassButton = (mode==='home' || active) && heading===null;
   show('enableCompass',compassButton);
+  el('enableCompass').dataset.state = compassState;
   el('enableCompass').textContent = compassState==='idle' ? t.enableCompass
     : compassState==='pending' ? '…' : t.noHeading;
   el('enableCompass').disabled = compassState==='pending';
@@ -4629,12 +4912,16 @@ function render() {
     : target ? (target.name || t.find)
     : sending ? (fix?.name || (fix?.time ? t.send : t.preset))
     : t.send;
-  show('placeName', Boolean(active && fix && target?.name));
-  el('placeName').textContent = active && fix && target?.name ? target.name : '';
+  const showTargetName = Boolean((active && fix || mode === 'waiting') && target?.name);
+  show('placeName', showTargetName);
+  el('placeName').textContent = showTargetName ? target.name : '';
   el('coords').textContent = p ? [p.latitude,p.longitude].map(n=>n.toFixed(6)).join(', ') : '';
   el('stamp').textContent = p ? (p.time ? new Date(p.time).toLocaleString(document.documentElement.lang,{dateStyle:'short',timeStyle:'short'})+' · ±'+Math.ceil(p.accuracy)+' m' : p.time === 0 ? t.presetDetail : t.unknown) : '';
   el('details').textContent = sending ? (payload.startsWith('https:') ? t.private : t.portable) : target ? t.privacy : '';
   el('refresh').textContent = sending && fix && !fix.time ? t.changePoint : t.refresh;
+  show('sentName', sending && editingSentName);
+  show('editSentName', sending && !editingSentName);
+  if (sending && !editingSentName) el('editSentName').textContent = fix?.name ? t.editPlaceName : t.addPlaceName;
   if (sending && document.activeElement !== el('sentName')) el('sentName').value = fix?.name || '';
   if (active && fix) {
     const route = course(fix,target);
@@ -4661,6 +4948,7 @@ function stop() {
   clearTimeout(timer);
   stopCompass();
   fix = null;
+  editingSentName = false;
   payload = el('manual').value = el('sentName').value = '';
   show('manual',false);
   el('qr').width = 1;
@@ -4676,13 +4964,17 @@ function home() {
   el('input').value = '';
   el('pickInput').value = '';
   el('pickName').value = '';
+  clearInputHints();
   enter('home');
   listen(false);
 }
 function loadPoint(text) {
   stop();
+  lastTarget = null;
+  hideToast();
   target = readPoint(text);
   el('input').value = '';
+  clearInputHints();
   if (target) enter('target');
   else enter('entry', isShortMapUrl(text) ? 'shortUrl' : 'invalid');
 }
@@ -4693,13 +4985,34 @@ function handleLink() {
   loadPoint(hash);
 }
 window.addEventListener('hashchange',handleLink);
-window.addEventListener('pagehide',()=>{ home(); stopCompass(); });
+window.addEventListener('pagehide',()=>{ lastTarget = null; hideToast(); home(); stopCompass(); });
 window.addEventListener('pageshow',event=>{ if (event.persisted) listen(false); });
-el('back').onclick = () => mode === 'scanning' ? closeScanner() : home();
+el('back').onclick = () => {
+  if (mode === 'scanning') return closeScanner();
+  const stoppedTarget = (mode === 'active' || mode === 'waiting') && target ? { ...target } : null;
+  home();
+  if (stoppedTarget) {
+    lastTarget = stoppedTarget;
+    showToast(t.stopped, false, {
+      actionLabel: t.undo,
+      duration: 5500,
+      onAction: () => {
+        if (!lastTarget) return;
+        target = lastTarget;
+        lastTarget = null;
+        locate();
+      },
+      onExpire: () => { lastTarget = null; }
+    });
+  }
+};
 el('send').onclick = () => {
+  lastTarget = null;
+  hideToast();
   target = null;
   el('pickInput').value = '';
   el('pickName').value = '';
+  clearInputHints();
   enter('chooseSend');
 };
 el('useCurrent').onclick = () => { target = null; locate(); };
@@ -4711,8 +5024,23 @@ el('refresh').onclick = () => {
     stop();
     el('pickInput').value = prevCoords;
     el('pickName').value = prevName;
+    updateInputHint('pickInput', 'pickHint', false);
     enter('chooseSend');
   } else locate();
+};
+el('pickInput').oninput = () => updateInputHint('pickInput', 'pickHint', true);
+el('input').oninput = () => updateInputHint('input', 'pasteHint', false);
+el('editSentName').onclick = () => {
+  if (mode !== 'sent') return;
+  editingSentName = true;
+  render();
+  el('sentName').focus();
+};
+el('sentName').onblur = () => {
+  if (mode === 'sent') {
+    editingSentName = false;
+    render();
+  }
 };
 el('pickForm').onsubmit = event => {
   event.preventDefault();
@@ -4746,14 +5074,14 @@ el('sentName').oninput = () => {
     el('status').textContent = '';
   }
 };
-el('find').onclick = () => { stopCompass(); enter('entry'); };
+el('find').onclick = () => { lastTarget = null; hideToast(); clearInputHints(); stopCompass(); enter('entry'); };
 el('paste').onsubmit = event => {
   event.preventDefault();
   const value = el('input').value;
   if (!readPoint(value)) return enter('entry', isShortMapUrl(value) ? 'shortUrl' : 'invalid');
   el('input').blur();
   loadPoint(value);
-  locate();
+  el('start').focus();
 };
 
 function stopCompass() {
@@ -4886,9 +5214,15 @@ document.addEventListener('visibilitychange', () => {
   } else if (['home','active','waiting','sent'].includes(mode)) listen(false);
 });
 document.addEventListener('keydown', event => {
-  if (mode === 'scanning' && event.key === 'Escape') {
-    closeScanner();
-    return;
+  if (event.key === 'Escape' && !dialog.open) {
+    if (mode === 'scanning') {
+      closeScanner();
+      return;
+    }
+    if (['chooseSend', 'entry', 'target', 'sent', 'error'].includes(mode)) {
+      home();
+      return;
+    }
   }
   if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
     const active = document.activeElement;

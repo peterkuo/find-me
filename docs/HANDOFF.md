@@ -1,6 +1,22 @@
 # webFindMe 接手紀錄
 
-## 目前狀態（v016 · 2026-12-25 R2 規範升級、R053 分享、UI 打磨與 CI）
+## 目前狀態（v017 · 2026-12-26 Wave3-Flagship90 審查修繕）
+
+- **目前做到哪**：已依 `docs/REVIEW.md` 完成 `v017` Top 3 與關鍵 Bug／體驗修繕、重建 `offline.html`、通過全套單元測試與共用庫 Lint／Smoke 驗收，並準備提交與推送 `origin/main`。
+- **本版核心變更**：
+  1. **「停止尋找」誤觸防護與記憶體暫存 Undo（Top #1）**：從 `active` / `waiting` 按 `#back` 返回首頁時，僅於 JS 記憶體暫存上一筆 `target`（絕不寫入 `localStorage`、超時或 `pagehide` 自動銷毀），透過互動式 `#toast` 顯示「已停止尋找 · 復原」（5.5 秒），單手誤觸可一秒救回導航。
+  2. **品牌抬頭對齊與 `by TaiOne`（Top #2）**：`header > .brand` 去除舊稱 `webFindMe`，改為隨 18 語系同步的產品名稱（`#brandName`），同列右側補上純文字不可點擊的 `by TaiOne` 與版號 `v017`。
+  3. **輸入框即時解析預覽、短網址前置引導與流程統一（Top #3）**：`#pickInput` 與 `#input` 綁定即時 `readPoint()` / `isShortMapUrl()` 預檢（有效座標即亮綠色預覽並自動預填 `#pickName`；貼到 `maps.app.goo.gl` 等短網址免按送出直接亮出指引）；`#paste` 送出後統一先進入 `target` 確認頁再點 `#start`；`waiting` 等待定位期間持續顯示 `#placeName`。
+  4. **質感與互動打磨**：`#enableCompass` 改為錶盤下緣精緻膠囊（不再覆蓋 `.pivot` 機械軸心，`unavailable` 時縮為低調提示）；`sent` 產出頁的 `#sentName` 預設收摺為「＋ 加上地點名稱／編輯地點名稱」輕按鈕以釋放垂直留白；子畫面新增桌面鍵盤 `Esc` 返回首頁；「？」內離線單檔按鈕 18 語系去工程師腔（「下載離線單檔」／`Save offline file`）。
+- **怎麼測試**：
+  - `node tools/offline.mjs` 重建 `offline.html`。
+  - `node --test tools/verify.mjs`：**34 / 34 PASS**（含新增 `v017` Stop Undo、即時輸入預檢、`waiting` 保留地名與收摺式 `#sentName` 測試）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs find-me`：**PASS（0 error）**。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs find-me`：**PASS（5/5 gates）**。
+- **下一步**：
+  - 由總控統一同步 `webApps` 公開清單版號至 `v017`。
+
+## 舊版狀態（v016 · 2026-12-25 R2 規範升級、R053 分享、UI 打磨與 CI）
 
 - **目前做到哪**：已完成 `v016` 實作與驗證、封存 `v015` 至 `history/v015.html`（`5c19ba8`）、重建 `offline.html`、補齊 `.github/workflows/verify.yml` 與 `tools/smoke.mjs`，並準備單筆提交推送 `origin/main`（發布 GitHub Pages）。
 - **本版核心變更**：

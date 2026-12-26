@@ -54,9 +54,10 @@
 <body>
   <svg id="terrain" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 800"></svg>
   <header>
-    <div class="brand" dir="ltr">
+    <div class="brand">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#d9552e" d="M16 31C13 27 4 19 4 13a12 12 0 1 1 24 0c0 6-9 14-12 18Z"/><circle cx="16" cy="13" r="5" fill="#fffaf1"/></svg>
-      webFindMe <small id="version"></small>
+      <span id="brandName" dir="auto">Meetup compass</span>
+      <span class="brand-meta" dir="ltr"><small id="version"></small><small class="brand-by">by TaiOne</small></span>
     </div>
     <div class="language">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M3 12h18"/></svg>
@@ -125,6 +126,7 @@
         <form id="pickForm">
           <label for="pickInput" data-text="pickLabel">Or set a meeting point (coordinates or full map link)</label>
           <input id="pickInput" maxlength="2048" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" dir="ltr" placeholder="25.0330, 121.5654">
+          <p id="pickHint" class="input-hint" role="status" aria-live="polite" hidden></p>
           <input id="pickName" maxlength="40" autocomplete="off" enterkeyhint="go" data-placeholder="namePlaceholder" placeholder="Place name (optional)">
           <button id="createPoint" class="key" data-text="createPoint">Create meeting link</button>
         </form>
@@ -145,6 +147,7 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
             </button>
           </div>
+          <p id="pasteHint" class="input-hint" role="status" aria-live="polite" hidden></p>
         </form>
       </section>
       <section id="point" hidden>
@@ -154,7 +157,8 @@
         <p id="stamp"></p>
         <p id="details"></p>
         <div id="actions" hidden>
-          <input id="sentName" maxlength="40" autocomplete="off" enterkeyhint="done" data-placeholder="namePlaceholder" placeholder="Place name (optional)">
+          <button type="button" class="plain sent-name-toggle" id="editSentName" data-text="addPlaceName">+ Add place name</button>
+          <input id="sentName" maxlength="40" autocomplete="off" enterkeyhint="done" data-placeholder="namePlaceholder" placeholder="Place name (optional)" hidden>
           <div class="keys">
             <button class="key primary" id="share" data-text="share">Share</button>
             <button class="key" id="copy" data-text="copy">Copy</button>
@@ -190,7 +194,7 @@
     <p data-text="browserUpdates"></p>
     <span id="updateStatus" role="status"></span>
     <a id="offline" href="./offline.html" download="find-me.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      <span data-text="download">Save offline file</span> <small dir="ltr">Ctrl+S · ⌘S</small>
     </a>
     <p data-text="downloadHelp"></p>
     <details id="versions">
@@ -211,7 +215,10 @@
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
     </footer>
   </dialog>
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastAction" type="button" class="toast-action" hidden></button>
+  </div>
   <div id="crashGuard" role="alert" hidden>
     <p data-text="crashTitle">Something went wrong.</p>
     <div class="crash-actions">

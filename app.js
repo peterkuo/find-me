@@ -37,22 +37,71 @@ function writeStoredLanguage(code) {
   } catch {}
 }
 
-let toastTimer, helpToastTimer;
-function showToast(text, inHelp = false) {
-  const id = inHelp ? 'helpToast' : 'toast';
-  const node = el(id);
+let toastTimer, helpToastTimer, toastExpire;
+function hideToast() {
+  clearTimeout(toastTimer);
+  toastExpire = null;
+  const node = el('toast');
   if (!node) return;
-  const activeTimer = inHelp ? helpToastTimer : toastTimer;
-  clearTimeout(activeTimer);
-  node.textContent = text;
-  show(id, true);
+  delete node.dataset.open;
+  delete node.dataset.interactive;
+  show('toastAction', false);
+  el('toastAction').onclick = null;
+  show('toast', false);
+}
+function showToast(text, inHelp = false, options = null) {
+  if (inHelp) {
+    const node = el('helpToast');
+    if (!node) return;
+    clearTimeout(helpToastTimer);
+    node.textContent = text;
+    show('helpToast', true);
+    node.dataset.open = '';
+    helpToastTimer = setTimeout(() => {
+      delete node.dataset.open;
+      show('helpToast', false);
+    }, 1800);
+    return;
+  }
+  const node = el('toast');
+  if (!node) return;
+  clearTimeout(toastTimer);
+  if (toastExpire) {
+    const prevExpire = toastExpire;
+    toastExpire = null;
+    prevExpire();
+  }
+  const textNode = el('toastText');
+  if (textNode) textNode.textContent = text;
+  else node.textContent = text;
+  const actionBtn = el('toastAction');
+  const hasAction = Boolean(options?.actionLabel && options?.onAction && actionBtn);
+  if (hasAction) {
+    actionBtn.textContent = options.actionLabel;
+    actionBtn.onclick = () => {
+      const fn = options.onAction;
+      toastExpire = null;
+      hideToast();
+      fn();
+    };
+    show('toastAction', true);
+    node.dataset.interactive = '';
+    toastExpire = options.onExpire || null;
+  } else {
+    if (actionBtn) {
+      actionBtn.onclick = null;
+      show('toastAction', false);
+    }
+    delete node.dataset.interactive;
+    toastExpire = null;
+  }
+  show('toast', true);
   node.dataset.open = '';
-  const handle = setTimeout(() => {
-    delete node.dataset.open;
-    show(id, false);
-  }, 1800);
-  if (inHelp) helpToastTimer = handle;
-  else toastTimer = handle;
+  toastTimer = setTimeout(() => {
+    const expire = toastExpire;
+    hideToast();
+    if (expire) expire();
+  }, options?.duration || 1800);
 }
 
 function showCrashGuard() {
@@ -123,15 +172,75 @@ for (const [code, text] of Object.entries(messages)) language.add(new Option(tex
 
 const video = el('preview');
 let stream, frameTimer, startupTimer;
-let t, mode = 'home', note = '', target, fix, payload = '', watch, timer, heading = null;
+let t, mode = 'home', note = '', target, lastTarget = null, fix, payload = '', watch, timer, heading = null;
 let session = 0, rotation = 0, pointer = 0;
 let compassState = 'idle', compassTimer, compassRun = 0;
+let editingSentName = false, autoFilledPickName = '';
+
+function clearInputHints() {
+  for (const id of ['pickHint', 'pasteHint']) {
+    const hint = el(id);
+    if (!hint) continue;
+    hint.textContent = '';
+    delete hint.dataset.state;
+    show(id, false);
+  }
+  autoFilledPickName = '';
+}
+
+function updateInputHint(inputId, hintId, autoFillName = false) {
+  const input = el(inputId);
+  const hint = el(hintId);
+  if (!input || !hint) return;
+  const raw = input.value.trim();
+  if (!raw) {
+    hint.textContent = '';
+    delete hint.dataset.state;
+    show(hintId, false);
+    if (autoFillName && autoFilledPickName && el('pickName')?.value === autoFilledPickName) {
+      el('pickName').value = '';
+      autoFilledPickName = '';
+    }
+    return;
+  }
+  const parsed = readPoint(raw);
+  if (parsed) {
+    const coordsText = [parsed.latitude, parsed.longitude].map(n => n.toFixed(6)).join(', ');
+    hint.textContent = '✓ ' + (parsed.name ? parsed.name + ' (' + coordsText + ')' : coordsText);
+    hint.dataset.state = 'ok';
+    show(hintId, true);
+    if (autoFillName && parsed.name) {
+      const nameInput = el('pickName');
+      if (nameInput && (!nameInput.value.trim() || nameInput.value === autoFilledPickName)) {
+        nameInput.value = parsed.name;
+        autoFilledPickName = parsed.name;
+      }
+    }
+    if (note === 'invalid' || note === 'shortUrl') {
+      note = '';
+      el('status').textContent = '';
+    }
+  } else if (isShortMapUrl(raw)) {
+    hint.textContent = t.shortUrl;
+    hint.dataset.state = 'warn';
+    show(hintId, true);
+    if (note === 'invalid' || note === 'shortUrl') {
+      note = '';
+      el('status').textContent = '';
+    }
+  } else {
+    hint.textContent = '';
+    delete hint.dataset.state;
+    show(hintId, false);
+  }
+}
 
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   t = messages[code];
   document.documentElement.lang = code;
   updateInstallName(code);
+  if (el('brandName')) el('brandName').textContent = (typeof homeNames !== 'undefined' && homeNames[code]) || 'Meetup compass';
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
@@ -146,6 +255,8 @@ function translate() {
   el('shareAppFallback').setAttribute('aria-label',t.shareApp);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   for (const node of document.querySelectorAll('[data-placeholder]')) node.placeholder = t[node.dataset.placeholder];
+  updateInputHint('pickInput', 'pickHint', false);
+  updateInputHint('input', 'pasteHint', false);
   render();
 }
 language.onchange = () => {
@@ -255,6 +366,7 @@ function render() {
   show('guidance',mode==='scanning');
   const compassButton = (mode==='home' || active) && heading===null;
   show('enableCompass',compassButton);
+  el('enableCompass').dataset.state = compassState;
   el('enableCompass').textContent = compassState==='idle' ? t.enableCompass
     : compassState==='pending' ? '…' : t.noHeading;
   el('enableCompass').disabled = compassState==='pending';
@@ -275,12 +387,16 @@ function render() {
     : target ? (target.name || t.find)
     : sending ? (fix?.name || (fix?.time ? t.send : t.preset))
     : t.send;
-  show('placeName', Boolean(active && fix && target?.name));
-  el('placeName').textContent = active && fix && target?.name ? target.name : '';
+  const showTargetName = Boolean((active && fix || mode === 'waiting') && target?.name);
+  show('placeName', showTargetName);
+  el('placeName').textContent = showTargetName ? target.name : '';
   el('coords').textContent = p ? [p.latitude,p.longitude].map(n=>n.toFixed(6)).join(', ') : '';
   el('stamp').textContent = p ? (p.time ? new Date(p.time).toLocaleString(document.documentElement.lang,{dateStyle:'short',timeStyle:'short'})+' · ±'+Math.ceil(p.accuracy)+' m' : p.time === 0 ? t.presetDetail : t.unknown) : '';
   el('details').textContent = sending ? (payload.startsWith('https:') ? t.private : t.portable) : target ? t.privacy : '';
   el('refresh').textContent = sending && fix && !fix.time ? t.changePoint : t.refresh;
+  show('sentName', sending && editingSentName);
+  show('editSentName', sending && !editingSentName);
+  if (sending && !editingSentName) el('editSentName').textContent = fix?.name ? t.editPlaceName : t.addPlaceName;
   if (sending && document.activeElement !== el('sentName')) el('sentName').value = fix?.name || '';
   if (active && fix) {
     const route = course(fix,target);
@@ -307,6 +423,7 @@ function stop() {
   clearTimeout(timer);
   stopCompass();
   fix = null;
+  editingSentName = false;
   payload = el('manual').value = el('sentName').value = '';
   show('manual',false);
   el('qr').width = 1;
@@ -322,13 +439,17 @@ function home() {
   el('input').value = '';
   el('pickInput').value = '';
   el('pickName').value = '';
+  clearInputHints();
   enter('home');
   listen(false);
 }
 function loadPoint(text) {
   stop();
+  lastTarget = null;
+  hideToast();
   target = readPoint(text);
   el('input').value = '';
+  clearInputHints();
   if (target) enter('target');
   else enter('entry', isShortMapUrl(text) ? 'shortUrl' : 'invalid');
 }
@@ -339,13 +460,34 @@ function handleLink() {
   loadPoint(hash);
 }
 window.addEventListener('hashchange',handleLink);
-window.addEventListener('pagehide',()=>{ home(); stopCompass(); });
+window.addEventListener('pagehide',()=>{ lastTarget = null; hideToast(); home(); stopCompass(); });
 window.addEventListener('pageshow',event=>{ if (event.persisted) listen(false); });
-el('back').onclick = () => mode === 'scanning' ? closeScanner() : home();
+el('back').onclick = () => {
+  if (mode === 'scanning') return closeScanner();
+  const stoppedTarget = (mode === 'active' || mode === 'waiting') && target ? { ...target } : null;
+  home();
+  if (stoppedTarget) {
+    lastTarget = stoppedTarget;
+    showToast(t.stopped, false, {
+      actionLabel: t.undo,
+      duration: 5500,
+      onAction: () => {
+        if (!lastTarget) return;
+        target = lastTarget;
+        lastTarget = null;
+        locate();
+      },
+      onExpire: () => { lastTarget = null; }
+    });
+  }
+};
 el('send').onclick = () => {
+  lastTarget = null;
+  hideToast();
   target = null;
   el('pickInput').value = '';
   el('pickName').value = '';
+  clearInputHints();
   enter('chooseSend');
 };
 el('useCurrent').onclick = () => { target = null; locate(); };
@@ -357,8 +499,23 @@ el('refresh').onclick = () => {
     stop();
     el('pickInput').value = prevCoords;
     el('pickName').value = prevName;
+    updateInputHint('pickInput', 'pickHint', false);
     enter('chooseSend');
   } else locate();
+};
+el('pickInput').oninput = () => updateInputHint('pickInput', 'pickHint', true);
+el('input').oninput = () => updateInputHint('input', 'pasteHint', false);
+el('editSentName').onclick = () => {
+  if (mode !== 'sent') return;
+  editingSentName = true;
+  render();
+  el('sentName').focus();
+};
+el('sentName').onblur = () => {
+  if (mode === 'sent') {
+    editingSentName = false;
+    render();
+  }
 };
 el('pickForm').onsubmit = event => {
   event.preventDefault();
@@ -392,14 +549,14 @@ el('sentName').oninput = () => {
     el('status').textContent = '';
   }
 };
-el('find').onclick = () => { stopCompass(); enter('entry'); };
+el('find').onclick = () => { lastTarget = null; hideToast(); clearInputHints(); stopCompass(); enter('entry'); };
 el('paste').onsubmit = event => {
   event.preventDefault();
   const value = el('input').value;
   if (!readPoint(value)) return enter('entry', isShortMapUrl(value) ? 'shortUrl' : 'invalid');
   el('input').blur();
   loadPoint(value);
-  locate();
+  el('start').focus();
 };
 
 function stopCompass() {
@@ -532,9 +689,15 @@ document.addEventListener('visibilitychange', () => {
   } else if (['home','active','waiting','sent'].includes(mode)) listen(false);
 });
 document.addEventListener('keydown', event => {
-  if (mode === 'scanning' && event.key === 'Escape') {
-    closeScanner();
-    return;
+  if (event.key === 'Escape' && !dialog.open) {
+    if (mode === 'scanning') {
+      closeScanner();
+      return;
+    }
+    if (['chooseSend', 'entry', 'target', 'sent', 'error'].includes(mode)) {
+      home();
+      return;
+    }
   }
   if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
     const active = document.activeElement;
